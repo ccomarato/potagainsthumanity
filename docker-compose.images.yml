@@ -4,7 +4,7 @@
 # Stop everything: `docker compose -f docker-compose.images.yml down`
 services:
   server:
-    image: whiplashpntz/potagainsthumanity:server-0.1.7
+    image: whiplashpntz/potagainsthumanity:server-0.2.0
     container_name: server
     ports:
       - "127.0.0.1:8081:8081"
@@ -12,7 +12,7 @@ services:
       - internal
     restart: unless-stopped
   client:
-    image: whiplashpntz/potagainsthumanity:client-0.1.7
+    image: whiplashpntz/potagainsthumanity:client-0.2.0
     container_name: client
     ports:
       - "127.0.0.1:8080:8080"
