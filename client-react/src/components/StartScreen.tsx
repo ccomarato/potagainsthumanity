@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createGame, getVersion, joinGame, listGames } from "../api";
+import { randomGameName } from "../randomGameName";
 import type { GameSummary } from "../types";
 
 export interface Session {
@@ -72,7 +73,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [createGameName, setCreateGameName] = useState("");
+  const [createGameName, setCreateGameName] = useState(() => randomGameName());
   const [createPlayerName, setCreatePlayerName] = useState("");
   const [createPublic, setCreatePublic] = useState(false);
   const [joinCode, setJoinCode] = useState("");
@@ -205,7 +206,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 className={inputClass()}
                 value={createGameName}
                 onChange={(e) => setCreateGameName(e.target.value)}
-                placeholder="e.g. Friday night"
+                placeholder="Give it a ridiculous name"
                 required
                 minLength={1}
                 maxLength={100}
