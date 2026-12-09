@@ -908,7 +908,7 @@ function SyncView({
             </div>
           ) : null}
 
-          {hand.length > 0 && me?.role === "Player" && (round.stage === "Starting" || round.stage === "Playing") ? (
+          {hand.length > 0 && me?.role === "Player" && !isCzar && (round.stage === "Starting" || round.stage === "Playing") ? (
             <section aria-label="Your hand" className="rounded-3xl bg-[#19014d]/85 p-3 shadow-xl backdrop-blur">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
                 <h3 className="font-black text-white">
