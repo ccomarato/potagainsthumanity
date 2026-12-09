@@ -12,11 +12,12 @@ ARG MODE
 
 WORKDIR /md
 
-ENV MD_VERSION=${VERSION} \
-    NODE_ENV=${MODE}
+ENV MD_VERSION=${VERSION}
 
 COPY ["./package.json", "./package-lock.json", "./"]
-RUN ["npm", "ci"]
+# --include=dev: tsc and vite are devDependencies, and MODE=production
+# must not prune them before the build.
+RUN ["npm", "ci", "--include=dev"]
 
 COPY ["./index.html", "./tsconfig.json", "./vite.config.ts", "./"]
 COPY ["./src", "./src"]
