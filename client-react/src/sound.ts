@@ -11,7 +11,9 @@ export type SoundName =
   | "doorbell"
   | "ThatsNiceForDaddy"
   | "HellYes"
-  | "fail";
+  | "fail"
+  | "PeteWeber"
+  | "boo";
 
 const soundUrls = import.meta.glob<string>("./assets/*.{webm,m4a}", {
   eager: true,
@@ -57,6 +59,8 @@ function primeSounds() {
     "ThatsNiceForDaddy",
     "HellYes",
     "fail",
+    "PeteWeber",
+    "boo",
   ];
   for (const name of names) {
     const audio = getSound(name);

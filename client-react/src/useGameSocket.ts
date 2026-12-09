@@ -325,6 +325,21 @@ export function useGameSocket(
         }
       }
 
+      // At the very end, the game winner gets Pete Weber and every
+      // other player gets booed. Ties mean multiple Pete Webers.
+      // Spectators hear neither.
+      if (name === "GameEnded" && myUid && Array.isArray(event.winner)) {
+        const state = syncRef.current?.state;
+        const isPlayer =
+          state?.users[myUid]?.role === "Player" &&
+          Boolean(state.game?.players[myUid]);
+        if (event.winner.map(String).includes(myUid)) {
+          playSound("PeteWeber");
+        } else if (isPlayer) {
+          playSound("boo");
+        }
+      }
+
       const current = syncRef.current;
       const updated = current ? applyEvent(current, event, myUid) : null;
       if (updated) {
