@@ -67,7 +67,7 @@ function CardHero() {
  */
 export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }) {
   const [activeTab, setActiveTab] = useState<StartTab>("new");
-  const [version, setVersion] = useState<string | null>(null);
+  const [version, setVersion] = useState<string | null | false>(null);
   const [games, setGames] = useState<GameSummary[]>([]);
   const [gamesError, setGamesError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -83,7 +83,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
   useEffect(() => {
     getVersion()
       .then(setVersion)
-      .catch(() => setVersion(null));
+      .catch(() => setVersion(false));
     refreshGames();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -468,13 +468,14 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
       ) : null}
 
       <footer className="text-center text-xs text-purple-400">
-        {version !== null ? (
+        {version === null ? (
+          <p>Checking server version…</p>
+        ) : version ? (
           <p>
-            Server version <span className="font-mono">{version}</span> · connected through
-            the dev proxy
+            Server version <span className="font-mono">{version}</span>
           </p>
         ) : (
-          <p>Could not reach the game server — is it running on localhost:8081?</p>
+          <p>Could not reach the game server.</p>
         )}
       </footer>
     </div>
