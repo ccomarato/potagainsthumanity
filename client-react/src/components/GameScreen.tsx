@@ -492,6 +492,25 @@ function SyncView({
     send({ action: "SetUserRole", role: nextRole });
   };
 
+  const submitSelection = (ids: string[]) => {
+    if (!canPlay || ids.length !== slots) return false;
+    const cards = ids
+      .map((id) => handById.get(id))
+      .filter((card): card is ResponseCard => Boolean(card));
+    if (cards.length !== slots) return false;
+    for (const card of cards) {
+      if (isCustomCard(card)) {
+        const text = (customText[card.id] ?? card.text).trim();
+        if (!text) return false;
+        send({ action: "Fill", card: card.id, text });
+      }
+    }
+    send({ action: "Submit", play: ids });
+    setSelectedIds([]);
+    setDiscardMode(false);
+    return true;
+  };
+
   const handleCardTap = (card: ResponseCard) => {
     if (discardMode) {
       if (!window.confirm(`Discard “${card.text || "blank card"}” publicly and draw a replacement?`)) return;
@@ -501,30 +520,31 @@ function SyncView({
       return;
     }
     if (!canPlay) return;
-    setSelectedIds((ids) => {
-      if (ids.includes(card.id)) return ids.filter((id) => id !== card.id);
-      if (ids.length < slots) return [...ids, card.id];
-      if (slots === 1) return [card.id];
-      return [...ids.slice(0, -1), card.id];
-    });
+    let nextIds: string[];
+    if (selectedIds.includes(card.id)) {
+      nextIds = selectedIds.filter((id) => id !== card.id);
+    } else if (selectedIds.length < slots) {
+      nextIds = [...selectedIds, card.id];
+    } else if (slots === 1) {
+      nextIds = [card.id];
+    } else {
+      nextIds = [...selectedIds.slice(0, -1), card.id];
+    }
+    // Completing the selection is the submission: Pick 1 submits on the
+    // tap, Pick 2 submits on the second tap. A blank Comedy Writer card
+    // is the one exception, since it still needs its text written first.
+    if (nextIds.length === slots && submitSelection(nextIds)) return;
+    setSelectedIds(nextIds);
   };
 
   const submitPlay = () => {
-    if (!canPlay || selectedIds.length !== slots) return;
-    for (const card of selectedCards) {
-      if (isCustomCard(card)) {
-        const text = (customText[card.id] ?? card.text).trim();
-        if (!text) return;
-        send({ action: "Fill", card: card.id, text });
-      }
-    }
-    send({ action: "Submit", play: selectedIds });
-    setSelectedIds([]);
-    setDiscardMode(false);
+    submitSelection(selectedIds);
   };
 
   const takeBack = () => {
-    setSelectedIds(submittedIds);
+    // Clear the old selection so the next tap (or taps, for Pick 2)
+    // builds and auto-submits a fresh play.
+    setSelectedIds([]);
     send({ action: "TakeBack" });
   };
 
@@ -552,8 +572,8 @@ function SyncView({
         return isCzar ? "Pick the Black Card for this round." : `${nameOf(round.czar)} is picking the Black Card.`;
       case "Playing":
         if (isCzar) return "You are the Head Hobo. Sit back and judge these degenerates.";
-        if (hasSubmitted) return "Your play is in. You can take it back until everyone has played.";
-        if (canPlay) return slots > 1 ? `Pick ${slots} White Cards, in order.` : "Pick your funniest White Card.";
+        if (hasSubmitted) return "Your play is in. Take it back and tap another card to change it until everyone has played.";
+        if (canPlay) return slots > 1 ? `Tap ${slots} White Cards in order — the last tap submits.` : "Tap a White Card to play it.";
         return "Waiting for the players to submit.";
       case "Revealing":
         return isCzar ? "Tap each play to reveal it." : `${nameOf(round.czar)} is revealing the plays.`;
@@ -785,29 +805,31 @@ function SyncView({
                   Take back my play
                 </button>
               ) : canPlay ? (
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    disabled={selectedIds.length === 0}
-                    onClick={() => setSelectedIds([])}
-                    className="rounded-xl border border-purple-500 px-4 py-3 font-black text-purple-100 hover:bg-purple-800 disabled:opacity-40"
-                  >
-                    Clear
-                  </button>
-                  <button
-                    type="button"
-                    disabled={
-                      selectedIds.length !== slots ||
-                      selectedCards.some(
-                        (card) => isCustomCard(card) && !(customText[card.id] ?? card.text).trim(),
-                      )
-                    }
-                    onClick={submitPlay}
-                    className="flex-1 rounded-xl bg-red-600 px-4 py-3 font-black text-white shadow-lg hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    Submit {slots > 1 ? `${selectedIds.length}/${slots}` : "play"}
-                  </button>
-                </div>
+                selectedIds.length === slots &&
+                selectedCards.some(
+                  (card) => isCustomCard(card) && !(customText[card.id] ?? card.text).trim(),
+                ) ? (
+                  <p className="px-1 py-2 text-sm font-bold text-purple-200">
+                    Write your answer on the blank card, then tap Play written card.
+                  </p>
+                ) : (
+                  <div className="flex items-center gap-2 px-1 py-1">
+                    <p className="flex-1 text-sm font-bold text-purple-200">
+                      {slots > 1
+                        ? `Tap ${slots} White Cards in order — the last tap submits automatically. ${selectedIds.length}/${slots} picked.`
+                        : "Tap a White Card to play it — no Submit button needed."}
+                    </p>
+                    {selectedIds.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedIds([])}
+                        className="rounded-xl border border-purple-500 px-4 py-2 text-sm font-black text-purple-100 hover:bg-purple-800"
+                      >
+                        Clear
+                      </button>
+                    ) : null}
+                  </div>
+                )
               ) : null}
             </div>
           ) : null}
@@ -951,14 +973,29 @@ function SyncView({
                         onClick={() => handleCardTap(card)}
                       />
                       {isCustomCard(card) && canPlay ? (
-                        <input
-                          value={customText[card.id] ?? card.text}
-                          onChange={(event) =>
-                            setCustomText((values) => ({ ...values, [card.id]: event.target.value }))
-                          }
-                          placeholder="Write your answer"
-                          className="mt-2 w-full rounded-xl border border-purple-600 bg-purple-950/80 px-3 py-2 text-sm font-bold text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
-                        />
+                        <>
+                          <input
+                            value={customText[card.id] ?? card.text}
+                            onChange={(event) =>
+                              setCustomText((values) => ({ ...values, [card.id]: event.target.value }))
+                            }
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter") submitPlay();
+                            }}
+                            placeholder="Write your answer"
+                            className="mt-2 w-full rounded-xl border border-purple-600 bg-purple-950/80 px-3 py-2 text-sm font-bold text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
+                          />
+                          {selected && selectedIds.length === slots ? (
+                            <button
+                              type="button"
+                              disabled={!(customText[card.id] ?? card.text).trim()}
+                              onClick={submitPlay}
+                              className="mt-2 w-full rounded-xl bg-red-600 px-3 py-2 text-sm font-black text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              Play written card
+                            </button>
+                          ) : null}
+                        </>
                       ) : null}
                     </div>
                   );
