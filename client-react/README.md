@@ -18,7 +18,7 @@ Start the game server on port 8081, then:
 ```bash
 cd client-react
 npm install
-npm run dev -- --host
+npx vite --host 0.0.0.0
 ```
 
 Open `http://localhost:5173` on the same computer, or
