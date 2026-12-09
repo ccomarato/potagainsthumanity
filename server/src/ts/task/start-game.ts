@@ -36,7 +36,19 @@ export class StartGame extends Task.TaskBase<Decks.Templates[]> {
       return {};
     }
 
-    const lobbyGame = Game.start(work, lobby.users, lobby.config.rules);
+    // Give the game its own copy of the rules so mutable house-rule
+    // state from one game cannot leak into the lobby config or the
+    // next game. Rando stays shared because it tracks lobby AI users.
+    const rules = structuredClone(lobby.config.rules);
+    rules.houseRules.rando = lobby.config.rules.houseRules.rando;
+    if (rules.houseRules.winnersPick !== undefined) {
+      delete rules.houseRules.winnersPick.roundWinner;
+    }
+    if (rules.houseRules.happyEnding !== undefined) {
+      delete rules.houseRules.happyEnding.inFinalRound;
+    }
+
+    const lobbyGame = Game.start(work, lobby.users, rules);
 
     const { events, timeouts } = lobbyGame.startRound(
       server,

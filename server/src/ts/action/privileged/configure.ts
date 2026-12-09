@@ -57,7 +57,30 @@ function applyHouseRules(
     updated.rando,
   );
   return {
-    result: { ...updated, rando: result },
+    result: {
+      ...updated,
+      rando: result,
+      // Preserve internal house-rule state that the public config
+      // deliberately does not carry.
+      ...(updated.happyEnding === undefined
+        ? {}
+        : {
+            happyEnding: {
+              ...(existing.happyEnding?.inFinalRound === undefined
+                ? {}
+                : { inFinalRound: existing.happyEnding.inFinalRound }),
+            },
+          }),
+      ...(updated.winnersPick === undefined
+        ? {}
+        : {
+            winnersPick: {
+              ...(existing.winnersPick?.roundWinner === undefined
+                ? {}
+                : { roundWinner: existing.winnersPick.roundWinner }),
+            },
+          }),
+    },
     events,
     tasks,
   };

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import backdrop from "./assets/pot-backdrop.jpg";
 import { GameScreen } from "./components/GameScreen";
 import { StartScreen } from "./components/StartScreen";
 import type { Session } from "./components/StartScreen";
@@ -16,9 +17,9 @@ function loadSession(): Session | null {
 }
 
 /**
- * Phase 0 app: two screens, no router.
+ * Two screens, no router.
  *  - Start: create / join / browse games (REST only).
- *  - Game: live Sync view over one WebSocket.
+ *  - Game: lobby and playable rounds over one WebSocket.
  */
 export default function App() {
   const [session, setSession] = useState<Session | null>(loadSession);
@@ -34,7 +35,12 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#2b0066] via-[#3a0a73] to-[#15013d] text-white">
+    <div
+      className="min-h-screen bg-[#15013d] bg-cover bg-center bg-fixed text-white"
+      style={{
+        backgroundImage: `linear-gradient(to bottom, rgba(21,1,61,0.72), rgba(43,0,102,0.38) 42%, rgba(21,1,61,0.82)), url(${backdrop})`,
+      }}
+    >
       {session ? (
         <GameScreen session={session} onLeave={leave} />
       ) : (

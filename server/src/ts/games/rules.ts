@@ -149,8 +149,12 @@ export const censor = (rules: Rules): Public => ({
  */
 export const fromDefaults = (rules: Public): Rules => ({
   ...rules,
+  // Deep-copy nested rule/stage objects. House rules carry mutable
+  // in-game state (for example WinnersPick.roundWinner); sharing the
+  // defaults object would leak that state into every later lobby.
+  stages: structuredClone(rules.stages),
   houseRules: {
-    ...rules.houseRules,
+    ...structuredClone(rules.houseRules),
     rando: Rando.empty(),
   },
 });

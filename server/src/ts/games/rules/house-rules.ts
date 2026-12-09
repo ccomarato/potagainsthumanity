@@ -40,4 +40,8 @@ export interface Public {
 export const censor = (houseRules: HouseRules): Public => ({
   ...houseRules,
   rando: Rando.censor(houseRules.rando),
+  // Internal round state is not configuration and must not leak into
+  // the public config (Configure validation rightly rejects it).
+  ...(houseRules.happyEnding === undefined ? {} : { happyEnding: {} }),
+  ...(houseRules.winnersPick === undefined ? {} : { winnersPick: {} }),
 });

@@ -9,7 +9,15 @@ import type { CallCard, CallPart } from "../types";
  * The text shown here is live data from the server, not text baked
  * into this client. This scaffold ships no deck card text of its own.
  */
-export function CallCardView({ call }: { call: CallCard }) {
+export function CallCardView({
+  call,
+  compact = false,
+  className = "",
+}: {
+  call: CallCard;
+  compact?: boolean;
+  className?: string;
+}) {
   const slotIndices = new Set<number>();
   for (const line of call.parts) {
     for (const part of line) {
@@ -45,7 +53,11 @@ export function CallCardView({ call }: { call: CallCard }) {
   };
 
   return (
-    <div className="rounded-2xl bg-purple-700 p-4 text-lg font-bold leading-relaxed text-white shadow-lg sm:p-5 sm:text-xl">
+    <div
+      className={`rounded-2xl bg-gradient-to-b from-[#6d28b8] to-[#4c1d95] shadow-lg ${
+        compact ? "p-3 text-base sm:p-4 sm:text-lg" : "p-4 text-lg sm:p-5 sm:text-xl"
+      } font-black leading-snug text-white ${className}`}
+    >
       {call.parts.map((line, i) => (
         <p key={i} className="mb-1 last:mb-0">
           {line.map((part, j) => renderPart(part, j))}

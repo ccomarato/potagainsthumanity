@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ServerEvent, Sync } from "./types";
+import type { ResponseCard, ServerEvent, Sync } from "./types";
 
 export type SocketStatus =
   | "connecting"
@@ -9,7 +9,7 @@ export type SocketStatus =
 
 export interface GameSocket {
   status: SocketStatus;
-  /** The latest Sync payload, or null until the first one arrives. */
+  /** The latest Sync payload, updated incrementally where safe. */
   sync: Sync | null;
   /** Local timestamp (Date.now()) when the current Sync was received. */
   syncReceivedAt: number | null;
@@ -21,7 +21,7 @@ export interface GameSocket {
   eventLog: string[];
   /** Force a fresh Sync (close + reconnect). */
   resync: () => void;
-  /** Send a raw action object over the socket (Phase 1+). */
+  /** Send a raw action object over the socket. */
   send: (action: Record<string, unknown>) => void;
   /** Close the socket and stop reconnecting. */
   disconnect: () => void;
@@ -32,6 +32,124 @@ const BACKOFF_MAX_MS = 60_000;
 const RESYNC_DEBOUNCE_MS = 250;
 const MAX_EVENT_LOG = 20;
 
+type EventPayload = { event: string; [key: string]: unknown };
+
+function decodeUid(token: string | null): string | null {
+  if (!token) return null;
+  try {
+    const payload = token.split(".")[1];
+    const json = JSON.parse(
+      atob(payload.replace(/-/g, "+").replace(/_/g, "/")),
+    ) as { uid?: string };
+    return json.uid ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Apply the small, unambiguous events directly to the last Sync.
+ * Anything that changes the round structure, private hand wholesale,
+ * config, roster, or scores in a way the event does not fully describe
+ * returns null and the caller falls back to a fresh Sync. That keeps
+ * the common in-round actions instant without inventing game state.
+ */
+function applyEvent(sync: Sync, event: EventPayload, myUid: string | null): Sync | null {
+  const next = structuredClone(sync);
+  const state = next.state;
+  const game = state.game;
+  const round = game?.round;
+
+  switch (event.event) {
+    case "Connected":
+    case "Disconnected": {
+      const user = state.users[String(event.user)];
+      if (!user) return null;
+      user.connection = event.event === "Connected" ? "Connected" : "Disconnected";
+      return next;
+    }
+    case "Away":
+    case "Back": {
+      const player = game?.players[String(event.player)];
+      if (!player) return null;
+      player.presence = event.event === "Away" ? "Away" : "Active";
+      return next;
+    }
+    case "Paused":
+      if (!game) return null;
+      game.paused = true;
+      return next;
+    case "Continued":
+      if (!game) return null;
+      delete game.paused;
+      return next;
+    case "PlaySubmitted": {
+      if (!round || round.stage !== "Playing") return null;
+      const by = String(event.by);
+      if (!round.played.includes(by)) round.played.push(by);
+      return next;
+    }
+    case "PlayTakenBack": {
+      if (!round || round.stage !== "Playing") return null;
+      const by = String(event.by);
+      round.played = round.played.filter((id) => id !== by);
+      if (by === myUid) delete next.play;
+      return next;
+    }
+    case "PlayRevealed": {
+      if (!round || round.stage !== "Revealing") return null;
+      const play = round.plays.find((p) => p.id === event.id);
+      if (!play || !Array.isArray(event.play)) return null;
+      play.play = event.play as ResponseCard[];
+      return next;
+    }
+    case "PlayLiked": {
+      if (!round || round.stage !== "Complete") return null;
+      const details = round.plays[String(event.id)];
+      if (!details) return null;
+      details.likes = (details.likes ?? 0) + 1;
+      const player = game?.players[details.playedBy];
+      if (player) player.likes += 1;
+      return next;
+    }
+    case "CardDiscarded": {
+      // Only the discarding player receives the replacement card.
+      if (event.player === myUid && event.replacement && next.hand) {
+        const discarded = event.card as ResponseCard | undefined;
+        const index = next.hand.findIndex((card) => card.id === discarded?.id);
+        if (index < 0) return null;
+        next.hand[index] = event.replacement as ResponseCard;
+      }
+      return next;
+    }
+    case "HandRedrawn": {
+      const playerId = String(event.player);
+      const player = game?.players[playerId];
+      const reboot = game?.rules.houseRules.reboot as { cost?: number } | undefined;
+      if (player && typeof reboot?.cost === "number") {
+        player.score = Math.max(0, player.score - reboot.cost);
+      }
+      if (playerId === myUid && Array.isArray(event.hand)) {
+        next.hand = event.hand as ResponseCard[];
+        delete next.play;
+      }
+      return next;
+    }
+    case "StageTimerDone": {
+      if (!round || round.id !== event.round || round.stage !== event.stage) return null;
+      if (round.stage !== "Complete") round.timedOut = true;
+      return next;
+    }
+    case "GameEnded": {
+      if (!game || !Array.isArray(event.winner)) return null;
+      game.winner = event.winner.map(String);
+      return next;
+    }
+    default:
+      return null;
+  }
+}
+
 /**
  * One WebSocket per game, speaking the server's protocol:
  *
@@ -40,12 +158,12 @@ const MAX_EVENT_LOG = 20;
  *   3. Server replies with a Sync event (full censored game state
  *      plus your private hand / play / likeDetail / calls).
  *
- * Safety net (from REACT_PLAN.md): incremental events after Sync are
- * not applied in Phase 0. Instead, any non-Sync event triggers a
- * re-sync — close the socket and reconnect for a fresh Sync.
- * Re-authenticating on the SAME socket is not an option: the server
- * throws AlreadyAuthenticatedError if Authenticate is sent twice on
- * one connection (verified in server/src/ts/action.ts).
+ * Phase 1 applies small in-round events incrementally (submitted,
+ * taken back, revealed, liked, presence, timer done, and similar).
+ * Structural events still trigger a fresh Sync by reconnecting,
+ * because re-authenticating on the same socket is rejected by the
+ * server. That full Sync remains the safety net for every event this
+ * client does not model exactly.
  *
  * Reconnect backoff: 0.5s, doubling, capped at 60s, reset on a
  * successful Sync — the same ladder the old client used.
@@ -65,12 +183,21 @@ export function useGameSocket(
   const [eventLog, setEventLog] = useState<string[]>([]);
 
   const socketRef = useRef<WebSocket | null>(null);
+  const syncRef = useRef<Sync | null>(null);
   const backoffRef = useRef(BACKOFF_START_MS);
   const reconnectTimerRef = useRef<number | null>(null);
   const resyncPendingRef = useRef(false);
   const resyncCloseRef = useRef(false);
   const intentionalCloseRef = useRef(false);
+  const preserveErrorOnSyncRef = useRef(false);
+  const optimisticPlayRef = useRef(false);
   const connectRef = useRef<() => void>(() => {});
+  const myUid = decodeUid(token);
+
+  const replaceSync = useCallback((next: Sync | null) => {
+    syncRef.current = next;
+    setSync(next);
+  }, []);
 
   const clearReconnectTimer = () => {
     if (reconnectTimerRef.current !== null) {
@@ -88,7 +215,7 @@ export function useGameSocket(
     }, delayMs);
   }, []);
 
-  /** Close + reconnect for a fresh Sync. Debounced: bursts of events coalesce into one reconnect. */
+  /** Close + reconnect for a fresh Sync. Debounced: bursts coalesce. */
   const resync = useCallback(() => {
     if (resyncPendingRef.current) return;
     resyncPendingRef.current = true;
@@ -96,8 +223,6 @@ export function useGameSocket(
       resyncPendingRef.current = false;
       const socket = socketRef.current;
       if (socket && socket.readyState === WebSocket.OPEN) {
-        // Mark this close as a deliberate re-sync so the close
-        // handler does not also start the failure backoff ladder.
         resyncCloseRef.current = true;
         socket.close();
       }
@@ -127,35 +252,63 @@ export function useGameSocket(
       } catch {
         return;
       }
+
       if (data.event === "Sync") {
         const payload = data as Sync;
-        setSync(payload);
+        replaceSync(payload);
         setSyncReceivedAt(Date.now());
-        setLastError(null);
+        if (preserveErrorOnSyncRef.current) {
+          preserveErrorOnSyncRef.current = false;
+        } else {
+          setLastError(null);
+        }
+        optimisticPlayRef.current = false;
         backoffRef.current = BACKOFF_START_MS;
         setStatus("connected");
         return;
       }
-      // A rejected action arrives without an `event` field, as
-      // { error, reason }. Surface the reason so the UI can show
-      // why a Configure (or any action) was refused.
+
       const errorField = (data as { error?: unknown }).error;
-      if (typeof errorField === "string") {
+      const encounteredError =
+        data.event === "ErrorEncountered"
+          ? (data as { error?: { message?: unknown } }).error?.message
+          : undefined;
+
+      if (typeof errorField === "string" || typeof encounteredError === "string") {
         const reason = (data as { reason?: unknown }).reason;
         setLastError(
-          typeof reason === "string" ? `${errorField}: ${reason}` : errorField,
+          typeof encounteredError === "string"
+            ? encounteredError
+            : typeof reason === "string"
+              ? `${errorField}: ${reason}`
+              : String(errorField),
         );
+        setLastEvent("Error");
+        setEventLog((log) => ["Error", ...log].slice(0, MAX_EVENT_LOG));
+        if (optimisticPlayRef.current) {
+          optimisticPlayRef.current = false;
+          preserveErrorOnSyncRef.current = true;
+          resync();
+        }
+        return;
       }
-      // Phase 0 does not apply incremental events. Record the name
-      // and re-sync for a fresh Sync instead.
-      const name = typeof errorField === "string" ? "Error" : (data.event ?? "Unknown");
+
+      const event = data as EventPayload;
+      const name = event.event ?? "Unknown";
       if (import.meta.env.DEV) {
-        // Event names only — never payloads.
-        console.debug(`[game-socket] event ${name}, re-syncing`);
+        console.debug(`[game-socket] event ${name}`);
       }
       setLastEvent(name);
       setEventLog((log) => [name, ...log].slice(0, MAX_EVENT_LOG));
-      resync();
+      setLastError(null);
+
+      const current = syncRef.current;
+      const updated = current ? applyEvent(current, event, myUid) : null;
+      if (updated) {
+        replaceSync(updated);
+      } else {
+        resync();
+      }
     });
 
     socket.addEventListener("close", () => {
@@ -165,12 +318,9 @@ export function useGameSocket(
         return;
       }
       if (resyncCloseRef.current) {
-        // Deliberate re-sync close — a reconnect is already
-        // scheduled; do not also climb the failure backoff ladder.
         resyncCloseRef.current = false;
         return;
       }
-      // Unplanned close: reconnect with backoff.
       const delay = backoffRef.current;
       backoffRef.current = Math.min(backoffRef.current * 2, BACKOFF_MAX_MS);
       scheduleReconnect(delay);
@@ -179,7 +329,7 @@ export function useGameSocket(
     socket.addEventListener("error", () => {
       // The close event follows and drives the reconnect.
     });
-  }, [gameCode, token, resync, scheduleReconnect]);
+  }, [gameCode, token, myUid, replaceSync, resync, scheduleReconnect]);
 
   connectRef.current = connect;
 
@@ -191,8 +341,6 @@ export function useGameSocket(
     socketRef.current = null;
     if (socket && socket.readyState === WebSocket.OPEN) {
       try {
-        // Best effort: tell the server we left instead of letting
-        // the disconnect grace period expire.
         socket.send(JSON.stringify({ action: "Leave" }));
       } catch {
         // Socket is going away anyway.
@@ -202,12 +350,29 @@ export function useGameSocket(
     setStatus("closed");
   }, []);
 
-  const send = useCallback((action: Record<string, unknown>) => {
-    const socket = socketRef.current;
-    if (socket && socket.readyState === WebSocket.OPEN) {
+  const send = useCallback(
+    (action: Record<string, unknown>) => {
+      const socket = socketRef.current;
+      if (!socket || socket.readyState !== WebSocket.OPEN) return;
+      setLastError(null);
+
+      const current = syncRef.current;
+      if (current && action.action === "Submit" && Array.isArray(action.play)) {
+        const next = structuredClone(current);
+        next.play = action.play.map(String);
+        optimisticPlayRef.current = true;
+        replaceSync(next);
+      } else if (current && action.action === "TakeBack") {
+        const next = structuredClone(current);
+        delete next.play;
+        optimisticPlayRef.current = true;
+        replaceSync(next);
+      }
+
       socket.send(JSON.stringify(action));
-    }
-  }, []);
+    },
+    [replaceSync],
+  );
 
   useEffect(() => {
     if (!gameCode || !token) {

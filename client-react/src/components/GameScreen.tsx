@@ -1,11 +1,19 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useGameSocket } from "../useGameSocket";
 import { useServerNow } from "../serverTime";
-import { CallCardView } from "./CallCard";
+import { CallCardView, slotCount } from "./CallCard";
 import { ConfigTabs } from "./ConfigTabs";
 import { StageTimer } from "./StageTimer";
 import type { Session } from "./StartScreen";
-import type { PublicGame, ResponseCard, Sync } from "../types";
+import type {
+  ActiveGame,
+  CallCard,
+  CallPart,
+  PublicGame,
+  ResponseCard,
+  Sync,
+  UserId,
+} from "../types";
 
 /** Read the uid claim out of the JWT (no verification — display only). */
 function decodeUid(token: string): string | null {
@@ -32,16 +40,55 @@ function statusPill(status: string): string {
   }
 }
 
-/**
- * Phase 0 game view: renders the latest Sync payload read-only.
- *
- * What you see here is exactly what the server sent:
- * - Public game state (players, config, game, scores).
- * - Your OWN hand, your submitted play, your likes, and — if you
- *   are the Head Hobo during Starting — the calls to pick from.
- * Nothing else is rendered: the server never sends another player's
- * hand, and this client never asks for it.
- */
+const HOUSE_RULE_NAMES: { [key: string]: string } = {
+  winnersPick: "Head Hobo's Pick",
+  rando: "Retard in Boy's Room",
+  packingHeat: "Packing a Blackjack",
+  reboot: "The Crackdown",
+  happyEnding: "Happy Ending",
+  czarChoices: "Head Hobo Choices",
+  comedyWriter: "Comedy Writer",
+  neverHaveIEver: "Never Have I Ever",
+};
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("") || "?";
+}
+
+function sourceLabel(card: ResponseCard): string {
+  const source = card.source as { source?: unknown; id?: unknown };
+  if (source.source === "Custom") return "Comedy Writer";
+  if (source.id === "pah-season1-en") return "PoT Season 1";
+  if (source.id === "cah-base-en") return "CAH Base";
+  if (source.id === "cah-base-ptbr") return "CAH Português";
+  return typeof source.id === "string" ? source.id : "Deck card";
+}
+
+function isCustomCard(card: ResponseCard | CallCard): boolean {
+  return (card.source as { source?: unknown }).source === "Custom";
+}
+
+function parseCustomCall(text: string): CallPart[][] {
+  const pieces = text.split(/_{2,}|_/);
+  const parts: CallPart[] = [];
+  pieces.forEach((piece, index) => {
+    if (piece) parts.push(piece);
+    if (index < pieces.length - 1) parts.push({ index });
+  });
+  if (!parts.some((part) => typeof part === "object" && !("text" in part))) {
+    if (parts.length > 0 && typeof parts[parts.length - 1] === "string") {
+      parts[parts.length - 1] = `${parts[parts.length - 1]} `;
+    }
+    parts.push({ index: 0 });
+  }
+  return [parts];
+}
+
 export function GameScreen({
   session,
   onLeave,
@@ -53,22 +100,18 @@ export function GameScreen({
     useGameSocket(session.gameCode, session.token);
   const serverNow = useServerNow(sync, syncReceivedAt);
   const myUid = decodeUid(session.token);
+  const [showSettings, setShowSettings] = useState<boolean | null>(null);
 
   // Flip the game's public/private listing (owner only). The server has
   // no "public" field on create, so visibility is a config change: an
-  // RFC 6902 patch against the censored config with a version test, so a
-  // stale edit is rejected instead of overwriting someone else's change.
+  // RFC 6902 patch against the censored config with a version test.
   const makePublicDone = useRef(false);
   const makePublicAttempts = useRef(0);
   const setVisibility = (makePublic: boolean) => {
     if (!sync || status !== "connected") return;
     const isPublic = sync.state.config.public === true;
-    if (makePublic === isPublic) return; // Already in the desired state.
+    if (makePublic === isPublic) return;
     makePublicDone.current = true;
-    // RFC 6902: `replace` needs the key to exist. The censored config
-    // only includes `public` when it is true, so making a private game
-    // public is an `add`; making a public game private is a `replace`
-    // (the key exists by then). The version test rejects a stale edit.
     send({
       action: "Configure",
       change: [
@@ -80,10 +123,6 @@ export function GameScreen({
     });
   };
 
-  // If this game was created with "List as a public game" ticked, flip
-  // it public as soon as the first Sync arrives. Stops once the server
-  // confirms it is public, after 3 tries, or if the owner flips it by
-  // hand (which also marks the request done).
   useEffect(() => {
     if (!session.makePublic || !session.isOwner || !sync) return;
     if (makePublicDone.current) return;
@@ -102,15 +141,19 @@ export function GameScreen({
     onLeave();
   };
 
+  const gameActive = Boolean(sync?.state.game && !sync.state.game.winner);
+  const effectiveShowSettings = showSettings ?? !gameActive;
+
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-6">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-black text-white">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-4 sm:px-4 sm:py-6">
+      <header className="flex items-start justify-between gap-3 rounded-2xl bg-[#290062]/85 p-4 shadow-lg backdrop-blur">
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-black text-white">
             {sync ? sync.state.config.name : "Game"}
           </h1>
-          <p className="font-mono text-sm text-purple-300">
-            Code: {session.gameCode} · You: {session.displayName}
+          <p className="font-mono text-sm text-purple-200">
+            Code: <span className="font-black text-yellow-300">{session.gameCode}</span>
+            {" · "}You: {session.displayName}
             {session.isOwner ? " (owner)" : ""}
           </p>
         </div>
@@ -127,15 +170,15 @@ export function GameScreen({
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={resync}
-              className="rounded-lg border border-purple-600 px-2.5 py-1 text-xs text-purple-200 hover:bg-purple-800"
+              onClick={() => setShowSettings(!effectiveShowSettings)}
+              className="rounded-lg border border-purple-500 px-2.5 py-1 text-xs font-bold text-purple-100 hover:bg-purple-800"
             >
-              Re-sync
+              {effectiveShowSettings ? "Hide settings" : "Settings"}
             </button>
             <button
               type="button"
               onClick={handleLeave}
-              className="rounded-lg border border-red-400/60 px-2.5 py-1 text-xs text-red-200 hover:bg-red-950"
+              className="rounded-lg border border-red-400/60 px-2.5 py-1 text-xs font-bold text-red-200 hover:bg-red-950"
             >
               Leave
             </button>
@@ -143,12 +186,18 @@ export function GameScreen({
         </div>
       </header>
 
+      {lastError ? (
+        <div role="alert" className="rounded-2xl border border-red-400/60 bg-red-950/80 px-4 py-3 text-sm font-bold text-red-100 shadow-lg">
+          {lastError}
+        </div>
+      ) : null}
+
       {status !== "connected" && !sync ? (
-        <div className="rounded-2xl bg-purple-900/50 p-5 text-sm text-purple-200 shadow-lg">
+        <div className="rounded-2xl bg-purple-900/70 p-5 text-sm text-purple-100 shadow-lg">
           {status === "connecting"
             ? "Opening the WebSocket and authenticating…"
             : status === "reconnecting"
-              ? "Connection dropped — reconnecting with backoff (0.5s, doubling to 60s)…"
+              ? "Connection dropped — reconnecting…"
               : "Not connected."}
         </div>
       ) : null}
@@ -159,67 +208,198 @@ export function GameScreen({
           serverNow={serverNow}
           myUid={myUid}
           isOwner={session.isOwner}
+          gameCode={session.gameCode}
+          showSettings={effectiveShowSettings}
           send={send}
           lastError={lastError}
         />
       ) : null}
 
-      <section className="rounded-2xl bg-purple-900/50 p-4 shadow-lg">
-        <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-purple-300">
-          Live events
-        </h2>
-        <p className="mb-2 text-xs text-purple-300">
-          Phase 0 does not apply incremental events yet — each one triggers
-          a re-sync (fresh Sync over a new socket). Last event:{" "}
-          <span className="font-mono text-purple-100">{lastEvent ?? "none yet"}</span>
-        </p>
+      <details className="rounded-2xl bg-purple-950/60 p-4 text-xs text-purple-300">
+        <summary className="cursor-pointer font-bold text-purple-200">Connection details</summary>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span>
+            Last event: <span className="font-mono text-purple-100">{lastEvent ?? "none yet"}</span>
+          </span>
+          <button
+            type="button"
+            onClick={resync}
+            className="rounded-lg border border-purple-600 px-2.5 py-1 font-bold text-purple-100 hover:bg-purple-800"
+          >
+            Re-sync
+          </button>
+        </div>
         {eventLog.length > 0 ? (
-          <ul className="flex flex-wrap gap-1.5">
+          <ul className="mt-3 flex flex-wrap gap-1.5">
             {eventLog.map((name, i) => (
-              <li
-                key={`${name}-${i}`}
-                className="rounded-full bg-purple-950/70 px-2 py-0.5 font-mono text-xs text-purple-200"
-              >
+              <li key={`${name}-${i}`} className="rounded-full bg-purple-900 px-2 py-0.5 font-mono text-purple-100">
                 {name}
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-xs text-purple-400">No events since the last Sync.</p>
-        )}
-      </section>
-
-      {sync ? (
-        <details className="rounded-2xl bg-purple-950/60 p-4 text-xs">
-          <summary className="cursor-pointer font-bold text-purple-200">
-            Raw public game state (debug — public fields only, never your hand)
-          </summary>
-          <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-purple-300">
-            {JSON.stringify(sync.state, null, 2)}
-          </pre>
-        </details>
-      ) : null}
+        ) : null}
+      </details>
     </div>
   );
 }
 
-/** Server house-rule keys -> the original client's display names. */
-const HOUSE_RULE_NAMES: { [key: string]: string } = {
-  winnersPick: "Head Hobo's Pick",
-  rando: "Retard in Boy's Room",
-  packingHeat: "Packing a Blackjack",
-  reboot: "The Crackdown",
-  happyEnding: "Happy Ending",
-  czarChoices: "Head Hobo Choices",
-  comedyWriter: "Comedy Writer",
-  neverHaveIEver: "Never Have I Ever",
-};
+function PlayerStrip({
+  state,
+  game,
+  myUid,
+}: {
+  state: PublicGame;
+  game?: ActiveGame;
+  myUid: string | null;
+}) {
+  const round = game?.round;
+  const submitted = new Set(round?.stage === "Playing" ? round.played : []);
+  const orderedIds = game?.playerOrder?.length
+    ? [...game.playerOrder, ...Object.keys(state.users).filter((id) => !game.playerOrder.includes(id))]
+    : Object.keys(state.users);
+
+  return (
+    <section aria-label="Players and scores" className="rounded-2xl bg-[#1f0d4d]/85 p-3 shadow-lg backdrop-blur">
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {orderedIds.map((id) => {
+          const user = state.users[id];
+          if (!user) return null;
+          const player = game?.players[id];
+          const isCzar = round?.czar === id;
+          const isWinner = game?.winner?.includes(id);
+          const dimmed = user.presence === "Left" || user.connection === "Disconnected" || player?.presence === "Away";
+          return (
+            <div
+              key={id}
+              className={`relative w-[82px] shrink-0 rounded-2xl px-2 pb-2 pt-3 text-center ${
+                isWinner
+                  ? "bg-yellow-300 text-purple-950 ring-4 ring-yellow-100"
+                  : isCzar
+                    ? "bg-yellow-300/20 ring-2 ring-yellow-300"
+                    : "bg-purple-950/60"
+              } ${dimmed ? "opacity-55" : ""}`}
+            >
+              {player ? (
+                <span className="absolute right-1 top-1 min-w-6 rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-black text-white shadow">
+                  {player.score}
+                </span>
+              ) : null}
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-400 to-purple-700 text-sm font-black text-white shadow">
+                {initials(user.name)}
+              </div>
+              <p className="mt-1 truncate text-xs font-black" title={user.name}>
+                {user.name}
+                {id === myUid ? " (you)" : ""}
+              </p>
+              <p className={`truncate text-[10px] font-bold ${isWinner ? "text-purple-800" : "text-purple-300"}`}>
+                {isWinner
+                  ? "Winner"
+                  : isCzar
+                    ? "★ Head Hobo"
+                    : submitted.has(id)
+                      ? "✓ Played"
+                      : user.role === "Spectator"
+                        ? "Spectating"
+                        : player?.presence === "Away"
+                          ? "Away"
+                          : user.connection === "Disconnected"
+                            ? "Offline"
+                            : id === state.owner
+                              ? "Owner"
+                              : "Player"}
+              </p>
+              {player && player.likes > 0 ? (
+                <p className={`text-[10px] ${isWinner ? "text-purple-800" : "text-pink-300"}`}>♥ {player.likes}</p>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function ReadOnlySettings({ state }: { state: PublicGame }) {
+  const houseRules = Object.entries(state.config.rules.houseRules)
+    .filter(([, value]) => value !== undefined && value !== null && value !== false)
+    .map(([key]) => HOUSE_RULE_NAMES[key] ?? key);
+
+  return (
+    <section className="rounded-2xl bg-purple-900/60 p-5 shadow-lg backdrop-blur">
+      <h2 className="mb-3 text-lg font-black text-white">Game settings</h2>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+        <dt className="text-purple-300">Hand size</dt>
+        <dd className="text-right font-bold text-white">{state.config.rules.handSize}</dd>
+        <dt className="text-purple-300">Score limit</dt>
+        <dd className="text-right font-bold text-white">{state.config.rules.scoreLimit ?? "none"}</dd>
+        <dt className="text-purple-300">Time limits</dt>
+        <dd className="text-right font-bold text-white">{state.config.rules.stages.timeLimitMode}</dd>
+        <dt className="text-purple-300">Visibility</dt>
+        <dd className="text-right font-bold text-white">
+          {state.config.public ? "Public" : "Private"}
+          {state.config.audienceMode ? " · audience mode" : ""}
+        </dd>
+      </dl>
+      {houseRules.length > 0 ? (
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {houseRules.map((rule) => (
+            <li key={rule} className="rounded-full bg-purple-950/70 px-2 py-0.5 text-xs font-bold text-purple-100">
+              {rule}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 text-sm text-purple-300">No house rules on.</p>
+      )}
+    </section>
+  );
+}
+
+function ResponseCardView({
+  card,
+  selected = false,
+  submitted = false,
+  disabled = false,
+  onClick,
+}: {
+  card: ResponseCard;
+  selected?: boolean;
+  submitted?: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+}) {
+  const content = (
+    <>
+      <span className="block min-h-20 text-left text-base font-black leading-snug text-purple-950">
+        {card.text || <span className="italic text-purple-500">Blank card — write your own</span>}
+      </span>
+      <span className="mt-3 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wide text-purple-500">
+        <span>{sourceLabel(card)}</span>
+        {submitted ? <span className="rounded-full bg-green-600 px-2 py-0.5 text-white">Played</span> : null}
+        {selected ? <span className="rounded-full bg-yellow-300 px-2 py-0.5 text-purple-950">Selected</span> : null}
+      </span>
+    </>
+  );
+  const className = `block h-full w-full rounded-2xl bg-white p-3 shadow-xl transition ${
+    selected ? "-translate-y-2 ring-4 ring-yellow-300" : ""
+  } ${disabled ? "opacity-60" : ""}`;
+
+  return onClick ? (
+    <button type="button" disabled={disabled} onClick={onClick} className={`${className} text-left hover:-translate-y-1 disabled:hover:translate-y-0`}>
+      {content}
+    </button>
+  ) : (
+    <div className={className}>{content}</div>
+  );
+}
 
 function SyncView({
   sync,
   serverNow,
   myUid,
   isOwner,
+  gameCode,
+  showSettings,
   send,
   lastError,
 }: {
@@ -227,296 +407,639 @@ function SyncView({
   serverNow: number | null;
   myUid: string | null;
   isOwner: boolean;
+  gameCode: string;
+  showSettings: boolean;
   send: (action: Record<string, unknown>) => void;
   lastError: string | null;
 }) {
   const state = sync.state;
   const game = state.game;
+  const round = game?.round;
+  const me = myUid ? state.users[myUid] : undefined;
+  const privileged = me?.privilege === "Privileged";
+  const playerEntries = Object.entries(state.users).filter(
+    ([, user]) => user.role === "Player" && user.presence === "Joined",
+  );
+  const spectatorCount = Object.values(state.users).filter((user) => user.role === "Spectator").length;
+  const nameOf = (id: UserId) => state.users[id]?.name ?? id;
 
-  // Server house-rule keys -> the original client's display names.
-  // The read-only list (non-owner view) used to show the raw keys.
-  const houseRules = Object.entries(state.config.rules.houseRules)
-    .filter(([, v]) => v !== undefined && v !== null && v !== false)
-    .map(([k]) => HOUSE_RULE_NAMES[k] ?? k);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [customText, setCustomText] = useState<Record<string, string>>({});
+  const [discardMode, setDiscardMode] = useState(false);
+  const [likedIds, setLikedIds] = useState<string[]>([]);
+  const [customCallText, setCustomCallText] = useState("");
+  const [startPending, setStartPending] = useState(false);
+
+  const hand = useMemo(() => sync.hand ?? [], [sync.hand]);
+  const handById = useMemo(() => new Map(hand.map((card) => [card.id, card])), [hand]);
+  const submittedIds = sync.play ?? [];
+  const submittedCards = submittedIds
+    .map((id) => handById.get(id))
+    .filter((card): card is ResponseCard => Boolean(card));
+  const selectedCards = selectedIds
+    .map((id) => handById.get(id))
+    .filter((card): card is ResponseCard => Boolean(card));
+
+  const call = round && "call" in round ? round.call : undefined;
+  const slots = call ? slotCount(call) : 0;
+  const isCzar = Boolean(myUid && round?.czar === myUid);
+  const inRound = Boolean(myUid && round?.players.includes(myUid));
+  const hasSubmitted = Boolean(
+    myUid && (submittedIds.length > 0 || (round?.stage === "Playing" && round.played.includes(myUid))),
+  );
+  const canPlay = Boolean(
+    round?.stage === "Playing" && inRound && !isCzar && !hasSubmitted && me?.role === "Player",
+  );
+  const houseRules = game?.rules.houseRules ?? state.config.rules.houseRules;
+  const reboot = houseRules.reboot as { cost?: number } | undefined;
+  const myPlayer = myUid ? game?.players[myUid] : undefined;
+
+  useEffect(() => {
+    setSelectedIds([]);
+    setDiscardMode(false);
+    setLikedIds([]);
+    setCustomCallText("");
+    setStartPending(false);
+  }, [round?.id]);
+
+  useEffect(() => {
+    if (game && !game.winner) setStartPending(false);
+  }, [game]);
+
+  useEffect(() => {
+    if (lastError) setStartPending(false);
+  }, [lastError]);
+
+  useEffect(() => {
+    setSelectedIds((ids) => ids.filter((id) => handById.has(id)));
+  }, [handById]);
+
+  const startGame = () => {
+    setStartPending(true);
+    send({ action: "StartGame" });
+  };
+
+  const toggleRole = () => {
+    if (!me) return;
+    const nextRole = me.role === "Player" ? "Spectator" : "Player";
+    if (
+      nextRole === "Spectator" &&
+      game &&
+      !window.confirm("Spectate instead? You will leave the current game and lose your hand and score.")
+    ) {
+      return;
+    }
+    send({ action: "SetUserRole", role: nextRole });
+  };
+
+  const handleCardTap = (card: ResponseCard) => {
+    if (discardMode) {
+      if (!window.confirm(`Discard “${card.text || "blank card"}” publicly and draw a replacement?`)) return;
+      send({ action: "Discard", card: card.id });
+      setSelectedIds((ids) => ids.filter((id) => id !== card.id));
+      setDiscardMode(false);
+      return;
+    }
+    if (!canPlay) return;
+    setSelectedIds((ids) => {
+      if (ids.includes(card.id)) return ids.filter((id) => id !== card.id);
+      if (ids.length < slots) return [...ids, card.id];
+      if (slots === 1) return [card.id];
+      return [...ids.slice(0, -1), card.id];
+    });
+  };
+
+  const submitPlay = () => {
+    if (!canPlay || selectedIds.length !== slots) return;
+    for (const card of selectedCards) {
+      if (isCustomCard(card)) {
+        const text = (customText[card.id] ?? card.text).trim();
+        if (!text) return;
+        send({ action: "Fill", card: card.id, text });
+      }
+    }
+    send({ action: "Submit", play: selectedIds });
+    setSelectedIds([]);
+    setDiscardMode(false);
+  };
+
+  const takeBack = () => {
+    setSelectedIds(submittedIds);
+    send({ action: "TakeBack" });
+  };
+
+  const likePlay = (playId: string) => {
+    if (likedIds.includes(playId) || sync.likeDetail?.liked.includes(playId)) return;
+    setLikedIds((ids) => [...ids, playId]);
+    send({ action: "Like", play: playId });
+  };
+
+  const pickCall = (choice: CallCard) => {
+    if (isCustomCard(choice)) {
+      const text = customCallText.trim();
+      if (!text) return;
+      send({ action: "PickCall", call: choice.id, fill: parseCustomCall(text) });
+    } else {
+      send({ action: "PickCall", call: choice.id });
+    }
+  };
+
+  const stageInstruction = (() => {
+    if (!round) return "";
+    if (game?.paused) return "Paused — waiting for enough active players.";
+    switch (round.stage) {
+      case "Starting":
+        return isCzar ? "Pick the Black Card for this round." : `${nameOf(round.czar)} is picking the Black Card.`;
+      case "Playing":
+        if (isCzar) return "You are the Head Hobo. Sit back and judge these degenerates.";
+        if (hasSubmitted) return "Your play is in. You can take it back until everyone has played.";
+        if (canPlay) return slots > 1 ? `Pick ${slots} White Cards, in order.` : "Pick your funniest White Card.";
+        return "Waiting for the players to submit.";
+      case "Revealing":
+        return isCzar ? "Tap each play to reveal it." : `${nameOf(round.czar)} is revealing the plays.`;
+      case "Judging":
+        return isCzar ? "Pick the winner and award the Boner Point." : `${nameOf(round.czar)} is choosing the winner.`;
+      case "Complete":
+        return `${nameOf(round.winner)} wins the round. Next round starts automatically.`;
+    }
+  })();
 
   return (
     <>
-      <section className="rounded-2xl bg-purple-900/50 p-5 shadow-lg">
-        <h2 className="mb-3 text-lg font-bold text-white">
-          Players ({Object.keys(state.users).length})
-        </h2>
-        <ul className="flex flex-col gap-2">
-          {Object.entries(state.users).map(([id, user]) => {
-            const player = game?.players[id];
-            const isCzar = game?.round.czar === id;
-            const isMe = id === myUid;
-            const isOwner = id === state.owner;
-            return (
-              <li
-                key={id}
-                className="flex items-center justify-between gap-2 rounded-xl bg-purple-950/60 px-3 py-2"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-bold text-white">
-                    {user.name}
-                    {isMe ? <span className="text-yellow-300"> (you)</span> : ""}
-                    {isOwner ? <span className="text-purple-300"> · owner</span> : ""}
-                    {isCzar ? <span className="text-yellow-300"> · Head Hobo</span> : ""}
-                  </p>
-                  <p className="text-xs text-purple-300">
-                    {user.role} · {user.presence} · {user.connection}
-                    {user.privilege === "Privileged" ? " · privileged" : ""}
-                    {user.control === "Computer" ? " · computer" : ""}
-                    {player ? ` · ${player.presence === "Away" ? "away" : "active"}` : ""}
-                  </p>
-                </div>
-                {player ? (
-                  <div className="shrink-0 text-right">
-                    <p className="font-mono text-lg font-bold text-white">{player.score}</p>
-                    <p className="text-[11px] text-purple-300">
-                      {player.likes} like{player.likes === 1 ? "" : "s"}
-                    </p>
-                  </div>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-        {state.errors && state.errors.length > 0 ? (
-          <div className="mt-3 rounded-xl border border-red-400/60 bg-red-950/60 px-3 py-2 text-sm text-red-200">
-            {state.errors.map((e, i) => (
-              <p key={i}>{e.error}</p>
-            ))}
-          </div>
-        ) : null}
-      </section>
+      <PlayerStrip state={state} game={game} myUid={myUid} />
 
-      {isOwner ? (
-        <ConfigTabs config={state.config} send={send} lastError={lastError} />
-      ) : (
-      <section className="rounded-2xl bg-purple-900/50 p-5 shadow-lg">
-        <h2 className="mb-3 text-lg font-bold text-white">Game settings</h2>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-          <dt className="text-purple-300">Hand size</dt>
-          <dd className="text-right font-bold text-white">{state.config.rules.handSize}</dd>
-          <dt className="text-purple-300">Score limit</dt>
-          <dd className="text-right font-bold text-white">
-            {state.config.rules.scoreLimit ?? "none"}
-          </dd>
-          <dt className="text-purple-300">Time limits</dt>
-          <dd className="text-right font-bold text-white">
-            {state.config.rules.stages.timeLimitMode}
-          </dd>
-          <dt className="text-purple-300">Visibility</dt>
-          <dd className="text-right font-bold text-white">
-            {state.config.public ? "Public" : "Private"}
-            {state.config.audienceMode ? " · audience mode" : ""}
-          </dd>
-          <dt className="text-purple-300">Decks</dt>
-          <dd className="text-right font-mono text-xs text-white">
-            {state.config.decks.map((d, i) => (
-              <span key={i} className="block">
-                {JSON.stringify(d.source)}
-              </span>
-            ))}
-          </dd>
-        </dl>
-        {houseRules.length > 0 ? (
-          <div className="mt-3">
-            <p className="mb-1 text-sm text-purple-300">House rules on:</p>
-            <ul className="flex flex-wrap gap-1.5">
-              {houseRules.map((rule) => (
-                <li
-                  key={rule}
-                  className="rounded-full bg-purple-950/70 px-2 py-0.5 text-xs font-bold text-purple-100"
-                >
-                  {rule}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <p className="mt-3 text-sm text-purple-300">No house rules on.</p>
-        )}
-      </section>
-      )}
-
-      {game ? (
-        <GameView state={state} serverNow={serverNow} />
-      ) : (
-        <section className="rounded-2xl bg-purple-900/50 p-5 text-center shadow-lg">
-          <p className="font-bold text-white">Waiting to start</p>
-          <p className="mt-1 text-sm text-purple-300">
-            The owner starts the game. (Start controls arrive in Phase 1.)
-          </p>
-        </section>
-      )}
-
-      <PrivateState sync={sync} />
-    </>
-  );
-}
-
-function GameView({ state, serverNow }: { state: PublicGame; serverNow: number | null }) {
-  const game = state.game;
-  if (!game) return null;
-  const round = game.round;
-  const nameOf = (id: string) => state.users[id]?.name ?? id;
-  const winnerNames = game.winner?.map(nameOf).join(", ");
-
-  return (
-    <section className="flex flex-col gap-4 rounded-2xl bg-purple-900/50 p-5 shadow-lg">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-white">
-          {round.stage === "Complete" ? "Round complete" : `Stage: ${round.stage}`}
-        </h2>
-        <StageTimer round={round} stages={game.rules.stages} serverNow={serverNow} />
-      </div>
-
-      <p className="text-sm text-purple-200">
-        Head Hobo: <span className="font-bold text-white">{nameOf(round.czar)}</span>
-        {game.paused ? <span className="ml-2 text-yellow-300">· Paused</span> : ""}
-      </p>
-
-      {"call" in round && round.call ? <CallCardView call={round.call} /> : null}
-
-      {round.stage === "Playing" ? (
-        <p className="text-sm text-purple-200">
-          {round.played.length} of {round.players.length} submitted a play.
-        </p>
-      ) : null}
-
-      {round.stage === "Revealing" || round.stage === "Judging" ? (
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-bold uppercase tracking-wide text-purple-300">Plays</h3>
-          {round.plays.map((play) => (
-            <div key={play.id} className="rounded-xl bg-white p-3 text-sm shadow">
-              {play.play ? (
-                <ul className="flex flex-col gap-1">
-                  {play.play.map((card) => (
-                    <li key={card.id} className="font-bold text-gray-900">
-                      {card.text}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="italic text-gray-500">[not revealed yet]</p>
-              )}
-              {play.likes !== undefined && play.likes > 0 ? (
-                <p className="mt-1 text-xs text-gray-500">
-                  ♥ {play.likes} like{play.likes === 1 ? "" : "s"}
-                </p>
-              ) : null}
-            </div>
+      {state.errors && state.errors.length > 0 ? (
+        <div className="rounded-2xl border border-red-400/60 bg-red-950/80 px-4 py-3 text-sm font-bold text-red-100">
+          {state.errors.map((error, index) => (
+            <p key={index}>{error.error}</p>
           ))}
         </div>
       ) : null}
 
-      {round.stage === "Complete" ? (
-        <p className="text-sm text-purple-200">
-          Winner: <span className="font-bold text-yellow-300">{nameOf(round.winner)}</span>
-        </p>
-      ) : null}
+      {!game ? (
+        <section className="rounded-3xl bg-purple-900/60 p-5 text-center shadow-xl backdrop-blur sm:p-7">
+          <p className="text-sm font-black uppercase tracking-[0.2em] text-yellow-300">Waiting room</p>
+          <h2 className="mt-2 text-3xl font-black text-white">Waiting for players</h2>
+          <p className="mt-2 text-purple-200">
+            {playerEntries.length} player{playerEntries.length === 1 ? "" : "s"} in
+            {spectatorCount ? ` · ${spectatorCount} spectating` : ""}. Share the code:
+          </p>
+          <p className="mx-auto mt-4 w-fit rounded-2xl bg-purple-950/80 px-5 py-3 font-mono text-3xl font-black tracking-[0.2em] text-yellow-300">
+            {gameCode}
+          </p>
 
-      {winnerNames ? (
-        <p className="rounded-xl bg-yellow-300/20 px-3 py-2 text-sm font-bold text-yellow-200">
-          Game winner: {winnerNames}
-        </p>
-      ) : null}
-
-      {game.history.length > 0 ? (
-        <details className="text-sm">
-          <summary className="cursor-pointer font-bold text-purple-200">
-            Round history ({game.history.length})
-          </summary>
-          <ul className="mt-2 flex flex-col gap-1 text-purple-200">
-            {game.history.map((past) => (
-              <li key={past.id}>
-                Round {past.id.slice(0, 8)}… — won by {nameOf(past.winner)}
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-    </section>
-  );
-}
-
-/** Private Sync fields: only ever the current user's own data. */
-function PrivateState({ sync }: { sync: Sync }) {
-  const hasPrivate =
-    sync.hand !== undefined ||
-    sync.play !== undefined ||
-    sync.likeDetail !== undefined ||
-    sync.calls !== undefined;
-
-  return (
-    <section className="rounded-2xl bg-purple-900/50 p-5 shadow-lg">
-      <h2 className="mb-1 text-lg font-bold text-white">Your private state</h2>
-      <p className="mb-3 text-xs text-purple-300">
-        Only you see this — it comes from your Sync, never from another player.
-      </p>
-
-      {sync.calls && sync.calls.length > 0 ? (
-        <div className="mb-4">
-          <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-purple-300">
-            Calls to pick from (you are the Head Hobo)
-          </h3>
-          <div className="flex flex-col gap-2">
-            {sync.calls.map((call) => (
-              <CallCardView key={call.id} call={call} />
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      {sync.hand ? (
-        <div className="mb-4">
-          <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-purple-300">
-            Your hand ({sync.hand.length} cards)
-          </h3>
-          <ul className="flex flex-col gap-2">
-            {sync.hand.map((card: ResponseCard) => (
-              <li
-                key={card.id}
-                className={`rounded-xl bg-white p-3 text-sm font-bold shadow ${
-                  sync.play?.includes(card.id) ? "text-gray-400 line-through" : "text-gray-900"
-                }`}
+          {privileged ? (
+            <>
+              <button
+                type="button"
+                disabled={playerEntries.length < 2 || startPending}
+                onClick={startGame}
+                className="mt-6 w-full rounded-2xl bg-red-600 px-5 py-4 text-lg font-black text-white shadow-xl transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-72"
               >
-                {card.text}
-                {sync.play?.includes(card.id) ? (
-                  <span className="ml-2 text-xs font-normal text-gray-500">(submitted)</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <p className="mb-4 text-sm text-purple-300">
-          No hand in this Sync — hands only exist once a game is running and you are a player.
-        </p>
-      )}
+                {startPending ? "Starting…" : "Start game"}
+              </button>
+              {playerEntries.length < 2 ? (
+                <p className="mt-2 text-sm text-purple-300">You need at least 2 players before starting.</p>
+              ) : null}
+            </>
+          ) : (
+            <p className="mt-6 font-bold text-purple-100">Waiting for the owner to start the game…</p>
+          )}
 
-      {sync.likeDetail ? (
-        <p className="text-sm text-purple-200">
-          You liked {sync.likeDetail.liked.length} play
-          {sync.likeDetail.liked.length === 1 ? "" : "s"} this round
-          {sync.likeDetail.played ? " · your play is in" : ""}.
-        </p>
+          {me ? (
+            <div className="mt-5">
+              <button
+                type="button"
+                disabled={Boolean(state.config.audienceMode && !privileged)}
+                onClick={toggleRole}
+                className="rounded-xl border border-purple-500 px-4 py-2 text-sm font-bold text-purple-100 hover:bg-purple-800 disabled:opacity-50"
+              >
+                {me.role === "Player" ? "Spectate instead" : "Join as a player"}
+              </button>
+              {state.config.audienceMode && !privileged ? (
+                <p className="mt-2 text-xs text-purple-300">Audience mode is on, so the owner controls player roles.</p>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      ) : game.winner ? (
+        <section className="rounded-3xl bg-yellow-300 p-6 text-center text-purple-950 shadow-xl sm:p-8">
+          <p className="text-sm font-black uppercase tracking-[0.2em]">Game over</p>
+          <h2 className="mt-2 text-4xl font-black">
+            {game.winner.map(nameOf).join(" & ")} win{game.winner.length === 1 ? "s" : ""}!
+          </h2>
+          <div className="mx-auto mt-5 max-w-md rounded-2xl bg-white/70 p-4 text-left">
+            {Object.entries(game.players)
+              .sort(([, a], [, b]) => b.score - a.score)
+              .map(([id, player]) => (
+                <div key={id} className="flex items-center justify-between border-b border-purple-950/10 py-2 last:border-0">
+                  <span className="font-black">{nameOf(id)}</span>
+                  <span className="font-mono font-black">
+                    {player.score} Boner Point{player.score === 1 ? "" : "s"}
+                  </span>
+                </div>
+              ))}
+          </div>
+          {privileged ? (
+            <button
+              type="button"
+              disabled={playerEntries.length < 2 || startPending}
+              onClick={startGame}
+              className="mt-6 rounded-2xl bg-red-600 px-8 py-4 text-lg font-black text-white shadow-xl hover:bg-red-500 disabled:opacity-50"
+            >
+              {startPending ? "Starting…" : "Play again"}
+            </button>
+          ) : (
+            <p className="mt-5 font-bold">Waiting for the owner to start another game…</p>
+          )}
+        </section>
+      ) : round ? (
+        <section className="flex flex-col gap-4">
+          <div
+            className={`rounded-2xl p-4 shadow-xl backdrop-blur ${
+              isCzar ? "bg-yellow-300 text-purple-950" : "bg-[#290062]/85 text-white"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.18em] opacity-75">
+                  Round {Number(round.id) + 1} · {round.stage}
+                </p>
+                <h2 className="text-xl font-black">
+                  {isCzar ? "★ You are the Head Hobo" : `${nameOf(round.czar)} is the Head Hobo`}
+                </h2>
+              </div>
+              <StageTimer round={round} stages={game.rules.stages} serverNow={serverNow} />
+            </div>
+            <p className="mt-2 font-bold">{stageInstruction}</p>
+            {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" ? (
+              <button
+                type="button"
+                onClick={() => send({ action: "EnforceTimeLimit", round: round.id, stage: round.stage })}
+                className="mt-3 rounded-xl bg-red-600 px-4 py-2 text-sm font-black text-white hover:bg-red-500"
+              >
+                Enforce time limit
+              </button>
+            ) : null}
+          </div>
+
+          {round.stage === "Starting" ? (
+            isCzar && sync.calls ? (
+              <div className="flex flex-col gap-3">
+                {sync.calls.map((choice) =>
+                  isCustomCard(choice) ? (
+                    <div key={choice.id} className="rounded-2xl bg-purple-900/70 p-4 shadow-xl">
+                      <label className="block">
+                        <span className="mb-2 block font-black text-white">Write your own Black Card</span>
+                        <textarea
+                          value={customCallText}
+                          onChange={(event) => setCustomCallText(event.target.value)}
+                          placeholder="Use ___ where the White Card goes. Example: The secret ingredient is ___."
+                          rows={3}
+                          className="w-full rounded-xl border border-purple-600 bg-purple-950/70 px-3 py-2 font-bold text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        disabled={!customCallText.trim()}
+                        onClick={() => pickCall(choice)}
+                        className="mt-3 w-full rounded-xl bg-red-600 px-4 py-3 font-black text-white hover:bg-red-500 disabled:opacity-50"
+                      >
+                        Use my Black Card
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      key={choice.id}
+                      type="button"
+                      onClick={() => pickCall(choice)}
+                      className="text-left transition hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-yellow-300 rounded-2xl"
+                    >
+                      <CallCardView call={choice} />
+                    </button>
+                  ),
+                )}
+              </div>
+            ) : (
+              <div className="rounded-3xl border-2 border-dashed border-yellow-300/70 bg-purple-950/50 p-8 text-center">
+                <p className="text-4xl">★</p>
+                <p className="mt-2 font-black text-white">Waiting for the Head Hobo to pick a Black Card…</p>
+              </div>
+            )
+          ) : call ? (
+            <div className="grid grid-cols-2 items-stretch gap-3">
+              <CallCardView call={call} compact className="min-h-44" />
+              <div className="flex min-h-44 flex-col gap-2">
+                {round.stage === "Playing" && (canPlay || hasSubmitted) ? (
+                  Array.from({ length: slots }, (_, index) => {
+                    const card = hasSubmitted ? submittedCards[index] : selectedCards[index];
+                    return card ? (
+                      <div key={card.id} className="flex-1">
+                        <ResponseCardView card={card} selected={!hasSubmitted} submitted={hasSubmitted} />
+                      </div>
+                    ) : (
+                      <div
+                        key={index}
+                        className="flex flex-1 items-center justify-center rounded-2xl border-2 border-dashed border-yellow-300 bg-purple-950/40 p-3 text-center text-sm font-black text-yellow-200"
+                      >
+                        {slots > 1 ? `Place answer ${index + 1} here` : "Place your favourite answer here"}
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-yellow-300 bg-purple-950/40 p-4 text-center">
+                    <p className="text-3xl">{round.stage === "Complete" ? "🏆" : "…"}</p>
+                    <p className="mt-2 text-sm font-black text-yellow-200">
+                      {round.stage === "Playing"
+                        ? `${round.played.length} of ${round.players.length} plays in`
+                        : round.stage === "Revealing"
+                          ? "Revealing plays"
+                          : round.stage === "Judging"
+                            ? "Judging plays"
+                            : `${nameOf(round.winner)} takes the Boner Point`}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : null}
+
+          {round.stage === "Playing" ? (
+            <div className="rounded-2xl bg-[#1f0d4d]/85 p-3 shadow-lg backdrop-blur">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
+                <p className="text-sm font-black text-white">
+                  {round.played.length} of {round.players.length} submitted
+                </p>
+                <p className="text-xs font-bold text-purple-300">
+                  {round.players
+                    .map((id) => `${round.played.includes(id) ? "✓" : "…"} ${nameOf(id)}`)
+                    .join(" · ")}
+                </p>
+              </div>
+              {hasSubmitted ? (
+                <button
+                  type="button"
+                  onClick={takeBack}
+                  className="w-full rounded-xl bg-yellow-300 px-4 py-3 font-black text-purple-950 hover:bg-yellow-200"
+                >
+                  Take back my play
+                </button>
+              ) : canPlay ? (
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={selectedIds.length === 0}
+                    onClick={() => setSelectedIds([])}
+                    className="rounded-xl border border-purple-500 px-4 py-3 font-black text-purple-100 hover:bg-purple-800 disabled:opacity-40"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    type="button"
+                    disabled={
+                      selectedIds.length !== slots ||
+                      selectedCards.some(
+                        (card) => isCustomCard(card) && !(customText[card.id] ?? card.text).trim(),
+                      )
+                    }
+                    onClick={submitPlay}
+                    className="flex-1 rounded-xl bg-red-600 px-4 py-3 font-black text-white shadow-lg hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Submit {slots > 1 ? `${selectedIds.length}/${slots}` : "play"}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {(round.stage === "Revealing" || round.stage === "Judging") && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {round.plays.map((play, index) => {
+                const liked = likedIds.includes(play.id) || sync.likeDetail?.liked.includes(play.id);
+                const ownPlay = sync.likeDetail?.played === play.id;
+                return (
+                  <article key={play.id} className="rounded-3xl bg-purple-900/60 p-3 shadow-xl backdrop-blur">
+                    {play.play ? (
+                      <div className="flex flex-col gap-2">
+                        {play.play.map((card) => (
+                          <ResponseCardView key={card.id} card={card} />
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="flex min-h-44 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-purple-700 to-purple-950 p-4 text-center shadow-xl">
+                        <p className="text-3xl font-black text-yellow-300">PoT</p>
+                        <p className="mt-1 text-sm font-bold text-purple-200">Play {index + 1} is face down</p>
+                      </div>
+                    )}
+                    <div className="mt-3 flex gap-2">
+                      {round.stage === "Revealing" && isCzar && !play.play ? (
+                        <button
+                          type="button"
+                          onClick={() => send({ action: "Reveal", play: play.id })}
+                          className="flex-1 rounded-xl bg-yellow-300 px-4 py-3 font-black text-purple-950 hover:bg-yellow-200"
+                        >
+                          Reveal play {index + 1}
+                        </button>
+                      ) : null}
+                      {round.stage === "Judging" && isCzar ? (
+                        <button
+                          type="button"
+                          onClick={() => send({ action: "Judge", winner: play.id })}
+                          className="flex-1 rounded-xl bg-red-600 px-4 py-3 font-black text-white hover:bg-red-500"
+                        >
+                          Pick winner
+                        </button>
+                      ) : null}
+                      {play.play ? (
+                        <button
+                          type="button"
+                          disabled={Boolean(liked || ownPlay)}
+                          onClick={() => likePlay(play.id)}
+                          className="rounded-xl border border-pink-400/60 px-4 py-3 font-black text-pink-200 hover:bg-pink-950 disabled:opacity-50"
+                        >
+                          {ownPlay ? "Your play" : liked ? "♥ Liked" : "♡ Like"}
+                        </button>
+                      ) : null}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {round.stage === "Complete" ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {round.playOrder.map((playerId) => {
+                const details = round.plays[playerId];
+                if (!details) return null;
+                const winning = details.playedBy === round.winner;
+                return (
+                  <article
+                    key={playerId}
+                    className={`rounded-3xl p-3 shadow-xl ${winning ? "bg-yellow-300 ring-4 ring-yellow-100" : "bg-purple-900/60"}`}
+                  >
+                    <div className="flex flex-col gap-2">
+                      {details.play.map((card) => (
+                        <ResponseCardView key={card.id} card={card} />
+                      ))}
+                    </div>
+                    <p className={`mt-3 font-black ${winning ? "text-purple-950" : "text-white"}`}>
+                      {winning ? "🏆 " : ""}
+                      {nameOf(details.playedBy)}
+                      {details.likes ? <span className="ml-2 text-pink-500">♥ {details.likes}</span> : null}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {hand.length > 0 && me?.role === "Player" && round.stage !== "Complete" ? (
+            <section aria-label="Your hand" className="rounded-3xl bg-[#19014d]/85 p-3 shadow-xl backdrop-blur">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
+                <h3 className="font-black text-white">
+                  Your hand <span className="text-purple-300">({hand.length})</span>
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {houseRules.neverHaveIEver ? (
+                    <button
+                      type="button"
+                      disabled={hasSubmitted}
+                      onClick={() => setDiscardMode((value) => !value)}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-black ${
+                        discardMode ? "bg-red-600 text-white" : "border border-purple-500 text-purple-100 hover:bg-purple-800"
+                      } disabled:opacity-40`}
+                    >
+                      {discardMode ? "Tap a card to discard" : "Never Have I Ever"}
+                    </button>
+                  ) : null}
+                  {reboot && typeof reboot.cost === "number" ? (
+                    <button
+                      type="button"
+                      disabled={hasSubmitted || (myPlayer?.score ?? 0) < reboot.cost}
+                      onClick={() => {
+                        if (window.confirm(`The Crackdown: trade ${reboot.cost} Boner Point${reboot.cost === 1 ? "" : "s"} for a new hand?`)) {
+                          setSelectedIds([]);
+                          send({ action: "Redraw" });
+                        }
+                      }}
+                      className="rounded-lg border border-purple-500 px-3 py-1.5 text-xs font-black text-purple-100 hover:bg-purple-800 disabled:opacity-40"
+                    >
+                      Crackdown redraw ({reboot.cost})
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              {discardMode ? (
+                <p className="mb-2 rounded-xl bg-red-950/80 px-3 py-2 text-sm font-bold text-red-100">
+                  Discard mode: tap a card to publicly confess you do not understand it and draw a replacement.
+                </p>
+              ) : null}
+
+              <div className="flex snap-x gap-3 overflow-x-auto px-1 pb-3 pt-2">
+                {hand.map((card) => {
+                  const selected = selectedIds.includes(card.id);
+                  const submitted = submittedIds.includes(card.id);
+                  return (
+                    <div key={card.id} className="w-[43%] min-w-[150px] max-w-[190px] shrink-0 snap-start sm:w-48">
+                      <ResponseCardView
+                        card={{ ...card, text: customText[card.id] ?? card.text }}
+                        selected={selected}
+                        submitted={submitted}
+                        disabled={submitted || (!canPlay && !discardMode)}
+                        onClick={() => handleCardTap(card)}
+                      />
+                      {isCustomCard(card) && canPlay ? (
+                        <input
+                          value={customText[card.id] ?? card.text}
+                          onChange={(event) =>
+                            setCustomText((values) => ({ ...values, [card.id]: event.target.value }))
+                          }
+                          placeholder="Write your answer"
+                          className="mt-2 w-full rounded-xl border border-purple-600 bg-purple-950/80 px-3 py-2 text-sm font-bold text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
+                        />
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+              {isCzar ? (
+                <p className="px-1 pb-1 text-sm font-bold text-purple-300">
+                  Your hand waits while you judge. No peeking at your own brilliance.
+                </p>
+              ) : null}
+            </section>
+          ) : null}
+
+          <div className="flex flex-wrap gap-2">
+            {myPlayer ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const nextPresence = myPlayer.presence === "Away" ? "Active" : "Away";
+                  if (
+                    nextPresence === "Away" &&
+                    !window.confirm("Mark yourself away? The game will continue without you this round.")
+                  ) {
+                    return;
+                  }
+                  send({ action: "SetPresence", presence: nextPresence });
+                }}
+                className="rounded-xl border border-purple-500 px-4 py-2 text-sm font-bold text-purple-100 hover:bg-purple-800"
+              >
+                {myPlayer.presence === "Away" ? "I'm back" : "Mark me away"}
+              </button>
+            ) : null}
+            {me ? (
+              <button
+                type="button"
+                disabled={Boolean(state.config.audienceMode && !privileged)}
+                onClick={toggleRole}
+                className="rounded-xl border border-purple-500 px-4 py-2 text-sm font-bold text-purple-100 hover:bg-purple-800 disabled:opacity-50"
+              >
+                {me.role === "Player" ? "Spectate" : "Join as player"}
+              </button>
+            ) : null}
+            {privileged ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm("End the game now? The current score leader will be declared the winner.")) {
+                    send({ action: "EndGame" });
+                  }
+                }}
+                className="rounded-xl border border-red-400/60 px-4 py-2 text-sm font-bold text-red-200 hover:bg-red-950"
+              >
+                End game
+              </button>
+            ) : null}
+          </div>
+
+          {game.history.length > 0 ? (
+            <details className="rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200">
+              <summary className="cursor-pointer font-black text-purple-100">
+                Round history ({game.history.length})
+              </summary>
+              <ul className="mt-3 flex flex-col gap-2">
+                {game.history.map((past) => (
+                  <li key={past.id} className="rounded-xl bg-purple-900/60 px-3 py-2">
+                    Round {Number(past.id) + 1} — won by <strong className="text-yellow-300">{nameOf(past.winner)}</strong>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </section>
       ) : null}
 
-      {!hasPrivate ? (
-        <p className="text-sm text-purple-300">
-          Nothing private in this Sync yet — join a game and your hand will appear here.
-        </p>
+      {showSettings ? (
+        isOwner ? (
+          <ConfigTabs config={state.config} send={send} lastError={lastError} />
+        ) : (
+          <ReadOnlySettings state={state} />
+        )
       ) : null}
-
-      {sync.gameTime ? (
-        <p className="mt-3 text-xs text-purple-400">
-          Server clock anchor: {new Date(sync.gameTime).toLocaleTimeString()} (gameTime). Stage
-          timers are derived from this anchor, not your device clock.
-        </p>
-      ) : null}
-    </section>
+    </>
   );
 }

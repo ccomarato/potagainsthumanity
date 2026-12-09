@@ -162,7 +162,7 @@ export interface PublicRules {
   stages: Stages;
 }
 
-export interface PublicGame {
+export interface ActiveGame {
   round: PublicRound;
   history: CompleteRound[];
   playerOrder: UserId[];
@@ -172,7 +172,7 @@ export interface PublicGame {
   paused?: boolean;
 }
 
-// ---------------------------------------------------------------- game
+// ---------------------------------------------------------------- lobby
 
 export interface ConfiguredDeckSource {
   source: unknown;
@@ -194,7 +194,7 @@ export interface PublicGame {
   users: { [id: string]: PublicUser };
   owner: UserId;
   config: PublicConfig;
-  game?: PublicGame;
+  game?: ActiveGame;
   errors?: { error: string; [key: string]: unknown }[];
 }
 

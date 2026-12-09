@@ -167,7 +167,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
       <header className="text-center">
         <CardHero />
         <p className="mt-1 text-sm text-purple-300">
-          Phase 0 scaffold: create, join, sync.
+          The recognized symbol of excellence in online gaming.
         </p>
       </header>
 
