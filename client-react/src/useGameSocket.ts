@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ResponseCard, ServerEvent, Sync } from "./types";
-import { playDoorbell } from "./sound";
+import { playDoorbell, playSound } from "./sound";
 
 export type SocketStatus =
   | "connecting"
@@ -307,6 +307,23 @@ export function useGameSocket(
       // owner starts (or restarts) the game, so the doorbell rings
       // for the whole table, owner included.
       if (name === "GameStarted") playDoorbell();
+
+      // RoundFinished is broadcast to everyone, but each client picks
+      // its own sound from its role in the round that just ended:
+      // winner, Head Hobo, or one of the players who lost. Spectators
+      // and players who joined mid-round hear nothing.
+      if (name === "RoundFinished" && myUid) {
+        const round = syncRef.current?.state.game?.round;
+        if (round) {
+          if (String(event.winner) === myUid) {
+            playSound("HellYes");
+          } else if (round.czar === myUid) {
+            playSound("ThatsNiceForDaddy");
+          } else if (round.players.includes(myUid)) {
+            playSound("fail");
+          }
+        }
+      }
 
       const current = syncRef.current;
       const updated = current ? applyEvent(current, event, myUid) : null;
