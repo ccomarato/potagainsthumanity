@@ -68,17 +68,18 @@
       },
       stages: {
         timeLimitMode: "Soft",
-        starting: 30,
+        starting: 45,
         playing: {
           duration: 60,
-          after: 2,
+          after: 6,
         },
-        revealing: {
-          duration: 45,
-          after: 2,
-        },
+        // Revealing is off by default: plays go straight to Judging.
+        // revealing: {
+        //   duration: 45,
+        //   after: 6,
+        // },
         judging: {
-          duration: 20,
+          duration: 30,
           // Pause on the winning play so everyone can digest it
           // before the next round starts.
           after: 6,

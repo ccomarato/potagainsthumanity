@@ -125,7 +125,7 @@ export function draftFromConfig(config: PublicConfig): DraftConfig {
     neverHaveIEver: hr.neverHaveIEver !== undefined,
     timeLimitMode: stages.timeLimitMode,
     starting: stages.starting ?? null,
-    playing: stageOf(stages.playing) ?? { duration: null, after: 2 },
+    playing: stageOf(stages.playing) ?? { duration: null, after: 6 },
     revealing: stageOf(stages.revealing),
     judging: stageOf(stages.judging) ?? { duration: null, after: 6 },
     public: config.public === true,

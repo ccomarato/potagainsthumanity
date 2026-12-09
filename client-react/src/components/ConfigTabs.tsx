@@ -504,7 +504,7 @@ export function ConfigTabs({
               desc="When off, the reveal phase is skipped."
               checked={draft.revealing !== null}
               onChange={(v) =>
-                update({ revealing: v ? { duration: 45, after: 2 } : null })
+                update({ revealing: v ? { duration: 45, after: 6 } : null })
               }
             />
             {draft.revealing !== null ? (
