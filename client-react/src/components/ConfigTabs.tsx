@@ -126,10 +126,12 @@ function NumberField({
 function StageFields({
   title,
   stage,
+  afterHint = "Time to look around before the server acts.",
   onChange,
 }: {
   title: string;
   stage: DraftStage;
+  afterHint?: string;
   onChange: (s: DraftStage) => void;
 }) {
   return (
@@ -149,7 +151,7 @@ function StageFields({
           value={stage.after}
           min={0}
           max={900}
-          hint="Time to look around before the server acts."
+          hint={afterHint}
           onCommit={(after) => onChange({ ...stage, after: after ?? 0 })}
         />
       </div>
@@ -518,6 +520,7 @@ export function ConfigTabs({
           <StageFields
             title="Judging"
             stage={draft.judging}
+            afterHint="Pause on the winning play before the next round."
             onChange={(judging) => update({ judging })}
           />
         </div>

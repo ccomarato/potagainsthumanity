@@ -127,7 +127,7 @@ export function draftFromConfig(config: PublicConfig): DraftConfig {
     starting: stages.starting ?? null,
     playing: stageOf(stages.playing) ?? { duration: null, after: 2 },
     revealing: stageOf(stages.revealing),
-    judging: stageOf(stages.judging) ?? { duration: null, after: 2 },
+    judging: stageOf(stages.judging) ?? { duration: null, after: 6 },
     public: config.public === true,
     hasPassword: config.password !== undefined,
     passwordMode: "unchanged",

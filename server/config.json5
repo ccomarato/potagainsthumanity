@@ -79,7 +79,9 @@
         },
         judging: {
           duration: 20,
-          after: 2,
+          // Pause on the winning play so everyone can digest it
+          // before the next round starts.
+          after: 6,
         },
       },
     },
