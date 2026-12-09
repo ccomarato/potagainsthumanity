@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGameSocket } from "../useGameSocket";
-import { playSound, setSoundsMuted, soundsMuted } from "../sound";
+import { playSound, setSoundsMuted } from "../sound";
 import { useServerNow } from "../serverTime";
 import { CallCardView, slotCount } from "./CallCard";
 import { ConfigTabs } from "./ConfigTabs";
@@ -92,7 +92,13 @@ export function GameScreen({
   const serverNow = useServerNow(sync, syncReceivedAt);
   const myUid = decodeUid(session.token);
   const [showSettings, setShowSettings] = useState<boolean | null>(null);
-  const [muted, setMuted] = useState(soundsMuted);
+  const [muted, setMuted] = useState(false);
+
+  // Every new game session starts with sound on, whatever the last
+  // session's toggle was set to.
+  useEffect(() => {
+    setSoundsMuted(false);
+  }, []);
 
   const toggleMuted = () => {
     const next = !muted;
