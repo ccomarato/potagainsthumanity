@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGameSocket } from "../useGameSocket";
-import { playSound } from "../sound";
+import { playSound, setSoundsMuted, soundsMuted } from "../sound";
 import { useServerNow } from "../serverTime";
 import { CallCardView, slotCount } from "./CallCard";
 import { ConfigTabs } from "./ConfigTabs";
@@ -92,6 +92,13 @@ export function GameScreen({
   const serverNow = useServerNow(sync, syncReceivedAt);
   const myUid = decodeUid(session.token);
   const [showSettings, setShowSettings] = useState<boolean | null>(null);
+  const [muted, setMuted] = useState(soundsMuted);
+
+  const toggleMuted = () => {
+    const next = !muted;
+    setMuted(next);
+    setSoundsMuted(next);
+  };
 
   // Flip the game's public/private listing (owner only). The server has
   // no "public" field on create, so visibility is a config change: an
@@ -159,6 +166,15 @@ export function GameScreen({
                   : "○ Disconnected"}
           </span>
           <div className="flex gap-2">
+            <button
+              type="button"
+              aria-pressed={muted}
+              title={muted ? "Unmute sound effects" : "Mute sound effects"}
+              onClick={toggleMuted}
+              className="rounded-lg border border-purple-500 px-2.5 py-1 text-xs font-bold text-purple-100 hover:bg-purple-800"
+            >
+              {muted ? "🔇 Muted" : "🔊 Sound"}
+            </button>
             <button
               type="button"
               onClick={() => setShowSettings(!effectiveShowSettings)}

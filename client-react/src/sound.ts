@@ -35,6 +35,35 @@ function pickSoundUrl(name: SoundName): string | null {
 const sounds = new Map<SoundName, HTMLAudioElement>();
 let primed = false;
 
+const MUTE_KEY = "pot-sounds-muted";
+let muted = (() => {
+  try {
+    return window.localStorage.getItem(MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+})();
+
+export function soundsMuted(): boolean {
+  return muted;
+}
+
+export function setSoundsMuted(value: boolean) {
+  muted = value;
+  try {
+    window.localStorage.setItem(MUTE_KEY, value ? "1" : "0");
+  } catch {
+    // Private mode etc.: the toggle still works for this session.
+  }
+  if (muted) {
+    // Cut off anything already playing, Pete Weber included.
+    for (const audio of sounds.values()) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }
+}
+
 function getSound(name: SoundName): HTMLAudioElement | null {
   const existing = sounds.get(name);
   if (existing) return existing;
@@ -88,6 +117,7 @@ if (typeof window !== "undefined") {
 }
 
 export function playSound(name: SoundName) {
+  if (muted) return;
   const audio = getSound(name);
   if (!audio) return;
   audio.currentTime = 0;
