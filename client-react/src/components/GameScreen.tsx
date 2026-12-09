@@ -632,9 +632,9 @@ function SyncView({
             {Object.entries(game.players)
               .sort(([, a], [, b]) => b.score - a.score)
               .map(([id, player]) => (
-                <div key={id} className="flex items-center justify-between border-b border-purple-950/10 py-2 last:border-0">
-                  <span className="font-black">{nameOf(id)}</span>
-                  <span className="font-mono font-black">
+                <div key={id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-purple-950/10 py-2 last:border-0">
+                  <span className="min-w-0 font-black">{nameOf(id)}</span>
+                  <span className="whitespace-nowrap text-right font-black tabular-nums">
                     {player.score} Boner Point{player.score === 1 ? "" : "s"}
                   </span>
                 </div>
