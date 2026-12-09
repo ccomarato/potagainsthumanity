@@ -13,7 +13,8 @@ export type SoundName =
   | "HellYes"
   | "fail"
   | "PeteWeber"
-  | "boo";
+  | "boo"
+  | "click";
 
 const soundUrls = import.meta.glob<string>("./assets/*.{webm,m4a}", {
   eager: true,
@@ -61,6 +62,7 @@ function primeSounds() {
     "fail",
     "PeteWeber",
     "boo",
+    "click",
   ];
   for (const name of names) {
     const audio = getSound(name);

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGameSocket } from "../useGameSocket";
+import { playSound } from "../sound";
 import { useServerNow } from "../serverTime";
 import { CallCardView, slotCount } from "./CallCard";
 import { ConfigTabs } from "./ConfigTabs";
@@ -522,6 +523,8 @@ function SyncView({
     } else {
       nextIds = [...selectedIds.slice(0, -1), card.id];
     }
+    // Click on selecting a card, not on deselecting one.
+    if (!selectedIds.includes(card.id)) playSound("click");
     // Completing the selection is the submission: Pick 1 submits on the
     // tap, Pick 2 submits on the second tap. A blank Comedy Writer card
     // is the one exception, since it still needs its text written first.
@@ -993,11 +996,6 @@ function SyncView({
                   );
                 })}
               </div>
-              {isCzar ? (
-                <p className="px-1 pb-1 text-sm font-bold text-purple-300">
-                  Your hand waits while you judge. No peeking at your own brilliance.
-                </p>
-              ) : null}
             </section>
           ) : null}
 
