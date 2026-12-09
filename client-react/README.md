@@ -33,9 +33,13 @@ Production build:
 npm run build
 ```
 
-The production shape mirrors the old client: serve `dist/` from nginx
-on port 8080 and proxy `/api`, with WebSocket upgrade headers, to the
-server on 8081.
+The production shape mirrors the old client: `client-react/Dockerfile`
+builds the Vite bundle and serves `dist/` from nginx on port 8080,
+proxying `/api`, with WebSocket upgrade headers, to the server named by
+`UPSTREAM_HOST` (default `server:8081`; Azure sets `localhost:8081`).
+CI's `client` image target in `docker-bake.hcl` builds this client, so
+a version tag publishes the React client as `client-<version>` alongside
+`server-<version>`.
 
 ## How state stays in sync
 
