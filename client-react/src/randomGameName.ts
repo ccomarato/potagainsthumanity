@@ -1,4 +1,4 @@
-const ADJECTIVES = [
+const GENERAL_ADJECTIVES = [
   "Absurd",
   "Bamboozled",
   "Bedazzled",
@@ -66,7 +66,7 @@ const ADJECTIVES = [
   "Zany",
 ] as const;
 
-const NOUNS = [
+const GENERAL_NOUNS = [
   "Badgers",
   "Bagpipes",
   "Banana Peels",
@@ -131,6 +131,112 @@ const NOUNS = [
   "Wombats",
   "Zambonis",
 ] as const;
+
+// Words mined from the PoT Against Humanity Season 1 deck
+// (server/decks/pah-season1-en.deck.json5), so the defaults
+// occasionally sound like they wandered in from the cards.
+const DECK_ADJECTIVES = [
+  "Calloused",
+  "Crooked",
+  "Cynical",
+  "Excessive",
+  "Existential",
+  "Exotic",
+  "Feathered",
+  "Festive",
+  "Fried",
+  "Guilty",
+  "Horrific",
+  "Icky",
+  "Involuntary",
+  "Joyous",
+  "Mashed",
+  "Massive",
+  "Medieval",
+  "Miserable",
+  "Musical",
+  "Naked",
+  "Post-Apocalyptic",
+  "Primal",
+  "Primitive",
+  "Puckered",
+  "Reasonable",
+  "Relentless",
+  "Salty",
+  "Scottish",
+  "Shattered",
+  "Soiled",
+  "Soupy",
+  "Spontaneous",
+  "Sticky",
+  "Sturdy",
+  "Systematic",
+  "Tangy",
+  "Tiny",
+  "Toothy",
+  "Worthless",
+] as const;
+
+const DECK_NOUNS = [
+  "Albums",
+  "Bathrooms",
+  "Blackjacks",
+  "Blizzards",
+  "Boners",
+  "Castanets",
+  "Coconuts",
+  "Condoms",
+  "Cookies",
+  "Corduroys",
+  "Cowboys",
+  "Crocs",
+  "Delicatessens",
+  "Earbuds",
+  "Eggplants",
+  "Enemas",
+  "Eyeballs",
+  "Farts",
+  "Feathers",
+  "Gibbons",
+  "Gobblers",
+  "Grammys",
+  "Haircuts",
+  "Headgasms",
+  "Heartbeats",
+  "Hoes",
+  "Jackasses",
+  "Jeggings",
+  "Knives",
+  "Leeches",
+  "Loaves",
+  "McNuggets",
+  "Outbursts",
+  "Pheromones",
+  "Podcasters",
+  "Quaaludes",
+  "Queefs",
+  "Rhinestones",
+  "Scorpions",
+  "Sleepovers",
+  "Snakes",
+  "Sunglasses",
+  "Suspenders",
+  "Sweatpants",
+  "Tampons",
+  "Tattoos",
+  "Testicles",
+  "Thugs",
+  "Trousers",
+  "Tulips",
+  "Tumbleweeds",
+  "Valkyries",
+  "Weirdos",
+  "Whistles",
+  "Zippers",
+] as const;
+
+const ADJECTIVES = [...GENERAL_ADJECTIVES, ...DECK_ADJECTIVES] as const;
+const NOUNS = [...GENERAL_NOUNS, ...DECK_NOUNS] as const;
 
 function pick<T>(items: readonly T[], random: () => number): T {
   return items[Math.floor(random() * items.length)];
