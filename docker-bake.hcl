@@ -68,7 +68,7 @@ target "server" {
 }
 
 target "client" {
-    context = "./client"
+    context = "./client-react"
     inherits = ["build"]
     tags = generateTags("client")
 }
