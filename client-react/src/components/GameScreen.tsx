@@ -51,15 +51,6 @@ const HOUSE_RULE_NAMES: { [key: string]: string } = {
   neverHaveIEver: "Never Have I Ever",
 };
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "?";
-}
-
 function sourceLabel(card: ResponseCard): string {
   const source = card.source as { source?: unknown; id?: unknown };
   if (source.source === "Custom") return "Comedy Writer";
@@ -271,7 +262,7 @@ function PlayerStrip({
           return (
             <div
               key={id}
-              className={`relative w-[82px] shrink-0 rounded-2xl px-2 pb-2 pt-3 text-center ${
+              className={`relative flex w-max min-w-24 max-w-40 shrink-0 flex-col rounded-2xl px-3 py-2.5 text-center ${
                 isWinner
                   ? "bg-yellow-300 text-purple-950 ring-4 ring-yellow-100"
                   : isCzar
@@ -279,19 +270,18 @@ function PlayerStrip({
                     : "bg-purple-950/60"
               } ${dimmed ? "opacity-55" : ""}`}
             >
-              {player ? (
-                <span className="absolute right-1 top-1 min-w-6 rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-black text-white shadow">
-                  {player.score}
-                </span>
-              ) : null}
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-400 to-purple-700 text-sm font-black text-white shadow">
-                {initials(user.name)}
+              <div className="flex items-start gap-2">
+                <p className="min-w-0 flex-1 whitespace-normal break-words text-sm font-black leading-tight [overflow-wrap:anywhere]" title={user.name}>
+                  {user.name}
+                  {id === myUid ? " (you)" : ""}
+                </p>
+                {player ? (
+                  <span className="min-w-6 shrink-0 rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-black text-white shadow">
+                    {player.score}
+                  </span>
+                ) : null}
               </div>
-              <p className="mt-1 truncate text-xs font-black" title={user.name}>
-                {user.name}
-                {id === myUid ? " (you)" : ""}
-              </p>
-              <p className={`truncate text-[10px] font-bold ${isWinner ? "text-purple-800" : "text-purple-300"}`}>
+              <p className={`mt-auto whitespace-nowrap pt-1 text-[10px] font-bold ${isWinner ? "text-purple-800" : "text-purple-300"}`}>
                 {isWinner
                   ? "Winner"
                   : isCzar
