@@ -63,8 +63,8 @@ include:
   a Creative Commons BY-NC-SA 2.0 licence
   (https://creativecommons.org/licenses/by-nc-sa/2.0/).
 - Built-in decks in `server/decks/`:
-  - `cah-base-en` and `cah-base-ptbr` — Cards Against Humanity
-    base decks, CC BY-NC-SA 2.0, as labelled in their headers.
+  - `cah-base-en` — Cards Against Humanity base deck,
+    CC BY-NC-SA 2.0, as labelled in its header.
   - `pah-season1-en` — PoT Against Humanity Season 1 deck, also
     labelled CC BY-NC-SA 2.0 in its header.
 - External deck sources (ManyDecks, JSON Against Humanity) are

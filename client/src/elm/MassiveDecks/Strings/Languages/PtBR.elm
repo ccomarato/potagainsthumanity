@@ -23,7 +23,7 @@ pack =
         , code = "pt-BR"
         , name = BrazilianPortuguese
         , translate = translate
-        , recommended = "cah-base-ptbr" |> BuiltIn.hardcoded |> Source.BuiltIn
+        , recommended = "cah-base-en" |> BuiltIn.hardcoded |> Source.BuiltIn
         }
 
 
