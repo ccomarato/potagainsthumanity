@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ResponseCard, ServerEvent, Sync } from "./types";
+import { playDoorbell } from "./sound";
 
 export type SocketStatus =
   | "connecting"
@@ -301,6 +302,11 @@ export function useGameSocket(
       setLastEvent(name);
       setEventLog((log) => [name, ...log].slice(0, MAX_EVENT_LOG));
       setLastError(null);
+
+      // The server broadcasts GameStarted to every player when the
+      // owner starts (or restarts) the game, so the doorbell rings
+      // for the whole table, owner included.
+      if (name === "GameStarted") playDoorbell();
 
       const current = syncRef.current;
       const updated = current ? applyEvent(current, event, myUid) : null;
