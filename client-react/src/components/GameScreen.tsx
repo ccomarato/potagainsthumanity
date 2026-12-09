@@ -360,17 +360,19 @@ function ResponseCardView({
   selected = false,
   submitted = false,
   disabled = false,
+  compact = false,
   onClick,
 }: {
   card: ResponseCard;
   selected?: boolean;
   submitted?: boolean;
   disabled?: boolean;
+  compact?: boolean;
   onClick?: () => void;
 }) {
   const content = (
     <>
-      <span className="block min-h-20 text-left text-base font-black leading-snug text-purple-950">
+      <span className={`block text-left font-black leading-snug text-purple-950 ${compact ? "min-h-16 text-sm" : "min-h-20 text-base"}`}>
         {card.text || <span className="italic text-purple-500">Blank card — write your own</span>}
       </span>
       <span className="mt-3 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wide text-purple-500">
@@ -380,7 +382,7 @@ function ResponseCardView({
       </span>
     </>
   );
-  const className = `block h-full w-full rounded-2xl bg-white p-3 shadow-xl transition ${
+  const className = `block h-full w-full rounded-2xl bg-white shadow-xl transition ${compact ? "p-2.5" : "p-3"} ${
     selected ? "-translate-y-2 ring-4 ring-yellow-300" : ""
   } ${disabled ? "opacity-60" : ""}`;
 
@@ -749,7 +751,7 @@ function SyncView({
           ) : call ? (
             <div className="grid grid-cols-2 items-stretch gap-3">
               <CallCardView call={call} compact className="min-h-44" />
-              <div className="flex min-h-44 flex-col gap-2">
+              <div className="flex min-h-36 flex-col gap-2">
                 {round.stage === "Playing" && (canPlay || hasSubmitted) ? (
                   Array.from({ length: slots }, (_, index) => {
                     const card = hasSubmitted ? submittedCards[index] : selectedCards[index];
@@ -835,30 +837,30 @@ function SyncView({
           ) : null}
 
           {(round.stage === "Revealing" || round.stage === "Judging") && (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               {round.plays.map((play, index) => {
                 const liked = likedIds.includes(play.id) || sync.likeDetail?.liked.includes(play.id);
                 const ownPlay = sync.likeDetail?.played === play.id;
                 return (
-                  <article key={play.id} className="rounded-3xl bg-purple-900/60 p-3 shadow-xl backdrop-blur">
+                  <article key={play.id} className="min-w-0 rounded-3xl bg-purple-900/60 p-2 shadow-xl backdrop-blur sm:p-3">
                     {play.play ? (
                       <div className="flex flex-col gap-2">
                         {play.play.map((card) => (
-                          <ResponseCardView key={card.id} card={card} />
+                          <ResponseCardView key={card.id} card={card} compact />
                         ))}
                       </div>
                     ) : (
-                      <div className="flex min-h-44 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-purple-700 to-purple-950 p-4 text-center shadow-xl">
+                      <div className="flex min-h-36 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-purple-700 to-purple-950 p-4 text-center shadow-xl">
                         <p className="text-3xl font-black text-yellow-300">PoT</p>
                         <p className="mt-1 text-sm font-bold text-purple-200">Play {index + 1} is face down</p>
                       </div>
                     )}
-                    <div className="mt-3 flex gap-2">
+                    <div className="mt-2 flex flex-col gap-2">
                       {round.stage === "Revealing" && isCzar && !play.play ? (
                         <button
                           type="button"
                           onClick={() => send({ action: "Reveal", play: play.id })}
-                          className="flex-1 rounded-xl bg-yellow-300 px-4 py-3 font-black text-purple-950 hover:bg-yellow-200"
+                          className="w-full rounded-xl bg-yellow-300 px-3 py-2.5 text-sm font-black text-purple-950 hover:bg-yellow-200"
                         >
                           Reveal play {index + 1}
                         </button>
@@ -867,7 +869,7 @@ function SyncView({
                         <button
                           type="button"
                           onClick={() => send({ action: "Judge", winner: play.id })}
-                          className="flex-1 rounded-xl bg-red-600 px-4 py-3 font-black text-white hover:bg-red-500"
+                          className="w-full rounded-xl bg-red-600 px-3 py-2.5 text-sm font-black text-white hover:bg-red-500"
                         >
                           Pick winner
                         </button>
@@ -877,7 +879,7 @@ function SyncView({
                           type="button"
                           disabled={Boolean(liked || ownPlay)}
                           onClick={() => likePlay(play.id)}
-                          className="rounded-xl border border-pink-400/60 px-4 py-3 font-black text-pink-200 hover:bg-pink-950 disabled:opacity-50"
+                          className="w-full rounded-xl border border-pink-400/60 px-3 py-2 text-sm font-black text-pink-200 hover:bg-pink-950 disabled:opacity-50"
                         >
                           {ownPlay ? "Your play" : liked ? "♥ Liked" : "♡ Like"}
                         </button>
@@ -890,7 +892,7 @@ function SyncView({
           )}
 
           {round.stage === "Complete" ? (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               {round.playOrder.map((playerId) => {
                 const details = round.plays[playerId];
                 if (!details) return null;
@@ -898,11 +900,11 @@ function SyncView({
                 return (
                   <article
                     key={playerId}
-                    className={`rounded-3xl p-3 shadow-xl ${winning ? "bg-yellow-300 ring-4 ring-yellow-100" : "bg-purple-900/60"}`}
+                    className={`min-w-0 rounded-3xl p-2 shadow-xl sm:p-3 ${winning ? "bg-yellow-300 ring-4 ring-yellow-100" : "bg-purple-900/60"}`}
                   >
                     <div className="flex flex-col gap-2">
                       {details.play.map((card) => (
-                        <ResponseCardView key={card.id} card={card} />
+                        <ResponseCardView key={card.id} card={card} compact />
                       ))}
                     </div>
                     <p className={`mt-3 font-black ${winning ? "text-purple-950" : "text-white"}`}>
@@ -916,7 +918,7 @@ function SyncView({
             </div>
           ) : null}
 
-          {hand.length > 0 && me?.role === "Player" && round.stage !== "Complete" ? (
+          {hand.length > 0 && me?.role === "Player" && (round.stage === "Starting" || round.stage === "Playing") ? (
             <section aria-label="Your hand" className="rounded-3xl bg-[#19014d]/85 p-3 shadow-xl backdrop-blur">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
                 <h3 className="font-black text-white">
