@@ -262,6 +262,7 @@ export function useGameSocket(
     });
 
     socket.addEventListener("message", (message) => {
+      if (socketRef.current !== socket) return;
       let data: ServerEvent;
       try {
         data = JSON.parse(message.data as string) as ServerEvent;
@@ -406,7 +407,10 @@ export function useGameSocket(
     });
 
     socket.addEventListener("close", () => {
-      if (socketRef.current === socket) socketRef.current = null;
+      // A stale socket we already replaced must not schedule a
+      // reconnect that closes its replacement — that loops forever.
+      if (socketRef.current !== socket) return;
+      socketRef.current = null;
       if (intentionalCloseRef.current) {
         setStatus("closed");
         return;
