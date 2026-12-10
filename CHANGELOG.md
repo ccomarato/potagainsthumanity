@@ -1,88 +1,186 @@
 # Changelog
 
-All notable changes to PoT Against Humanity, newest first. Entries are
-added as fixes and features land on `main`, under **Unreleased**, and
-moved under a version heading when that version is tagged.
+All notable changes to PoT Against Humanity, newest first. Each entry
+states what changed in terms a player or operator can understand,
+without needing to know the development history. New entries are added
+under **Unreleased** as fixes and features land on `main`, and moved
+under a version heading when that version is tagged.
 
 ## Unreleased
 
 ## v0.3.0 — 2026-12-09
 
 ### Added
-- Game chat: a panel on the game page where anyone in the game can
-  message everyone, with the last 100 messages kept server-side so late
-  joiners, refreshes, and rejoins see the history.
-- Shareable invite links: a "Copy invite link" button in the game
-  header; opening the link lands on the Join tab with the game code
-  prefilled.
-- Owner player controls: long-press or right-click a player tile to
-  remove them from the game or mark them away.
-- Cards needed to win is always visible ("First to 7 Boner Points
-  wins"), can be changed by the owner mid-game, and changes are
-  announced to all players.
-- Leave asks for confirmation while a game is live (not once it's over).
+- **Game chat.** Every game page (waiting room and in-game) has a
+  "Game chat" panel at the bottom where any player or spectator can
+  send a message to everyone in the game. Your own messages are marked
+  "(you)". The server keeps the last 100 messages with the game, so
+  someone who joins late, refreshes the page, or rejoins sees the
+  conversation so far. Chat history survives Play Again; it is lost
+  when the server restarts.
+- **Invite links.** The game header has a "Copy invite link" button
+  that copies a link of the form `https://pot.webswerve.com/?join=CODE`.
+  Anyone opening the link lands on the Join tab with the game code
+  already filled in, so they only have to enter their name.
+- **Owner player controls.** The game owner can long-press (on a
+  phone) or right-click (on a computer) another player's name tile at
+  the top of the game screen to get two options: "Remove from game"
+  (with a confirmation; a removed player cannot rejoin under the same
+  name) and "Mark as away". Non-owners do not see this menu.
+- **Cards needed to win is visible and adjustable during play.** The
+  game screen always shows a banner such as "First to 7 Boner Points
+  wins" (or "No card limit — the game goes on" when no limit is set).
+  The owner can change this number in Settings while a game is
+  running; the change applies to the current game, takes effect at the
+  next round boundary, and is announced to every player on screen.
+- **Leave confirmation.** Tapping Leave while a game is in the waiting
+  room or in progress now asks "Leave this game?" before removing you.
+  Once the game is over, Leave works immediately with no confirmation.
+  (End Game already asked for confirmation.)
 
 ### Fixed
-- Rejoining with the same game code and player name after leaving or
-  disconnecting resumes that player (same score, hand, and owner
-  privilege) instead of a Registration error. Kicked players cannot
+- **Rejoining resumes your player.** Previously, if you left a game or
+  got disconnected and tried to rejoin with the same game code and the
+  same player name, the server rejected you with a Registration error.
+  Now you resume as that exact player, keeping your score, your hand
+  of cards, and owner privileges if you had them. A name that is still
+  connected is still rejected, and a player the owner removed cannot
   rejoin by name.
-- Enforce Time Limit goes straight to judging with whatever was
-  submitted, and the owner can enforce it as well as the Head Hobo.
-- Player strip is ordered by Boner Points, then alphabetically.
-- Game title no longer truncates in the header; opening Settings
-  scrolls to the settings panel.
-- Submission checkmarks stay attached to their player names when names
-  wrap.
-- Chat messages no longer display twice.
-- A saved session that isn't valid on the server stops retrying
-  instead of looping, and stale socket events no longer cause a
-  reconnect twitch.
-- Removed the redundant tagline text under the hero cards.
-- Errors fixed in the Season 1 deck.
+- **Enforce Time Limit now ends the playing stage.** Previously,
+  enforcing an expired Playing timer only dealt with individual lost
+  players and the round could hang. Now, once the Playing timer has
+  elapsed, the Head Hobo or the game owner can enforce it and the game
+  moves straight to judging (or revealing, if that stage is enabled)
+  with whatever cards were submitted. Players who had not submitted
+  are marked away, and if nobody submitted, a fresh round starts.
+- **Player order is a leaderboard.** The player tiles at the top of
+  the game screen are now ordered by Boner Points, most first, with
+  ties broken alphabetically. In the waiting room they are alphabetical.
+- **Long game titles display in full.** The header previously cut long
+  game titles off with an ellipsis; the full title now wraps onto its
+  own line. Tapping Settings also scrolls the page to the settings
+  panel, instead of opening it off-screen where it looked like nothing
+  had happened.
+- **Submission markers stay with names.** The checkmark showing that a
+  player has submitted could be left stranded at the end of a line
+  when a long player name wrapped; it now stays attached to the name.
+- **Chat messages no longer appear twice.** Each chat message is now
+  identified uniquely and duplicates are discarded, so a message shows
+  exactly once for every player.
+- **Invalid saved sessions stop retrying.** If the browser held a
+  saved session from a different server (for example, a local test
+  client restoring a live-site session), the client retried forever
+  and appeared stuck. It now stops and explains that the saved session
+  is not valid on this server. Relatedly, events from a replaced
+  connection no longer trigger spurious reconnects, which had made the
+  connection indicator flicker between "Reconnecting" and "Live" on
+  phones.
+- **Homepage tagline shown once.** The line "The recognized symbol of
+  excellence in online gaming." appeared both on the white hero card
+  and again as plain text underneath; the duplicate underneath was
+  removed.
+- **Season 1 deck corrections.** Errors in the Season 1 deck's card
+  text were fixed.
 
 ## v0.2.1 — 2026-12-09
 
 ### Fixed
-- The footer no longer flashes "could not reach the game server" while
-  the version check is still in flight.
+- **No false server-error message in the footer.** On page load, the
+  footer briefly flashed "could not reach the game server" while the
+  version check was still in flight, even when the server was fine. It
+  now waits for the check to finish before reporting a problem.
 
 ## v0.2.0 — 2026-12-09
 
-The React client release: the Elm client is replaced by a new
-mobile-first React client, deployed to production.
+This release replaces the old Elm client with a new mobile-first React
+client and puts it into production at pot.webswerve.com. The server
+and game protocol are unchanged in structure; the player-facing game
+is new.
 
 ### Added
-- Full playable game loop in React: waiting room, Evil Apples-style
-  game screen, tap-to-submit, Take Back, Reveal/Judge, likes, house
-  rules (Comedy Writer, Never Have I Ever, The Crackdown, Head Hobo
-  Choices with custom calls), spectator mode, scores, timers, round
-  history, and Play Again.
-- Sound effects: doorbell on game start, role-specific round-end
-  sounds, Pete Weber/boos at game end, card click on selection, and a
-  session-only mute toggle (sound always starts on in a new session).
-- Random game names prepopulated on the New tab, blending ridiculous
-  words with Season 1 deck words.
-- Default stage time limits: Starting 45s, Playing 60s + 6s grace,
-  Revealing off, Judging 30s + 6s grace.
-- React production deployment (Dockerfile + nginx, CI, Azure Container
-  Apps).
+- **Complete playable game in the React client.** Creating and joining
+  games by code, finding public games, a waiting room with player and
+  spectator counts, owner settings (decks, rules, time limits,
+  privacy), and the full round loop: the Head Hobo picks or writes the
+  Black Card, players tap White Cards in their hand to submit them
+  (two taps for Pick 2 cards), Take Back to change a submission,
+  reveal, judging, liking plays, round history, scores, stage timers,
+  game-over standings, and Play Again.
+- **House rules in the React client.** Comedy Writer (write your own
+  White Card), Never Have I Ever (discard a card), The Crackdown
+  (redraw your hand at a point cost), and Head Hobo Choices (the Head
+  Hobo chooses from several Black Cards or writes a custom one), along
+  with the other rule toggles in Settings.
+- **Spectator mode.** Players can switch between playing and
+  spectating from the waiting room or mid-game (with a confirmation,
+  since spectating mid-game gives up your hand and score), and the
+  owner can enable Audience mode so new joiners start as spectators.
+- **Sound effects.** A doorbell rings for everyone when a game starts.
+  When a round ends, the Head Hobo hears "That's nice for daddy", the
+  round winner hears "Hell yes", and the other players hear a fail
+  sound; spectators hear nothing. When the game ends, the winner hears
+  the Pete Weber call and everyone else hears boos. Selecting a White
+  Card clicks. A mute toggle in the header silences sounds for the
+  current session only; a new session always starts with sound on.
+- **Random game names.** The New tab pre-fills an editable game name
+  made of a ridiculous adjective and noun, blending general silliness
+  with words taken from the Season 1 deck.
+- **Default stage time limits.** New games default to: Starting 45
+  seconds, Playing 60 seconds plus a 6-second grace period, Revealing
+  stage off, Judging 30 seconds plus a 6-second grace period (the
+  grace period is also the pause that shows the winning play).
+- **Production deployment for the React client.** The React client
+  ships as its own container image (nginx serving the app and proxying
+  the game API, including WebSockets), built by CI on every tag and
+  deployed to Azure Container Apps alongside the server.
 
 ### Changed
-- Plays display two cards wide; full player names show in the score
-  strip; the Head Hobo's hand is hidden; the winning play pauses
-  longer; game-over scores stay on one line.
-- Built-in decks are now only PoT Season 1 and English CAH base; the
-  Brazilian Portuguese deck was removed.
+- **Game screen layout.** Submitted plays display two cards wide so
+  they are readable on phones; full player names show in the score
+  strip instead of being cut off; the Head Hobo's hand is hidden while
+  they judge; the winning play stays on screen longer before the next
+  round; final standings fit on one line.
+- **Built-in decks reduced to two.** The game now ships with the PoT
+  Season 1 deck (the default) and the English Cards Against Humanity
+  base deck. The Brazilian Portuguese deck was removed entirely.
 
 ### Fixed
-- Fresh public games listed as "Playing" instead of "SettingUp".
-- House-rule state (Winners Pick) leaking between games and breaking
-  Configure.
+- **Public games listed with the wrong status.** A newly created
+  public game that had not started yet was listed as "Playing" in the
+  Find tab instead of "SettingUp".
+- **House-rule state leaking between games.** The Winners Pick house
+  rule remembered the previous game's round winner and carried it
+  into new games, which also broke changing settings (Configure) in
+  those games. Each game now starts with clean house-rule state.
+
+## v0.1.7 — 2026-11-11
+
+### Changed
+- **Server updated to Node 26.** The server and its container image
+  now run on Node 26 (previously capped below it), keeping the runtime
+  on a supported release.
+
+## v0.1.6 — 2026-11-05
+
+### Fixed
+- **Abandoned games no longer run forever.** A started game with no
+  human activity — for example a public game whose players all left —
+  previously kept cycling rounds indefinitely. The server now removes
+  a game after 15 minutes with no genuine human activity (joining or
+  taking an action); reconnects and round timers do not count as
+  activity.
+
+## v0.1.5 — 2026-11-05
+
+### Changed
+- **Fork attribution.** The README and NOTICE now state plainly that
+  PoT Against Humanity is a fork of MassiveDecks (originally developed
+  by Reread Games, AGPLv3), and upstream links, badges, and funding
+  references that pointed at the original project were removed or
+  corrected to Webswerve.
 
 ## Earlier versions
 
-v0.1.x and earlier predate this changelog; see the git history and
-tags. Highlights: v0.1.6 added idle-game garbage collection (games end
-after 15 minutes with no human activity), v0.1.7 updated the server
-to Node 26.
+v0.1.4 and earlier (February–March 2026) were dependency, build, and
+deployment-configuration updates to the original Elm client; they
+predate this changelog and changed nothing player-facing.
