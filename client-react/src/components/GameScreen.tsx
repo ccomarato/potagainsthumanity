@@ -807,9 +807,16 @@ function SyncView({
                   {round.played.length} of {round.players.length} submitted
                 </p>
                 <p className="text-xs font-bold text-purple-300">
-                  {round.players
-                    .map((id) => `${round.played.includes(id) ? "✓" : "…"} ${nameOf(id)}`)
-                    .join(" · ")}
+                  {round.players.map((id, index) => (
+                    <span key={id}>
+                      {index > 0 ? " · " : null}
+                      <span className="inline-block">
+                        {round.played.includes(id) ? "✓" : "…"}
+                        {"\u00A0"}
+                        {nameOf(id)}
+                      </span>
+                    </span>
+                  ))}
                 </p>
               </div>
               {hasSubmitted ? (
