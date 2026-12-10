@@ -82,6 +82,9 @@ export const Schema = {
           $ref: "#/definitions/SetUserRole",
         },
         {
+          $ref: "#/definitions/SendChat",
+        },
+        {
           $ref: "#/definitions/Leave",
         },
       ],
@@ -474,6 +477,21 @@ export const Schema = {
         },
       },
       required: ["action"],
+      type: "object",
+    },
+    SendChat: {
+      additionalProperties: false,
+      description: "A player sends a chat message to everyone in the game.",
+      properties: {
+        action: {
+          enum: ["SendChat"],
+          type: "string",
+        },
+        text: {
+          type: "string",
+        },
+      },
+      required: ["action", "text"],
       type: "object",
     },
     Like: {

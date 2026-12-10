@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useGameSocket } from "../useGameSocket";
+import { useGameSocket, type ChatMessage } from "../useGameSocket";
 import { playSound, setSoundsMuted } from "../sound";
 import { useServerNow } from "../serverTime";
 import { CallCardView, slotCount } from "./CallCard";
@@ -87,7 +87,7 @@ export function GameScreen({
   session: Session;
   onLeave: () => void;
 }) {
-  const { status, sync, syncReceivedAt, lastEvent, lastError, eventLog, resync, send, disconnect } =
+  const { status, sync, syncReceivedAt, lastEvent, lastError, eventLog, chatMessages, resync, send, disconnect } =
     useGameSocket(session.gameCode, session.token);
   const serverNow = useServerNow(sync, syncReceivedAt);
   const myUid = decodeUid(session.token);
@@ -289,6 +289,10 @@ export function GameScreen({
         />
       ) : null}
 
+      {sync ? (
+        <ChatPanel messages={chatMessages} myUid={myUid} send={send} />
+      ) : null}
+
       <details className="rounded-2xl bg-purple-950/60 p-4 text-xs text-purple-300">
         <summary className="cursor-pointer font-bold text-purple-200">Connection details</summary>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -314,6 +318,75 @@ export function GameScreen({
         ) : null}
       </details>
     </div>
+  );
+}
+
+function ChatPanel({
+  messages,
+  myUid,
+  send,
+}: {
+  messages: ChatMessage[];
+  myUid: string | null;
+  send: (action: Record<string, unknown>) => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [messages.length]);
+
+  const submit = () => {
+    const text = draft.trim();
+    if (!text) return;
+    send({ action: "SendChat", text });
+    setDraft("");
+  };
+
+  return (
+    <section aria-label="Game chat" className="rounded-2xl bg-[#1f0d4d]/85 p-4 shadow-lg backdrop-blur">
+      <h2 className="mb-2 text-sm font-black uppercase tracking-wide text-purple-200">
+        Game chat
+      </h2>
+      <div ref={listRef} className="flex max-h-48 flex-col gap-1.5 overflow-y-auto pr-1">
+        {messages.length === 0 ? (
+          <p className="text-sm text-purple-300">No messages yet. Say something to the whole game.</p>
+        ) : (
+          messages.map((message, index) => (
+            <p key={`${message.receivedAt}-${index}`} className="text-sm text-purple-50">
+              <span className={message.user === myUid ? "font-black text-yellow-300" : "font-black text-purple-200"}>
+                {message.name}
+                {message.user === myUid ? " (you)" : ""}:
+              </span>{" "}
+              <span className="whitespace-pre-wrap break-words">{message.text}</span>
+            </p>
+          ))
+        )}
+      </div>
+      <div className="mt-3 flex gap-2">
+        <input
+          value={draft}
+          maxLength={500}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") submit();
+          }}
+          placeholder="Message everyone…"
+          aria-label="Message everyone"
+          className="min-w-0 flex-1 rounded-lg border border-purple-600 bg-purple-950/70 px-3 py-2 text-sm text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
+        />
+        <button
+          type="button"
+          disabled={draft.trim().length === 0}
+          onClick={submit}
+          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-black text-white hover:bg-red-500 disabled:opacity-40"
+        >
+          Send
+        </button>
+      </div>
+    </section>
   );
 }
 

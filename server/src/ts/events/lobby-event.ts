@@ -1,3 +1,4 @@
+import type { ChatMessage } from "./lobby-event/chat-message.js";
 import type { Configured } from "./lobby-event/configured.js";
 import type { ConnectionChanged } from "./lobby-event/connection-changed.js";
 import type { ErrorEncountered } from "./lobby-event/error-encountered.js";
@@ -6,6 +7,7 @@ import type { PrivilegeChanged } from "./lobby-event/privilege-changed.js";
 import type { UserRoleChanged } from "./lobby-event/user-role-changed.js";
 
 export type LobbyEvent =
+  | ChatMessage
   | Configured
   | ConnectionChanged
   | PresenceChanged

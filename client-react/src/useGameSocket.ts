@@ -20,12 +20,21 @@ export interface GameSocket {
   lastError: string | null;
   /** Recent non-Sync event names, newest first (max 20). */
   eventLog: string[];
+  /** Chat messages received this session, oldest first. */
+  chatMessages: ChatMessage[];
   /** Force a fresh Sync (close + reconnect). */
   resync: () => void;
   /** Send a raw action object over the socket. */
   send: (action: Record<string, unknown>) => void;
   /** Close the socket and stop reconnecting. */
   disconnect: () => void;
+}
+
+export interface ChatMessage {
+  user: string;
+  name: string;
+  text: string;
+  receivedAt: number;
 }
 
 const BACKOFF_START_MS = 500;
@@ -182,6 +191,7 @@ export function useGameSocket(
   const [lastEvent, setLastEvent] = useState<string | null>(null);
   const [lastError, setLastError] = useState<string | null>(null);
   const [eventLog, setEventLog] = useState<string[]>([]);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
 
   const socketRef = useRef<WebSocket | null>(null);
   const syncRef = useRef<Sync | null>(null);
@@ -340,6 +350,21 @@ export function useGameSocket(
         }
       }
 
+      if (name === "ChatMessage") {
+        setChatMessages((messages) =>
+          [
+            ...messages,
+            {
+              user: String(event.user),
+              name: String(event.name),
+              text: String(event.text),
+              receivedAt: Date.now(),
+            },
+          ].slice(-100),
+        );
+        return;
+      }
+
       const current = syncRef.current;
       const updated = current ? applyEvent(current, event, myUid) : null;
       if (updated) {
@@ -394,6 +419,21 @@ export function useGameSocket(
       if (!socket || socket.readyState !== WebSocket.OPEN) return;
       setLastError(null);
 
+      if (name === "ChatMessage") {
+        setChatMessages((messages) =>
+          [
+            ...messages,
+            {
+              user: String(event.user),
+              name: String(event.name),
+              text: String(event.text),
+              receivedAt: Date.now(),
+            },
+          ].slice(-100),
+        );
+        return;
+      }
+
       const current = syncRef.current;
       if (current && action.action === "Submit" && Array.isArray(action.play)) {
         const next = structuredClone(current);
@@ -436,6 +476,7 @@ export function useGameSocket(
     lastEvent,
     lastError,
     eventLog,
+    chatMessages,
     resync,
     send,
     disconnect,

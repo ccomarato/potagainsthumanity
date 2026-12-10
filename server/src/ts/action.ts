@@ -1,4 +1,5 @@
 import * as Actions from "./action/actions.js";
+import * as Chat from "./action/chat.js";
 import * as Authenticate from "./action/authenticate.js";
 import * as GameAction from "./action/game-action.js";
 import type * as Handler from "./action/handler.js";
@@ -18,12 +19,14 @@ export type Action =
   | GameAction.GameAction
   | Privileged.Privileged
   | SetUserRole.SetUserRole
+  | Chat.SendChat
   | Leave.Leave;
 
 const allActions = new Actions.PassThroughGroup(
   GameAction.actions,
   Privileged.actions,
   SetUserRole.actions,
+  Chat.actions,
   Leave.actions,
 );
 
