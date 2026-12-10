@@ -276,11 +276,25 @@ function PlayerStrip({
   state,
   game,
   myUid,
+  canModerate,
+  send,
 }: {
   state: PublicGame;
   game?: ActiveGame;
   myUid: string | null;
+  canModerate: boolean;
+  send: (action: Record<string, unknown>) => void;
 }) {
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const longPressTimer = useRef<number | null>(null);
+  const clearLongPress = () => {
+    if (longPressTimer.current !== null) {
+      window.clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  };
+  const menuUser = menuFor ? state.users[menuFor] : undefined;
+  const menuPlayer = menuFor ? game?.players[menuFor] : undefined;
   const round = game?.round;
   const submitted = new Set(round?.stage === "Playing" ? round.played : []);
   const orderedIds = game?.playerOrder?.length
@@ -297,10 +311,32 @@ function PlayerStrip({
           const isCzar = round?.czar === id;
           const isWinner = game?.winner?.includes(id);
           const dimmed = user.presence === "Left" || user.connection === "Disconnected" || player?.presence === "Away";
+          const moderatable =
+            canModerate && id !== myUid && user.control === "Human" && user.presence === "Joined";
           return (
             <div
               key={id}
-              className={`relative flex w-max min-w-24 max-w-40 shrink-0 flex-col rounded-2xl px-3 py-2.5 text-center ${
+              onContextMenu={
+                moderatable
+                  ? (event) => {
+                      event.preventDefault();
+                      setMenuFor(id);
+                    }
+                  : undefined
+              }
+              onPointerDown={
+                moderatable
+                  ? () => {
+                      clearLongPress();
+                      longPressTimer.current = window.setTimeout(() => setMenuFor(id), 500);
+                    }
+                  : undefined
+              }
+              onPointerUp={moderatable ? clearLongPress : undefined}
+              onPointerLeave={moderatable ? clearLongPress : undefined}
+              onPointerCancel={moderatable ? clearLongPress : undefined}
+              title={moderatable ? "Long-press or right-click for player options" : undefined}
+              className={`relative flex w-max min-w-24 max-w-40 shrink-0 select-none flex-col rounded-2xl px-3 py-2.5 text-center ${
                 isWinner
                   ? "bg-yellow-300 text-purple-950 ring-4 ring-yellow-100"
                   : isCzar
@@ -343,6 +379,44 @@ function PlayerStrip({
           );
         })}
       </div>
+      {menuFor && menuUser ? (
+        <div className="mt-3 rounded-xl bg-purple-950/80 p-3">
+          <p className="mb-2 text-sm font-black text-white">{menuUser.name}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm(`Remove ${menuUser.name} from the game?`)) {
+                  send({ action: "Kick", user: menuFor });
+                  setMenuFor(null);
+                }
+              }}
+              className="rounded-lg bg-red-600 px-3 py-2 text-sm font-black text-white hover:bg-red-500"
+            >
+              Remove from game
+            </button>
+            {game && menuPlayer && menuPlayer.presence !== "Away" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  send({ action: "SetPlayerAway", player: menuFor });
+                  setMenuFor(null);
+                }}
+                className="rounded-lg border border-purple-500 px-3 py-2 text-sm font-black text-purple-100 hover:bg-purple-800"
+              >
+                Mark as away
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setMenuFor(null)}
+              className="rounded-lg border border-purple-500 px-3 py-2 text-sm font-bold text-purple-100 hover:bg-purple-800"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -618,7 +692,7 @@ function SyncView({
 
   return (
     <>
-      <PlayerStrip state={state} game={game} myUid={myUid} />
+      <PlayerStrip state={state} game={game} myUid={myUid} canModerate={privileged} send={send} />
 
       {state.errors && state.errors.length > 0 ? (
         <div className="rounded-2xl border border-red-400/60 bg-red-950/80 px-4 py-3 text-sm font-bold text-red-100">
