@@ -1,8 +1,6 @@
 # Changelog
 
-All notable changes to PoT Against Humanity, newest first. Each entry
-states what changed in terms a player or operator can understand,
-without needing to know the development history. New entries are added
+All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
