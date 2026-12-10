@@ -145,7 +145,9 @@ export function GameScreen({
   }, [sync, session, send]);
 
   const handleLeave = () => {
+    const gameOver = Boolean(sync?.state.game?.winner);
     if (
+      !gameOver &&
       !window.confirm(
         "Leave this game? You can rejoin with the same code and name to resume as your player.",
       )
