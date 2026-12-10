@@ -306,9 +306,14 @@ function PlayerStrip({
   const menuPlayer = menuFor ? game?.players[menuFor] : undefined;
   const round = game?.round;
   const submitted = new Set(round?.stage === "Playing" ? round.played : []);
-  const orderedIds = game?.playerOrder?.length
-    ? [...game.playerOrder, ...Object.keys(state.users).filter((id) => !game.playerOrder.includes(id))]
-    : Object.keys(state.users);
+  // Leaderboard order: most rounds won first, then alphabetical.
+  const orderedIds = Object.keys(state.users).sort((a, b) => {
+    const scoreDiff = (game?.players[b]?.score ?? 0) - (game?.players[a]?.score ?? 0);
+    if (scoreDiff !== 0) return scoreDiff;
+    return (state.users[a]?.name ?? "").localeCompare(state.users[b]?.name ?? "", undefined, {
+      sensitivity: "base",
+    });
+  });
 
   return (
     <section aria-label="Players and scores" className="rounded-2xl bg-[#1f0d4d]/85 p-3 shadow-lg backdrop-blur">
