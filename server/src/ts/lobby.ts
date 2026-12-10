@@ -2,6 +2,7 @@ import type { CreateLobby } from "./action/initial/create-lobby.js";
 import type { RegisterUser } from "./action/initial/register-user.js";
 import type * as Errors from "./errors.js";
 import * as Event from "./event.js";
+import type { ChatMessage } from "./events/lobby-event/chat-message.js";
 import * as PresenceChanged from "./events/lobby-event/presence-changed.js";
 import * as Game from "./games/game.js";
 import * as Rules from "./games/rules.js";
@@ -22,6 +23,7 @@ export interface Lobby {
   config: Config.Config;
   game?: Game.Game;
   errors: Errors.Details[];
+  chat?: ChatMessage[];
 }
 
 export const fromJSON = (object: Lobby): Lobby =>
@@ -52,6 +54,7 @@ export interface Public {
   config: Config.Public;
   game?: Game.Public;
   errors?: Errors.Details[];
+  chat?: ChatMessage[];
 }
 
 /**
@@ -122,6 +125,7 @@ export function create(
     owner: ownerId,
     config: config,
     errors: [],
+    chat: [],
   };
   config.rules.houseRules.rando = Rando.create(
     lobby,
@@ -169,6 +173,9 @@ export const censor = (lobby: Lobby): Public => ({
   config: Config.censor(lobby.config),
   ...(lobby.game === undefined ? {} : { game: lobby.game.public() }),
   ...(lobby.errors.length === 0 ? {} : { errors: lobby.errors }),
+  ...(lobby.chat === undefined || lobby.chat.length === 0
+    ? {}
+    : { chat: lobby.chat }),
 });
 
 export const addUser = (

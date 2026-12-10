@@ -15,6 +15,7 @@ export interface SendChat {
 }
 
 export const MAX_CHAT_LENGTH = 500;
+export const MAX_CHAT_HISTORY = 100;
 
 class SendChatActions extends Actions.Implementation<
   Action,
@@ -42,9 +43,11 @@ class SendChatActions extends Actions.Implementation<
         `Chat message is too long (max ${MAX_CHAT_LENGTH} characters).`,
       );
     }
+    const message = ChatMessage.of(auth.uid, user.name, text);
+    lobby.chat = [...(lobby.chat ?? []), message].slice(-MAX_CHAT_HISTORY);
     return {
       lobby,
-      events: [Event.targetAll(ChatMessage.of(auth.uid, user.name, text))],
+      events: [Event.targetAll(message)],
     };
   };
 }

@@ -267,6 +267,14 @@ export function useGameSocket(
       if (data.event === "Sync") {
         const payload = data as Sync;
         replaceSync(payload);
+        setChatMessages(
+          (payload.state.chat ?? []).map((message, index) => ({
+            user: String(message.user),
+            name: message.name,
+            text: message.text,
+            receivedAt: index,
+          })),
+        );
         setSyncReceivedAt(Date.now());
         if (preserveErrorOnSyncRef.current) {
           preserveErrorOnSyncRef.current = false;
