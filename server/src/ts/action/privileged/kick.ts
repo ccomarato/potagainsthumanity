@@ -26,6 +26,7 @@ export const removeUser = (
 ): Change => {
   const user = lobby.users[userId] as User.User;
   user.presence = "Left";
+  user.leaveReason = leaveReason;
 
   if (user.control === "Computer") {
     throw new InvalidActionError("Can't do this with AIs.");

@@ -91,6 +91,10 @@ export function GameScreen({
     useGameSocket(session.gameCode, session.token);
   const serverNow = useServerNow(sync, syncReceivedAt);
   const myUid = decodeUid(session.token);
+  // A resumed owner rejoins through the join form, so trust the
+  // server's owner id over how this session was entered.
+  const isOwner =
+    sync && myUid ? sync.state.owner === myUid : session.isOwner;
   const [showSettings, setShowSettings] = useState<boolean | null>(null);
   const [muted, setMuted] = useState(false);
 
@@ -169,7 +173,7 @@ export function GameScreen({
           <p className="font-mono text-sm text-purple-200">
             Code: <span className="font-black text-yellow-300">{session.gameCode}</span>
             {" · "}You: {session.displayName}
-            {session.isOwner ? " (owner)" : ""}
+            {isOwner ? " (owner)" : ""}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -232,7 +236,7 @@ export function GameScreen({
           sync={sync}
           serverNow={serverNow}
           myUid={myUid}
-          isOwner={session.isOwner}
+          isOwner={isOwner}
           gameCode={session.gameCode}
           showSettings={effectiveShowSettings}
           send={send}

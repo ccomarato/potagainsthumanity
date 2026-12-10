@@ -94,7 +94,8 @@ export async function createGame(body: CreateGameBody): Promise<CreatedGame> {
 
 /**
  * POST /api/games/:gameCode — join a game. Returns a JWT.
- * Names must be unique in the game; the server rejects duplicates.
+ * Rejoining with the same name after leaving or disconnecting
+ * resumes that player; a name still connected is rejected.
  * In audience-mode games joiners become spectators, else players.
  */
 export async function joinGame(
