@@ -13,6 +13,9 @@ under a version heading when that version is tagged.
   from the deck file.
 
 ### Fixed
+- **Duplicate Season 1 deck response removed.** "Jamaican daggering"
+  appeared twice in the Season 1 deck; it is now in the deck once,
+  with that capitalization.
 - **Season 1 deck typo corrected.** The White Card "phereomones and
   rhinestones" now reads "pheromones and rhinestones".
 
