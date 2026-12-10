@@ -166,9 +166,6 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-8 sm:max-w-2xl">
       <header className="text-center">
         <CardHero />
-        <p className="mt-1 text-sm text-purple-300">
-          The recognized symbol of excellence in online gaming.
-        </p>
       </header>
 
       {error ? (
