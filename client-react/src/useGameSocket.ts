@@ -304,6 +304,19 @@ export function useGameSocket(
         );
         setLastEvent("Error");
         setEventLog((log) => ["Error", ...log].slice(0, MAX_EVENT_LOG));
+        if (errorField === "AuthenticationFailure") {
+          // Retrying will never fix a bad/foreign token (e.g. a
+          // session saved from the live site used against a local
+          // server). Stop instead of looping forever.
+          intentionalCloseRef.current = true;
+          clearReconnectTimer();
+          setStatus("closed");
+          setLastError(
+            "This saved session isn't valid on this server. Leave and create or join a game here.",
+          );
+          socket.close();
+          return;
+        }
         if (optimisticPlayRef.current) {
           optimisticPlayRef.current = false;
           preserveErrorOnSyncRef.current = true;
@@ -426,21 +439,6 @@ export function useGameSocket(
       const socket = socketRef.current;
       if (!socket || socket.readyState !== WebSocket.OPEN) return;
       setLastError(null);
-
-      if (name === "ChatMessage") {
-        setChatMessages((messages) =>
-          [
-            ...messages,
-            {
-              user: String(event.user),
-              name: String(event.name),
-              text: String(event.text),
-              receivedAt: Date.now(),
-            },
-          ].slice(-100),
-        );
-        return;
-      }
 
       const current = syncRef.current;
       if (current && action.action === "Submit" && Array.isArray(action.play)) {
