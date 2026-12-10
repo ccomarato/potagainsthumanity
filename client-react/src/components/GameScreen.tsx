@@ -91,8 +91,34 @@ export function GameScreen({
     useGameSocket(session.gameCode, session.token);
   const serverNow = useServerNow(sync, syncReceivedAt);
   const myUid = decodeUid(session.token);
+  // A resumed owner rejoins through the join form, so trust the
+  // server's owner id over how this session was entered.
+  const isOwner =
+    sync && myUid ? sync.state.owner === myUid : session.isOwner;
   const [showSettings, setShowSettings] = useState<boolean | null>(null);
   const [muted, setMuted] = useState(false);
+  const scoreLimit = sync?.state.config.rules.scoreLimit ?? null;
+  const previousScoreLimit = useRef<number | null | undefined>(undefined);
+  const [scoreLimitNotice, setScoreLimitNotice] = useState<string | null>(null);
+
+  // Tell every player when the cards needed to win changes mid-game.
+  useEffect(() => {
+    if (!sync) return;
+    if (
+      previousScoreLimit.current !== undefined &&
+      previousScoreLimit.current !== scoreLimit
+    ) {
+      setScoreLimitNotice(
+        scoreLimit === null
+          ? "Cards needed to win changed: no limit — the game goes on."
+          : `Cards needed to win changed to ${scoreLimit}.`,
+      );
+      const timer = window.setTimeout(() => setScoreLimitNotice(null), 8000);
+      previousScoreLimit.current = scoreLimit;
+      return () => window.clearTimeout(timer);
+    }
+    previousScoreLimit.current = scoreLimit;
+  }, [sync, scoreLimit]);
 
   // Every new game session starts with sound on, whatever the last
   // session's toggle was set to.
@@ -141,6 +167,15 @@ export function GameScreen({
   }, [sync, session, send]);
 
   const handleLeave = () => {
+    const gameOver = Boolean(sync?.state.game?.winner);
+    if (
+      !gameOver &&
+      !window.confirm(
+        "Leave this game? You can rejoin with the same code and name to resume as your player.",
+      )
+    ) {
+      return;
+    }
     disconnect();
     onLeave();
   };
@@ -150,19 +185,12 @@ export function GameScreen({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-4 sm:px-4 sm:py-6">
-      <header className="flex items-start justify-between gap-3 rounded-2xl bg-[#290062]/85 p-4 shadow-lg backdrop-blur">
-        <div className="min-w-0">
-          <h1 className="truncate text-2xl font-black text-white">
+      <header className="flex flex-col gap-3 rounded-2xl bg-[#290062]/85 p-4 shadow-lg backdrop-blur">
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="min-w-0 flex-1 break-words text-2xl font-black leading-tight text-white">
             {sync ? sync.state.config.name : "Game"}
           </h1>
-          <p className="font-mono text-sm text-purple-200">
-            Code: <span className="font-black text-yellow-300">{session.gameCode}</span>
-            {" · "}You: {session.displayName}
-            {session.isOwner ? " (owner)" : ""}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
-          <span className={`rounded-full border px-2.5 py-1 text-xs font-bold ${statusPill(status)}`}>
+          <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold ${statusPill(status)}`}>
             {status === "connected"
               ? "● Live"
               : status === "connecting"
@@ -171,7 +199,14 @@ export function GameScreen({
                   ? "○ Reconnecting…"
                   : "○ Disconnected"}
           </span>
-          <div className="flex gap-2">
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-mono text-sm text-purple-200">
+            Code: <span className="font-black text-yellow-300">{session.gameCode}</span>
+            {" · "}You: {session.displayName}
+            {isOwner ? " (owner)" : ""}
+          </p>
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               aria-pressed={muted}
@@ -183,7 +218,19 @@ export function GameScreen({
             </button>
             <button
               type="button"
-              onClick={() => setShowSettings(!effectiveShowSettings)}
+              aria-expanded={effectiveShowSettings}
+              aria-controls="game-settings"
+              onClick={() => {
+                const next = !effectiveShowSettings;
+                setShowSettings(next);
+                if (next) {
+                  window.setTimeout(() => {
+                    document
+                      .getElementById("game-settings")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }, 50);
+                }
+              }}
               className="rounded-lg border border-purple-500 px-2.5 py-1 text-xs font-bold text-purple-100 hover:bg-purple-800"
             >
               {effectiveShowSettings ? "Hide settings" : "Settings"}
@@ -198,6 +245,20 @@ export function GameScreen({
           </div>
         </div>
       </header>
+
+      {sync ? (
+        <p className="rounded-2xl bg-[#1f0d4d]/85 px-4 py-2 text-center text-sm font-black text-yellow-300 shadow-lg backdrop-blur">
+          {scoreLimit === null
+            ? "No card limit — the game goes on"
+            : `First to ${scoreLimit} Boner Point${scoreLimit === 1 ? "" : "s"} wins`}
+        </p>
+      ) : null}
+
+      {scoreLimitNotice ? (
+        <div role="status" className="rounded-2xl border border-yellow-300/60 bg-yellow-300 px-4 py-3 text-center text-sm font-black text-purple-950 shadow-lg">
+          {scoreLimitNotice}
+        </div>
+      ) : null}
 
       {lastError ? (
         <div role="alert" className="rounded-2xl border border-red-400/60 bg-red-950/80 px-4 py-3 text-sm font-bold text-red-100 shadow-lg">
@@ -220,7 +281,7 @@ export function GameScreen({
           sync={sync}
           serverNow={serverNow}
           myUid={myUid}
-          isOwner={session.isOwner}
+          isOwner={isOwner}
           gameCode={session.gameCode}
           showSettings={effectiveShowSettings}
           send={send}
@@ -260,16 +321,35 @@ function PlayerStrip({
   state,
   game,
   myUid,
+  canModerate,
+  send,
 }: {
   state: PublicGame;
   game?: ActiveGame;
   myUid: string | null;
+  canModerate: boolean;
+  send: (action: Record<string, unknown>) => void;
 }) {
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const longPressTimer = useRef<number | null>(null);
+  const clearLongPress = () => {
+    if (longPressTimer.current !== null) {
+      window.clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  };
+  const menuUser = menuFor ? state.users[menuFor] : undefined;
+  const menuPlayer = menuFor ? game?.players[menuFor] : undefined;
   const round = game?.round;
   const submitted = new Set(round?.stage === "Playing" ? round.played : []);
-  const orderedIds = game?.playerOrder?.length
-    ? [...game.playerOrder, ...Object.keys(state.users).filter((id) => !game.playerOrder.includes(id))]
-    : Object.keys(state.users);
+  // Leaderboard order: most rounds won first, then alphabetical.
+  const orderedIds = Object.keys(state.users).sort((a, b) => {
+    const scoreDiff = (game?.players[b]?.score ?? 0) - (game?.players[a]?.score ?? 0);
+    if (scoreDiff !== 0) return scoreDiff;
+    return (state.users[a]?.name ?? "").localeCompare(state.users[b]?.name ?? "", undefined, {
+      sensitivity: "base",
+    });
+  });
 
   return (
     <section aria-label="Players and scores" className="rounded-2xl bg-[#1f0d4d]/85 p-3 shadow-lg backdrop-blur">
@@ -281,10 +361,32 @@ function PlayerStrip({
           const isCzar = round?.czar === id;
           const isWinner = game?.winner?.includes(id);
           const dimmed = user.presence === "Left" || user.connection === "Disconnected" || player?.presence === "Away";
+          const moderatable =
+            canModerate && id !== myUid && user.control === "Human" && user.presence === "Joined";
           return (
             <div
               key={id}
-              className={`relative flex w-max min-w-24 max-w-40 shrink-0 flex-col rounded-2xl px-3 py-2.5 text-center ${
+              onContextMenu={
+                moderatable
+                  ? (event) => {
+                      event.preventDefault();
+                      setMenuFor(id);
+                    }
+                  : undefined
+              }
+              onPointerDown={
+                moderatable
+                  ? () => {
+                      clearLongPress();
+                      longPressTimer.current = window.setTimeout(() => setMenuFor(id), 500);
+                    }
+                  : undefined
+              }
+              onPointerUp={moderatable ? clearLongPress : undefined}
+              onPointerLeave={moderatable ? clearLongPress : undefined}
+              onPointerCancel={moderatable ? clearLongPress : undefined}
+              title={moderatable ? "Long-press or right-click for player options" : undefined}
+              className={`relative flex w-max min-w-24 max-w-40 shrink-0 select-none flex-col rounded-2xl px-3 py-2.5 text-center ${
                 isWinner
                   ? "bg-yellow-300 text-purple-950 ring-4 ring-yellow-100"
                   : isCzar
@@ -327,6 +429,44 @@ function PlayerStrip({
           );
         })}
       </div>
+      {menuFor && menuUser ? (
+        <div className="mt-3 rounded-xl bg-purple-950/80 p-3">
+          <p className="mb-2 text-sm font-black text-white">{menuUser.name}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm(`Remove ${menuUser.name} from the game?`)) {
+                  send({ action: "Kick", user: menuFor });
+                  setMenuFor(null);
+                }
+              }}
+              className="rounded-lg bg-red-600 px-3 py-2 text-sm font-black text-white hover:bg-red-500"
+            >
+              Remove from game
+            </button>
+            {game && menuPlayer && menuPlayer.presence !== "Away" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  send({ action: "SetPlayerAway", player: menuFor });
+                  setMenuFor(null);
+                }}
+                className="rounded-lg border border-purple-500 px-3 py-2 text-sm font-black text-purple-100 hover:bg-purple-800"
+              >
+                Mark as away
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setMenuFor(null)}
+              className="rounded-lg border border-purple-500 px-3 py-2 text-sm font-bold text-purple-100 hover:bg-purple-800"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -342,7 +482,7 @@ function ReadOnlySettings({ state }: { state: PublicGame }) {
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <dt className="text-purple-300">Hand size</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.handSize}</dd>
-        <dt className="text-purple-300">Score limit</dt>
+        <dt className="text-purple-300">Cards needed to win</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.scoreLimit ?? "none"}</dd>
         <dt className="text-purple-300">Time limits</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.stages.timeLimitMode}</dd>
@@ -602,7 +742,7 @@ function SyncView({
 
   return (
     <>
-      <PlayerStrip state={state} game={game} myUid={myUid} />
+      <PlayerStrip state={state} game={game} myUid={myUid} canModerate={privileged} send={send} />
 
       {state.errors && state.errors.length > 0 ? (
         <div className="rounded-2xl border border-red-400/60 bg-red-950/80 px-4 py-3 text-sm font-bold text-red-100">
@@ -708,7 +848,7 @@ function SyncView({
               <StageTimer round={round} stages={game.rules.stages} serverNow={serverNow} />
             </div>
             <p className="mt-2 font-bold">{stageInstruction}</p>
-            {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" ? (
+            {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" && (isCzar || privileged) ? (
               <button
                 type="button"
                 onClick={() => send({ action: "EnforceTimeLimit", round: round.id, stage: round.stage })}
@@ -807,9 +947,16 @@ function SyncView({
                   {round.played.length} of {round.players.length} submitted
                 </p>
                 <p className="text-xs font-bold text-purple-300">
-                  {round.players
-                    .map((id) => `${round.played.includes(id) ? "✓" : "…"} ${nameOf(id)}`)
-                    .join(" · ")}
+                  {round.players.map((id, index) => (
+                    <span key={id}>
+                      {index > 0 ? " · " : null}
+                      <span className="inline-block">
+                        {round.played.includes(id) ? "✓" : "…"}
+                        {"\u00A0"}
+                        {nameOf(id)}
+                      </span>
+                    </span>
+                  ))}
                 </p>
               </div>
               {hasSubmitted ? (
@@ -1082,11 +1229,13 @@ function SyncView({
       ) : null}
 
       {showSettings ? (
-        isOwner ? (
-          <ConfigTabs config={state.config} send={send} lastError={lastError} />
-        ) : (
-          <ReadOnlySettings state={state} />
-        )
+        <div id="game-settings" className="scroll-mt-4">
+          {isOwner ? (
+            <ConfigTabs config={state.config} send={send} lastError={lastError} />
+          ) : (
+            <ReadOnlySettings state={state} />
+          )}
+        </div>
       ) : null}
     </>
   );

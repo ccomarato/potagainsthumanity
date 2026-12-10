@@ -10,7 +10,6 @@ import helmet from "helmet";
 import HttpStatus from "http-status-codes";
 import JSON5 from "json5";
 import sourceMapSupport from "source-map-support";
-import wu from "wu";
 
 import * as CheckAlive from "./action/initial/check-alive.js";
 import * as CreateLobby from "./action/initial/create-lobby.js";
@@ -145,24 +144,46 @@ async function main(): Promise<void> {
         if (lobby.config.password !== registration.password) {
           throw new InvalidLobbyPasswordError();
         }
-        const newUser = User.create(
-          registration,
-          lobby.config.audienceMode ? "Spectator" : "Player",
+        const existing = Object.entries(lobby.users).find(
+          ([, u]) => u.name === registration.name,
         );
         if (
-          wu(Object.values(lobby.users)).find(
-            (u) => u.name === registration.name,
-          )
+          existing !== undefined &&
+          (existing[1].control !== "Human" ||
+            existing[1].leaveReason === "Kicked" ||
+            (existing[1].presence === "Joined" &&
+              existing[1].connection === "Connected"))
         ) {
           throw new UsernameAlreadyInUseError(registration.name);
         }
-        const id = lobby.nextUserId.toString();
-        lobby.nextUserId += 1;
-        lobby.users[id] = newUser;
+        // Rejoining with the same code and name resumes the existing
+        // player (same id, score, hand, and privilege) when they left
+        // or disconnected, rather than failing registration.
+        const id =
+          existing !== undefined
+            ? existing[0]
+            : lobby.nextUserId.toString();
+        const user =
+          existing !== undefined
+            ? existing[1]
+            : User.create(
+                registration,
+                lobby.config.audienceMode ? "Spectator" : "Player",
+              );
+        if (existing === undefined) {
+          lobby.nextUserId += 1;
+          lobby.users[id] = user;
+        } else {
+          user.presence = "Joined";
+          user.connection = "Connected";
+          delete user.leaveReason;
+        }
         const game = lobby.game;
         if (game !== undefined) {
-          game.playerOrder.push(id);
-          if (newUser.role === "Player") {
+          if (!game.playerOrder.includes(id)) {
+            game.playerOrder.push(id);
+          }
+          if (user.role === "Player" && game.players[id] === undefined) {
             game.players[id] = Player.initial(
               game.decks.responses.draw(game.rules.handSize),
             );
@@ -178,7 +199,7 @@ async function main(): Promise<void> {
           change: {
             lobby,
             events: [
-              Event.targetAll(PresenceChanged.joined(id, newUser)),
+              Event.targetAll(PresenceChanged.joined(id, user)),
               ...(unpause.events !== undefined ? unpause.events : []),
             ],
             timeouts: [
