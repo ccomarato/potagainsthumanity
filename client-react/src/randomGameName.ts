@@ -225,6 +225,7 @@ const DECK_NOUNS = [
   "Loaves",
   "McNuggets",
   "Outbursts",
+  "Pies",
   "Pheromones",
   "Podcasters",
   "Quaaludes",
