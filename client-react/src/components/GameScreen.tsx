@@ -97,6 +97,28 @@ export function GameScreen({
     sync && myUid ? sync.state.owner === myUid : session.isOwner;
   const [showSettings, setShowSettings] = useState<boolean | null>(null);
   const [muted, setMuted] = useState(false);
+  const scoreLimit = sync?.state.config.rules.scoreLimit ?? null;
+  const previousScoreLimit = useRef<number | null | undefined>(undefined);
+  const [scoreLimitNotice, setScoreLimitNotice] = useState<string | null>(null);
+
+  // Tell every player when the cards needed to win changes mid-game.
+  useEffect(() => {
+    if (!sync) return;
+    if (
+      previousScoreLimit.current !== undefined &&
+      previousScoreLimit.current !== scoreLimit
+    ) {
+      setScoreLimitNotice(
+        scoreLimit === null
+          ? "Cards needed to win changed: no limit — the game goes on."
+          : `Cards needed to win changed to ${scoreLimit}.`,
+      );
+      const timer = window.setTimeout(() => setScoreLimitNotice(null), 8000);
+      previousScoreLimit.current = scoreLimit;
+      return () => window.clearTimeout(timer);
+    }
+    previousScoreLimit.current = scoreLimit;
+  }, [sync, scoreLimit]);
 
   // Every new game session starts with sound on, whatever the last
   // session's toggle was set to.
@@ -223,6 +245,20 @@ export function GameScreen({
           </div>
         </div>
       </header>
+
+      {sync ? (
+        <p className="rounded-2xl bg-[#1f0d4d]/85 px-4 py-2 text-center text-sm font-black text-yellow-300 shadow-lg backdrop-blur">
+          {scoreLimit === null
+            ? "No card limit — the game goes on"
+            : `First to ${scoreLimit} Boner Point${scoreLimit === 1 ? "" : "s"} wins`}
+        </p>
+      ) : null}
+
+      {scoreLimitNotice ? (
+        <div role="status" className="rounded-2xl border border-yellow-300/60 bg-yellow-300 px-4 py-3 text-center text-sm font-black text-purple-950 shadow-lg">
+          {scoreLimitNotice}
+        </div>
+      ) : null}
 
       {lastError ? (
         <div role="alert" className="rounded-2xl border border-red-400/60 bg-red-950/80 px-4 py-3 text-sm font-bold text-red-100 shadow-lg">
@@ -446,7 +482,7 @@ function ReadOnlySettings({ state }: { state: PublicGame }) {
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <dt className="text-purple-300">Hand size</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.handSize}</dd>
-        <dt className="text-purple-300">Score limit</dt>
+        <dt className="text-purple-300">Cards needed to win</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.scoreLimit ?? "none"}</dd>
         <dt className="text-purple-300">Time limits</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.stages.timeLimitMode}</dd>

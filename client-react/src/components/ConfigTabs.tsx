@@ -337,11 +337,11 @@ export function ConfigTabs({
               onCommit={(v) => update({ handSize: v ?? 10 })}
             />
             <NumberField
-              label="Score limit"
+              label="Cards needed to win"
               value={draft.scoreLimit}
               min={1}
               max={10000}
-              hint="Blank = no limit, the game goes on."
+              hint="Blank = no limit, the game goes on. Changes apply to the current game."
               onCommit={(v) => update({ scoreLimit: v })}
             />
           </div>

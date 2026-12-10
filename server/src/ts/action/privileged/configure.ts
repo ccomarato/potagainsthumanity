@@ -203,6 +203,17 @@ class ConfigureActions extends Actions.Implementation<
       validated,
     );
     lobby.config = result;
+    // The score limit can be changed mid-game: apply it to the
+    // running game too, not just the next one. The winner check
+    // runs at the next round boundary, so the current round
+    // finishes first.
+    if (lobby.game !== undefined && lobby.game.winner === undefined) {
+      if (result.rules.scoreLimit === undefined) {
+        delete lobby.game.rules.scoreLimit;
+      } else {
+        lobby.game.rules.scoreLimit = result.rules.scoreLimit;
+      }
+    }
     const testVersion: TestOperation = {
       op: "test",
       path: "/version",
