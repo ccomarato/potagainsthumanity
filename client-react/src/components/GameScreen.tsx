@@ -150,19 +150,12 @@ export function GameScreen({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-4 sm:px-4 sm:py-6">
-      <header className="flex items-start justify-between gap-3 rounded-2xl bg-[#290062]/85 p-4 shadow-lg backdrop-blur">
-        <div className="min-w-0">
-          <h1 className="truncate text-2xl font-black text-white">
+      <header className="flex flex-col gap-3 rounded-2xl bg-[#290062]/85 p-4 shadow-lg backdrop-blur">
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="min-w-0 flex-1 break-words text-2xl font-black leading-tight text-white">
             {sync ? sync.state.config.name : "Game"}
           </h1>
-          <p className="font-mono text-sm text-purple-200">
-            Code: <span className="font-black text-yellow-300">{session.gameCode}</span>
-            {" · "}You: {session.displayName}
-            {session.isOwner ? " (owner)" : ""}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
-          <span className={`rounded-full border px-2.5 py-1 text-xs font-bold ${statusPill(status)}`}>
+          <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold ${statusPill(status)}`}>
             {status === "connected"
               ? "● Live"
               : status === "connecting"
@@ -171,7 +164,14 @@ export function GameScreen({
                   ? "○ Reconnecting…"
                   : "○ Disconnected"}
           </span>
-          <div className="flex gap-2">
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-mono text-sm text-purple-200">
+            Code: <span className="font-black text-yellow-300">{session.gameCode}</span>
+            {" · "}You: {session.displayName}
+            {session.isOwner ? " (owner)" : ""}
+          </p>
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               aria-pressed={muted}
@@ -183,7 +183,19 @@ export function GameScreen({
             </button>
             <button
               type="button"
-              onClick={() => setShowSettings(!effectiveShowSettings)}
+              aria-expanded={effectiveShowSettings}
+              aria-controls="game-settings"
+              onClick={() => {
+                const next = !effectiveShowSettings;
+                setShowSettings(next);
+                if (next) {
+                  window.setTimeout(() => {
+                    document
+                      .getElementById("game-settings")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }, 50);
+                }
+              }}
               className="rounded-lg border border-purple-500 px-2.5 py-1 text-xs font-bold text-purple-100 hover:bg-purple-800"
             >
               {effectiveShowSettings ? "Hide settings" : "Settings"}
@@ -1089,11 +1101,13 @@ function SyncView({
       ) : null}
 
       {showSettings ? (
-        isOwner ? (
-          <ConfigTabs config={state.config} send={send} lastError={lastError} />
-        ) : (
-          <ReadOnlySettings state={state} />
-        )
+        <div id="game-settings" className="scroll-mt-4">
+          {isOwner ? (
+            <ConfigTabs config={state.config} send={send} lastError={lastError} />
+          ) : (
+            <ReadOnlySettings state={state} />
+          )}
+        </div>
       ) : null}
     </>
   );
