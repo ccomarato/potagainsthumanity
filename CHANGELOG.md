@@ -6,6 +6,16 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+### Added
+- **Season 1 deck response added.** "dweeby white people" (from
+  Episode 191) is now a White Card in the Season 1 deck; it was
+  highlighted in the master response list as included but was missing
+  from the deck file.
+
+### Fixed
+- **Season 1 deck typo corrected.** The White Card "phereomones and
+  rhinestones" now reads "pheromones and rhinestones".
+
 ## v0.3.0 — 2026-12-09
 
 ### Added
