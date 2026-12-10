@@ -31,6 +31,7 @@ export interface GameSocket {
 }
 
 export interface ChatMessage {
+  id: string;
   user: string;
   name: string;
   text: string;
@@ -247,6 +248,10 @@ export function useGameSocket(
     clearReconnectTimer();
     setStatus("connecting");
 
+    if (socketRef.current) {
+      socketRef.current.close();
+      socketRef.current = null;
+    }
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const url = `${protocol}//${window.location.host}/api/games/${encodeURIComponent(gameCode)}`;
     const socket = new WebSocket(url);
@@ -269,6 +274,7 @@ export function useGameSocket(
         replaceSync(payload);
         setChatMessages(
           (payload.state.chat ?? []).map((message, index) => ({
+            id: message.id ?? `history-${index}`,
             user: String(message.user),
             name: message.name,
             text: message.text,
@@ -372,16 +378,20 @@ export function useGameSocket(
       }
 
       if (name === "ChatMessage") {
+        const id = String(event.id ?? `${event.user}-${event.text}-${Date.now()}`);
         setChatMessages((messages) =>
-          [
-            ...messages,
-            {
-              user: String(event.user),
-              name: String(event.name),
-              text: String(event.text),
-              receivedAt: Date.now(),
-            },
-          ].slice(-100),
+          messages.some((message) => message.id === id)
+            ? messages
+            : [
+                ...messages,
+                {
+                  id,
+                  user: String(event.user),
+                  name: String(event.name),
+                  text: String(event.text),
+                  receivedAt: Date.now(),
+                },
+              ].slice(-100),
         );
         return;
       }

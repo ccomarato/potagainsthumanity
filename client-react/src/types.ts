@@ -196,7 +196,7 @@ export interface PublicGame {
   config: PublicConfig;
   game?: ActiveGame;
   errors?: { error: string; [key: string]: unknown }[];
-  chat?: { user: UserId; name: string; text: string }[];
+  chat?: { id?: string; user: UserId; name: string; text: string }[];
 }
 
 export type GameState = "Playing" | "SettingUp";

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import type * as User from "../../user.js";
 
 /**
@@ -5,6 +7,7 @@ import type * as User from "../../user.js";
  */
 export interface ChatMessage {
   event: "ChatMessage";
+  id: string;
   user: User.Id;
   name: User.Name;
   text: string;
@@ -12,6 +15,7 @@ export interface ChatMessage {
 
 export const of = (user: User.Id, name: User.Name, text: string): ChatMessage => ({
   event: "ChatMessage",
+  id: randomUUID(),
   user,
   name,
   text,
