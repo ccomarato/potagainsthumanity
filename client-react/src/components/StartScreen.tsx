@@ -66,7 +66,11 @@ function CardHero() {
  * wider instead of a narrow centered column.
  */
 export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }) {
-  const [activeTab, setActiveTab] = useState<StartTab>("new");
+  const inviteCode = new URLSearchParams(window.location.search)
+    .get("join")
+    ?.trim()
+    .toUpperCase();
+  const [activeTab, setActiveTab] = useState<StartTab>(inviteCode ? "join" : "new");
   const [version, setVersion] = useState<string | null | false>(null);
   const [games, setGames] = useState<GameSummary[]>([]);
   const [gamesError, setGamesError] = useState<string | null>(null);
@@ -76,7 +80,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
   const [createGameName, setCreateGameName] = useState(() => randomGameName());
   const [createPlayerName, setCreatePlayerName] = useState("");
   const [createPublic, setCreatePublic] = useState(false);
-  const [joinCode, setJoinCode] = useState("");
+  const [joinCode, setJoinCode] = useState(inviteCode ?? "");
   const [joinPlayerName, setJoinPlayerName] = useState("");
   const [joinPassword, setJoinPassword] = useState("");
 

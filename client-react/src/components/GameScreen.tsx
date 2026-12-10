@@ -97,6 +97,17 @@ export function GameScreen({
     sync && myUid ? sync.state.owner === myUid : session.isOwner;
   const [showSettings, setShowSettings] = useState<boolean | null>(null);
   const [muted, setMuted] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
+  const inviteUrl = `${window.location.origin}${window.location.pathname}?join=${encodeURIComponent(session.gameCode)}`;
+  const copyInvite = async () => {
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setInviteCopied(true);
+      window.setTimeout(() => setInviteCopied(false), 2000);
+    } catch {
+      window.prompt("Copy this invite link:", inviteUrl);
+    }
+  };
   const scoreLimit = sync?.state.config.rules.scoreLimit ?? null;
   const previousScoreLimit = useRef<number | null | undefined>(undefined);
   const [scoreLimitNotice, setScoreLimitNotice] = useState<string | null>(null);
@@ -207,6 +218,14 @@ export function GameScreen({
             {isOwner ? " (owner)" : ""}
           </p>
           <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              title="Copy a link players can use to join this game"
+              onClick={copyInvite}
+              className="rounded-lg border border-yellow-300/70 px-2.5 py-1 text-xs font-black text-yellow-200 hover:bg-yellow-300 hover:text-purple-950"
+            >
+              {inviteCopied ? "Invite link copied!" : "Copy invite link"}
+            </button>
             <button
               type="button"
               aria-pressed={muted}
