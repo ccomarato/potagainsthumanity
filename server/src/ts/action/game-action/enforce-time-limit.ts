@@ -1,4 +1,6 @@
 import { InvalidActionError } from "../../errors/validation.js";
+import * as Event from "../../event.js";
+import * as PlayerPresenceChanged from "../../events/game-event/player-presence-changed.js";
 import * as round from "../../games/game/round.js";
 import type * as Lobby from "../../lobby.js";
 import * as change from "../../lobby/change.js";
@@ -49,13 +51,51 @@ class EnforceTimeLimitAction extends Actions.Implementation<
       // We are done.
       return {};
     }
-    if (gameRound.timedOut) {
-      return change.reduce(waitingFor, lobby as Lobby.WithActiveGame, (l, p) =>
-        dealWithLostPlayer(server, l, p),
+    if (auth.uid !== gameRound.czar && auth.uid !== lobby.owner) {
+      throw new InvalidActionError(
+        "Only the Head Hobo or the game owner can enforce the time limit.",
       );
-    } else {
+    }
+    if (!gameRound.timedOut) {
       throw new InvalidActionError("Round stage timer not done.");
     }
+    if (gameRound.stage === "Playing") {
+      // Enforcing during Playing moves straight to judging (or
+      // revealing, if enabled) with whatever was submitted — no
+      // grace-period wait. Players who did not submit are marked
+      // away and removed from this round.
+      const events = [];
+      for (const playerId of waitingFor) {
+        const player = game.players[playerId];
+        if (player !== undefined) {
+          player.presence = "Away";
+          events.push(Event.targetAll(PlayerPresenceChanged.away(playerId)));
+        }
+        gameRound.players.delete(playerId);
+      }
+      const continuation =
+        stages.revealing === undefined
+          ? gameRound.skipToJudging(game)
+          : gameRound.advance(game);
+      if (continuation === undefined) {
+        // Nobody submitted; there is nothing to judge.
+        const next = game.startNewRound(server, lobby);
+        return {
+          lobby,
+          events: [...events, ...(next.events ?? [])],
+          timeouts: next.timeouts,
+        };
+      }
+      game.round = continuation.round;
+      return {
+        lobby,
+        events: [...events, ...(continuation.events ?? [])],
+        timeouts: continuation.timeouts,
+      };
+    }
+    return change.reduce(waitingFor, lobby as Lobby.WithActiveGame, (l, p) =>
+      dealWithLostPlayer(server, l, p),
+    );
   };
 }
 

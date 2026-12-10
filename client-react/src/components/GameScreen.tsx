@@ -724,7 +724,7 @@ function SyncView({
               <StageTimer round={round} stages={game.rules.stages} serverNow={serverNow} />
             </div>
             <p className="mt-2 font-bold">{stageInstruction}</p>
-            {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" ? (
+            {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" && (isCzar || privileged) ? (
               <button
                 type="button"
                 onClick={() => send({ action: "EnforceTimeLimit", round: round.id, stage: round.stage })}
