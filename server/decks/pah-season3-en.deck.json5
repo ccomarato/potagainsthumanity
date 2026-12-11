@@ -1,0 +1,824 @@
+// PoT Against Humanity - Season 3
+// Used under a Creative Commons BY-NC-SA 2.0 license, https://creativecommons.org/licenses/by-nc-sa/2.0/
+{
+  name: "Season 3",
+  language: "en",
+  author: "PoT Against Humanity",
+  calls: [
+    [
+      ["Back when my parents were dating, they were much more concerned with ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, ", never as good the second time around."],
+    ],
+    [
+      ["Oh, the lunch lady is so sweet! She always makes me feel like I'm ", {}, "."],
+    ],
+    [
+      ["The Westboro Baptist Church just put up a billboard on Highway 62 that just says: ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["Ah, a brand new day, a brand new chance to try ", {}, "."],
+    ],
+    [
+      ["This weekend we're taking the kids camping to show them ", {}, " in all its natural glory!"],
+    ],
+    [
+      ["Why was Santa asked to leave the mall? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["I just binge-watched the new show, This is ", {}, "."],
+    ],
+    [
+      ["I can't imagine life without ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, ". That was so metal."],
+    ],
+    [
+      ["Hi, I'm ", {}, ". Wanna play?"],
+    ],
+    [
+      ["They don't tell you about ", {}, " in the parenting books!"],
+    ],
+    [
+      ["You can't fire me! I've been ", {}, " for fifteen years."],
+    ],
+    [
+      ["Kentucky: A state known for ", {}, "."],
+    ],
+    [
+      ["Why can’t I sleep at night? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["A perfect day begins with ", {}, "."],
+    ],
+    [
+      ["What is Kim Kardashian's claim to fame? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["Maybe it was the 8 shots of tequila or maybe it was ", {}, ", all I know is I was fucked up last night."],
+    ],
+    [
+      ["The new intern keeps confusing ", {}, " with the paper shredder."],
+    ],
+    [
+      ["Why is your suitcase filled with ", {}, "."],
+    ],
+    [
+      ["Why am I sticky? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["My fellow Americans, before this decade is out we will have ", {}, " on the moon."],
+    ],
+    [
+      ["'90s kids are still obsessed with ", {}, "."],
+    ],
+    [
+      ["When you meet the Dalai Lama, please refrain from ", {}, "."],
+    ],
+    [
+      ["Our marriage was going well until we introduced ", {}, "."],
+    ],
+    [
+      ["My parents always insisted that we set aside some time for ", {}, " once a week."],
+    ],
+    [
+      ["The day I found ", {}, " was the happiest day of my life."],
+    ],
+    [
+      ["What’s a girl’s best friend? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["What is the one thing I need if I'm stuck on a desert island? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["Every young boy dreams about ", {}, ", but only a few will get to experience the glory."],
+    ],
+    [
+      ["My best memory can be described in one statement: ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " is a symptom of severe IBS."],
+    ],
+    [
+      ["No Thanksgiving dinner is complete without ", {}, "."],
+    ],
+    [
+      ["Republicans and Democrats - we disagree on a lot of stuff. But one thing we can all get behind is ", {}, "!"],
+    ],
+    [
+      ["My mom says ", {}, " is totally normal and nothing to be ashamed of."],
+    ],
+    [
+      ["Tom Cruise stars in a new movie this summer about ", {}, "."],
+    ],
+    [
+      ["The general consensus on ", {}, " is: Never again."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " is easier to deal with when you're high."],
+    ],
+    [
+      ["If I could go back in time and teach my 13-year-old self about one thing, it would be ", {}, "."],
+    ],
+    [
+      ["I'll watch any YouTube video that features ", {}, "."],
+    ],
+    [
+      ["When I am 76, I hope I'm still ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " just isn't the same since they started making us wear helmets."],
+    ],
+    [
+      ["I think someone put a curse on me because now I'm ", {}, "."],
+    ],
+    [
+      ["In the new Disney Channel Original Movie, Hannah Montana struggles with ", {}, " for the first time."],
+    ],
+    [
+      ["My new years resolution this year: More ", {}, "!"],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " gave me a really bad reputation in middle school."],
+    ],
+    [
+      ["For her quinceañera this year, Maria's piñata will be stuffed with ", {}, "."],
+    ],
+    [
+      ["I got 99 problems but ", {}, " ain’t one."],
+    ],
+    [
+      ["A romantic, candlelit dinner would be incomplete without ", {}, "."],
+    ],
+    [
+      ["Would you rather: have sex with a goat and nobody knows, or eat ", {}, " and EVERYBODY knows?"],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " constitutes a binding marriage contract in Connecticut."],
+    ],
+    [
+      ["When I get high, all I can think about is ", {}, "."],
+    ],
+    [
+      ["For ", {}, ", I will wait forever."],
+    ],
+    [
+      ["New evidence proves that dogs mouths are exactly as dirty as ", {}, "."],
+    ],
+    [
+      ["Oh, you're still using ", {}, " to masturbate? Call me when you're ready to get serious."],
+    ],
+    [
+      ["I didn't pack a bag for vacation. I only need one thing this weekend: ", {}, "."],
+    ],
+    [
+      ["I once spent $200 million on ", {}, "."],
+    ],
+    [
+      ["Jeez, what stinks in here? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["She tossed and turned, and all she could think of was ", {}, "."],
+    ],
+    [
+      ["The NSA has definitely read all my emails about ", {}, "."],
+    ],
+    [
+      ["What makes millennials horny? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["Good kids get presents from Santa. Bad kids get ", {}, "."],
+    ],
+    [
+      ["When H. P. Lovecraft wrote about terrifying vistas of reality, I'm pretty sure he was talking about ", {}, "."],
+    ],
+    [
+      ["Mom used to call me every week. Now she's busy with ", {}, "."],
+    ],
+    [
+      ["San Franciscans recently invented a new sexual maneuver called ", {}, "."],
+    ],
+    [
+      ["I'm all for southern hospitality, but ", {}, " seems like too much."],
+    ],
+    [
+      ["Next from J.K. Rowling: Harry Potter and the Chamber of ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["Every Disney princess secretly wants ", {}, "."],
+    ],
+    [
+      ["National Geographic shocked its viewers by airing a show that's all about ", {}, " in Africa."],
+    ],
+    [
+      ["Back in my day, we had respect for ", {}, "."],
+    ],
+    [
+      ["I’m no doctor but I’m pretty sure what you’re suffering from is called “", {}, ".”"],
+    ],
+    [
+      ["Everything is hotter with a British accent, even ", {}, "."],
+    ],
+    [
+      ["Based solely on the noises I hear, my neighbors must be really into ", {}, "."],
+    ],
+    [
+      ["There's no porn in space, so astronauts have to masturbate to old copies of \"", {}, "\" magazine."],
+    ],
+    [
+      ["I tried out for Miss America but they said ", {}, " isn't really a talent."],
+    ],
+    [
+      ["It's not a real bachelor party without ", {}, "!"],
+    ],
+    [
+      ["You may think your job is shitty, but come talk to me when you've dealt with ", {}, "."],
+    ],
+    [
+      ["When I'm dripping with sweat, I feel like ", {}, "."],
+    ],
+    [
+      ["The world is divided on whether ", {}, " is a good thing or a GREAT thing."],
+    ],
+    [
+      ["Next on ESPN2, the World Series of ", {}, "."],
+    ],
+    [
+      ["New translations of ancient Egyptian texts prove the existence of ", {}, "."],
+    ],
+    [
+      ["New Olympic sport: synchronized ", {}, "."],
+    ],
+    [
+      ["I took a career aptitude test, and according to the results I should be ", {}, "."],
+    ],
+    [
+      ["I kissed ", {}, " and I liked it."],
+    ],
+    [
+      ["I’m going on a cleanse this week. Nothing but kale juice and ", {}, "."],
+    ],
+    [
+      ["Sir, might I suggest pairing red wine with ", {}, "?"],
+    ],
+    [
+      ["Teenagers are calling it \"", {}, "\" and it's NOT what you think!"],
+    ],
+    [
+      ["I'm a crypto billionaire. I invested in ", {transform: "Capitalize"}, " Coin early."],
+    ],
+    [
+      ["You can usually find ", {}, " in the back room at the orphanage."],
+    ],
+    [
+      ["The only thing worse than a paper cut is ", {}, " in between your fingers."],
+    ],
+    [
+      ["The thing you have to know about panda bears is: they love ", {}, "."],
+    ],
+    [
+      ["Here is the church Here is the steeple Open the doors And there is", {}, "."],
+    ],
+    [
+      ["Here at Evil Corp, we're putting the \"fun\" back in ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " à la mode is actually pretty good."],
+    ],
+    [
+      ["Vacation is over, but fond memories of ", {}, " will stay with me all year long."],
+    ],
+    [
+      ["I ignored the sign reading \"Beware of ", {}, "\" and paid for it dearly."],
+    ],
+    [
+      ["During sex, I like to think about ", {}, "."],
+    ],
+    [
+      ["Let me show you the best part of my mansion, the ", {}, " room."],
+    ],
+    [
+      ["What would grandma find disturbing, yet oddly charming? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["Gender inequality can be ended with ", {}, "."],
+    ],
+    [
+      ["Big surprise that they kept \"", {}, "-Man\" out of the Marvel movies."],
+    ],
+    [
+      ["And on the seventh day God made ", {}, "."],
+    ],
+    [
+      ["War! What is it good for? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["I don't have a type, but I'm super attracted to ", {}, "."],
+    ],
+    [
+      ["Some people think ", {}, " is weird but we're just that kind of family."],
+    ],
+    [
+      ["The last roommate left behind a VCR and a bunch of tapes of ", {}, "."],
+    ],
+    [
+      ["Sugar, spice, and ", {}, " - that's what girls are made of."],
+    ],
+    [
+      ["If you're not comfortable with ", {}, ", then I suggest you leave right now."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, ", the final step towards Enlightenment."],
+    ],
+    [
+      ["You call it ", {}, ". I call it making love."],
+    ],
+    [
+      ["Once, my mom walked in on me fondling ", {}, "."],
+    ],
+    [
+      ["The police finally caught the man responsible for ", {}, "."],
+    ],
+    [
+      ["The New York Jets employed ", {}, " as a game-changing offensive weapon."],
+    ],
+    [
+      ["I left the Catholic church and started worshipping ", {}, " instead."],
+    ],
+    [
+      ["At the inventor's convention, Nicolas Cage slipped me a cryptic map leading to ", {}, "."],
+    ],
+    [
+      ["Hey Reddit! I’m ", {transform: "Capitalize"}, ". Ask me anything."],
+    ],
+    [
+      ["Life for American Indians was forever changed when the White Man introduced them to ", {}, "."],
+    ],
+    [
+      ["Most people don't realize that under certain conditions ", {}, " can be highly explosive."],
+    ],
+    [
+      ["My ideal date likes baseball and loves ", {}, "."],
+    ],
+    [
+      ["Last night, I dreamt of sugarplums and ", {}, "."],
+    ],
+    [
+      ["Don't bother the old man next door, he's known for ", {}, "."],
+    ],
+    [
+      ["The first porno I watched prominently featured ", {}, "."],
+    ],
+    [
+      ["The vet said there's no cure for ", {}, "."],
+    ],
+    [
+      ["I'd give up ANYTHING for dat booty. Even ", {}, "."],
+    ],
+    [
+      ["Everything about the wedding was perfect until the best man gave a speech about ", {}, "."],
+    ],
+    [
+      ["My boss heard me talking about ", {}, " and now I have to have a meeting with HR."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " is the first sign of the Apocalypse."],
+    ],
+    [
+      ["When I feel lonely I think about ", {}, "."],
+    ],
+    [
+      ["On a first date, I usually say I like ", {}, " and long walks on the beach."],
+    ],
+    [
+      ["Party at my place. Free beer. Live music. ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["What started the Trojan War? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["These days you can just throw together a banjo and some lyrics about ", {}, " and you've got a perfectly good country song."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, ": an unexpected consequence of dating a plastic surgeon."],
+    ],
+    [
+      ["A lot of people like smoking after sex, but I really enjoy ", {}, "."],
+    ],
+    [
+      ["Son, your mom and I have something to tell you...you're ", {}, "."],
+    ],
+    [
+      ["New, from Red Bull Entertainment, comes a TV show about ", {}, "!"],
+    ],
+    [
+      ["This is Hawaii, man. Everyone starts their day with ", {}, "."],
+    ],
+    [
+      ["Donald J. Trump's hope for the nation is for every man, woman, and child to have ", {}, "."],
+    ],
+    [
+      ["What is Batman’s guilty pleasure? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["You can't have love without ", {}, "."],
+    ],
+    [
+      ["Bravo’s new reality show features eight washed-up celebrities living with ", {}, "."],
+    ],
+    [
+      ["Animal Planet currently has a documentary exploring ", {}, " and it's VERY graphic."],
+    ],
+    [
+      ["I don't care who your father is, I won't allow ", {}, " in this office!"],
+    ],
+    [
+      ["When I go to church, I think about ", {}, "."],
+    ],
+    [
+      ["Have you tried ", {}, " in bed?"],
+    ],
+    [
+      ["X-rays revealed that the mass doctors found in my lung was actually ", {}, "."],
+    ],
+    [
+      ["When Pharaoh remained unmoved, Moses called down a Plague of ", {}, "."],
+    ],
+    [
+      ["The hardest part of deleting Facebook for a month was giving up ", {}, "."],
+    ],
+    [
+      ["There's not a lot to do in the office, so we usually just ask the interns to help out with ", {}, "."],
+    ],
+    [
+      ["Killing the giant was actually pretty easy. The hardest part of the quest turned out to be ", {}, "."],
+    ],
+    [
+      ["A journey of a thousand miles begins with ", {}, "."],
+    ],
+    [
+      ["They can take our lives but they'll never take ", {}, "."],
+    ],
+    [
+      ["Most of my early poems are about ", {}, "."],
+    ],
+    [
+      ["Chefs, your challenge is to make a meal out of kale, rattlesnake meat, and ", {}, ". Your time starts… now!"],
+    ],
+    [
+      ["If counting sheep doesn't work, sometimes I'll try ", {}, "."],
+    ],
+    [
+      ["In the darkness we couldn't see what was after us, but we knew that it wanted ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " speaks louder than words."],
+    ],
+    [
+      ["Apparently ", {}, " isn't as cool now as it was when I was in high school."],
+    ],
+    [
+      ["Kids, I don’t need drugs to get high. I’m high on ", {}, "."],
+    ],
+    [
+      ["I try to stay healthy, but sometimes I just gotta have ", {}, "."],
+    ],
+    [
+      ["With a madman taking over the city, only ", {}, "-Man can save us now."],
+    ],
+    [
+      ["Keep your eye out for bear droppings and any signs of ", {}, ". If you see either, you're in big trouble."],
+    ],
+    [
+      ["They never tell you in med school that the hardest part of being a doctor is ", {}, "."],
+    ],
+    [
+      ["My real name is Spencer, but everyone calls me ", {}, "."],
+    ],
+    [
+      ["Ladies and gentlemen, sit back, relax and enjoy ", {}, "!"],
+    ],
+    [
+      ["I thought my dad was a good man, until I heard him talking about ", {}, "."],
+    ],
+    [
+      ["The airport was evacuated when they discovered ", {}, " in the restroom."],
+    ],
+    [
+      ["New evidence finally confirmed the popular theory that the Pyramids were built by ", {}, "."],
+    ],
+    [
+      ["Neither rain nor sleet nor ", {}, " shall keep me from my duty."],
+    ],
+    [
+      ["I spent over $100 on a present for my nephew but he seemed to like ", {}, " more."],
+    ],
+    [
+      ["Things that annoy me: ", {}, "."],
+    ],
+    [
+      ["The worst part about exercising HAS to be ", {}, "."],
+    ],
+    [
+      ["The filthiest subreddit I ever visited was /r/", {}, "."],
+    ],
+    [
+      ["My boyfriend doesn't know that whenever we have sex all I think about is ", {}, "."],
+    ],
+    [
+      ["In the 1950's, women discovered how to harness the power of ", {}, "."],
+    ],
+    [
+      ["Everybody check your shoe, I think someone tracked ", {}, " in here."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, ". Well, what can I say? It's a living."],
+    ],
+    [
+      ["I don't want a boring office job because that means I'll miss out on ", {}, "."],
+    ],
+    [
+      ["Who would have thought that ", {}, " would be the thing that killed James Bond?"],
+    ],
+    [
+      ["Next year, our school district will incorporate ", {}, " into the curriculum, so I'm definitely switching to homeschool."],
+    ],
+    [
+      ["There's a new dance craze sweeping the nation. It's called \"The ", {}, ".\""],
+    ],
+    [
+      ["When I am President of the United States, I will create the Department of ", {}, "."],
+    ],
+    [
+      ["The boys should be in bed by 9. And please, no TV and no ", {}, "."],
+    ],
+    [
+      ["The end of the world will certainly be caused by ", {}, "."],
+    ],
+    [
+      ["You should have been at this concert, everyone was ", {}, " until the cops came and shut it down."],
+    ],
+    [
+      ["The theme of this year's Gay Pride parade will be ", {}, "."],
+    ],
+    [
+      ["You can't control ", {}, "."],
+    ],
+    [
+      ["This year, for the first time in history, the people of Ireland will have access to ", {}, "."],
+    ],
+    [
+      ["If one more guy asks me about ", {}, ", I'm deleting my Tinder account."],
+    ],
+    [
+      ["I got mugged in an alley by a guy wielding ", {}, "."],
+    ],
+    [
+      ["Studies show that lab rats navigate mazes 50% faster after being exposed to ", {}, "."],
+    ],
+    [
+      ["If you want an Oscar, make a movie about ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " is natural and actually very beautiful."],
+    ],
+    [
+      ["Ted Cruz is sexually attracted to ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " will get you fired from just about anywhere."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, "? Oh yeah. There's porn about that."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, ": feared at age 5, craved at age 18."],
+    ],
+    [
+      ["The monster has the head of an eagle, the claws of a dragon, but the body of ", {}, "."],
+    ],
+    [
+      ["I dreamed that the secret to time travel was ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " was the theme of the office party in 2013. That was the year that everybody got pregnant."],
+    ],
+  ],
+  responses: [
+    "Rashbaum, the mime",
+    "Danish dong",
+    "bony anus",
+    "being burned alive for claiming to have a girlfriend in Canada",
+    "Critical Anus Theory",
+    "beaver balls",
+    "lion meat",
+    "mother’s friend",
+    "bare twink chests",
+    "one of the Guses",
+    "meeting up with other dudes at shitty hotels after midnight",
+    "air drying your tallywacker",
+    "the smell of sex and bad feet",
+    "border ruffians",
+    "being forced into retirement by the Lombards",
+    "the Everlast logo carved in your abdomen",
+    "Magic Dick",
+    "a battle boner",
+    "a jive melon farmer",
+    "Jamie Lee Curtis and her shit yogurts",
+    "John Lennon: a stupid dickhead",
+    "a batch of godless cock-hungry heathens",
+    "barbecued lemonade",
+    "Yankee Doodle Andy & the Rhythm Method",
+    "Marilyn Monroe’s 6th toe - the one she used to stick up JFK’s ass",
+    "getting your butthole waxed after eating Little Caesars",
+    "dual-citizenship in the Netherlands and the Nether Regions",
+    "hiring a doula to help you pass a kidney stone",
+    "Ben Franklin, naked and shitting",
+    "pinky up the wiener",
+    "picking horse shit out of the grooves of your dad’s shoes",
+    "giving you gas and making you shit",
+    "Phil “Butt” Spector, known for the Wall of Butts",
+    "a generous iceberg",
+    "a Mike Dirnt approach to life",
+    "rubbing one out to Downtown Julie Brown",
+    "naked people on the Internet ramming into each other for pleasure, no sex involved",
+    "a lemon party",
+    "slasher tit movies",
+    "Andy America, the Indiana beef daddy",
+    "the horny protagonist",
+    "pumpkin butt loaf",
+    "a night of butt chugging with Barack Obama",
+    "candied sauerkraut",
+    "shedding some light on Tracy Chapman",
+    "defecating while running",
+    "balls that smell like bison",
+    "serpents nipping at Alice Cooper’s “Just the Tip Codpiece”",
+    "the occasional flaming bag of dog shit",
+    "urinating on the congregation",
+    "the bakers of this nation",
+    "overwhelming holiness",
+    "birdanddainties.com",
+    "the John Holmes of buttholes",
+    "Germardo: the German Gerardo",
+    "women who have been battered with frozen turkeys",
+    "Bushwhacker Pube",
+    "“Chocolate Salami” - a Lexington Steele movie where he plays an Italian who infiltrates the mob",
+    "third-input shenanigans",
+    "standing 69s occurring under the sparkle ball",
+    "mothers and daughters engaging in sexual acts",
+    "a 28” waist, and a 12” cock",
+    "loin cloths, fucking wenches, drinking mead, and playing fast solos",
+    "the Acacian Schism - a term for shitting on someone’s head",
+    "Handsome Horshack",
+    "the enduring legacy of “Fast Car”",
+    "walking around with a set of chopsticks to give off a vibe that you like Asian women",
+    "rose petals, pubes, and old soap scum",
+    "lying down on a bearskin rug, nude, eating a polish sausage",
+    "terrible run-ins with shithead doctors",
+    "clappin’ beaver cheeks",
+    "the murderous seal mascot",
+    "armadildos, tit tattoos, and butt sleeves",
+    "“getting a Wendy”: the act of receiving a blow job in the parking lot of a fast food establishment",
+    "running out of olive loaf due to the solar eclipse",
+    "paying the mortician extra to be buried “fully engorged”",
+    "a Vince Neil nose mic",
+    "a tapestry of Gregg Rolie’s erection",
+    "putting Magic Shell on your genitals",
+    "kid meat",
+    "taking selfies of his balls from the back",
+    "manipulating your genitals into the 90s Pistons logo",
+    "creating Epstein Island in a chicken coop in your yard",
+    "the human orchid",
+    "exquisite gay sex on the high seas",
+    "Ozzy Osbourne, who wrote “Killer of Giants” and “Bark at the Moon” in a fox hole in Nam",
+    "yellowsmoking: the act of kicking someone’s ass and then leaving a Kraft single on their crumpled body",
+    "that one guy who looked like a fucking gorilla in New Kids on the Block",
+    "booty calls and chants",
+    "coming to the defense of cargo shorts and thong sandals",
+    "a homeless guy talking about his own erection",
+    "wolfing down night cookies",
+    "a foot pervert like The Big Bopper",
+    "dressing up like Buckethead for the sole purpose of attending a Fozzy concert in Kansas",
+    "exotic nut butters",
+    "freeing your mind of doubt and danger to achieve an erection",
+    "bocat",
+    "sending imposters to appear at his court dates",
+    "calling your first album “Complete Nudity”",
+    "Unc-style grunting",
+    "some pervert behaving like a child with money and violence",
+    "strange men bending over and opening their butt cheeks to oncoming traffic",
+    "Fuckface McDaniel",
+    "random jagoffs named Mike",
+    "Señor Rico’s Rice Pudding",
+    "the contents of a desktop folder labeled “glansies”",
+    "being disowned by Bing Crosby for appearing in the “No Stranger To Love” video",
+    "countless drunken Polacks spiking their ciupagas on the tile floor",
+    "the perfect man",
+    "outrageous claims surrounding Spooky Tooth",
+    "snowballs and batteries",
+    "the blind woman who made a sculpture of Lionel Richie out of clay that was shaped like Animal Mendoza’s dreadlocked ponytail",
+    "fully-formed Luke Perry thrusting his balls into the camera",
+    "playing craps in the alley with your sharp-cornered balls that you’ve had done up in a fuzzy dice motif",
+    "puffy old German guys on treadmills",
+    "Craig Goldy, who sucks all-around",
+    "Black Folks’ Sweet Potato Pie",
+    "invoking cereal in a seduction song",
+    "combing your body hair",
+    "pitching a “bite fight” to a finance person",
+    "jungle parenting",
+    "a show of dominance by the Big Dog lobbyists",
+    "exhuming Rodney King and putting him in a seat near the foul line with a glove on his hand",
+    "Nick and nude models - the only people who have Amazon wish lists",
+    "Buttgravy",
+    "Don Dokken, with a magnifying glass, looking for prints at a crime scene",
+    "ball cream",
+    "a 30 minute play about werewolves and pubes",
+    "cock wrestling",
+    "Darius Rucker and Dennis Miller playing bags at a Diddy party",
+    "incidental music on a Fat Albert episode",
+    "scalping a casino employee as a disciplinary action",
+    "shitting on John Goodman’s lunch tray",
+    "a visible thong strap over the left hip",
+    "simply defecating in the middle of a public bathroom",
+    "bothering your livestock",
+    "people lining up to wipe their asses at the intermission",
+    "Phartell Williams taking a shit on your white dress shirt for good luck",
+    "the Conga King of Northwest Indiana",
+    "nostalgic whistling",
+    "gelatinous orange bear meat that vegans crave",
+    "raw meat being thrown, and hung midgets",
+    "the only British woman in history who could cook",
+    "a hitman who resembles Blanche from The Golden Girls",
+    "getting punched in the dick at the Smithsonian",
+    "flinging feces as part of a territorial mating ritual",
+    "aggression and urination",
+    "requiring a tetanus shot after roughhousing in the bedroom",
+    "a booty that transcends language",
+    "a pervert’s drink served in a snifter",
+    "a racist KISS podcast called “RaceKISSt”",
+    "eating fruit leather off another man’s bare ass",
+    "Ace Frehley, who during big parties could allegedly be found “in the attic upstairs with the rats and charcoal and shit”",
+    "a case of Frankenberry stool",
+    "getting laid at parties because of your encyclopedic knowledge of Motown trivia",
+    "a Schlong cover",
+    "violently making love to the dessert table",
+    "casually comparing pretzels to crack cocaine",
+    "two whores in red bodysuits obstructing the view of the Salvation Army bucket",
+    "the landing strip soul patch: the same hairstyle worn by the 2001 Dallas Cowboys cheerleaders below the waist",
+    "the Apple sock",
+    "a fly that drops dead at the sight of your penis",
+    "Friends, Train, and Tiny Desk concerts",
+    "Ben Affleck handcuffs",
+    "a shot-for-shot reenactment of “Hondo”",
+    "seasonal racism",
+    "pig fart",
+    "female tuba players",
+    "doing karate moves and Richard Nixon impressions",
+    "jerking off with Vicks VapoRub",
+    "rubbing a woman’s feet because she’s been on them all day and “they hot”",
+    "wearing a shame cloak",
+    "Greek funnel-shaped meat",
+    "hanging upside down until you start bleeding from the penis",
+    "wearing a hockey helmet while producing a Grammy-winning Branford Marsalis album",
+    "laundering your soiled underwear in a hotel coffeemaker",
+    "Jews who make a living portraying themselves as dreadlocked hobos",
+    "that new toilet smell",
+    "forty years of bellyaching",
+    "eating a Totino’s pizza roll while recording lead vocals",
+    "looking for a gently used Aerosmith “Big Ones” jacket on Poshmark",
+    "the unsavory underbelly of A.I.",
+    "lumberjack pubes",
+    "lashing out at Loverboy because your nuts are the size of raisins",
+    "going toe to toe with Horny Joe",
+    "Napoleon Bonaparte, who was known in some circles as “Nappy”",
+    "shooting a cannon, drinking wine, smoking, and possibly masturbating… like pirates do",
+    "communal nudity",
+    "a couple of rolls of tape",
+    "Tecumseh",
+    "Boring Alice",
+    "chest tits",
+    "Bill Shatner, the Chevy Chase of science fiction",
+    "repossessing your ex’s implants and proceeding to play a game of cornhole with them",
+    "Nick’s go-to ganache",
+    "a Quiznos-sponsored electric chair",
+    "wearing a bullet belt to the grocery store so the other shoppers know who they’re dealing with",
+    "singing from a place of severe indigestion",
+    "erection machines",
+    "the “blue talk” that’s muttered in the Peter North documentary",
+    "mingling together and sharing information",
+    "John Lennon, ruining a threesome by spewing his peacenik bullshit",
+    "Lee Greenwood’s balls",
+    "tuning the Big Bang to Middle C",
+    "heathens, racists, and everybody else",
+    "a “Gathering of the Juggalos” playlist",
+    "taking middle-aged men to steakhouses to introduce them to black magic and occultism",
+    "the aisle of the grocery store where the Taliban shops",
+    "ripping Wolf Van Halen’s pants open on stage to display his cock ring",
+    "the Ozzy desecrations",
+    "aiming for a boner",
+    "a bidet made by Texas Pete",
+    "a pan-Polynesian cult",
+  ],
+}
