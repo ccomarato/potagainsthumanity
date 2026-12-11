@@ -6,576 +6,604 @@
   author: "PoT Against Humanity",
   calls: [
     [
-      [
-        "Hey Reddit! I’m ",
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-      ["Ask me anything."],
+      ["The secret to a good soup is ", {}, "."],
     ],
     [
-      ["Introducing X-treme Baseball!"],
-      ["It’s like baseball, but with ", {}, "!"],
+      ["How would I describe my soulmate? Brave, funny, and ", {}, "."],
     ],
     [
-      ["What is Batman’s guilty pleasure?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-    ],
-    [["TSA guidelines now prohibit ", {}, " on airplanes."]],
-    [
-      [
-        "Next from J.K. Rowling: ",
-        {
-          text: "Harry Potter and the Chamber of ",
-          style: "Em",
-        },
-        {
-          transform: "Capitalize",
-          style: "Em",
-        },
-        ".",
-      ],
+      ["Confucius say, beware of ", {}, "."],
     ],
     [
-      ["That’s right, I killed ", {}, "."],
-      ["How, you ask?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["Technically ", {}, " is illegal, but anything goes on this private beach!"],
     ],
     [
-      [
-        "I’m sorry professor, but I couldn’t complete my homework because of ",
-        {},
-        ".",
-      ],
-    ],
-    [["And the Academy Award for ", {}, " goes to ", {}, "."]],
-    [["Dude, do not go in that bathroom."], ["There’s ", {}, " in there."]],
-    [
-      ["How did I lose my virginity?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["Text me if your blind date is ", {}, "."],
     ],
     [
-      [
-        "It’s a pity that kids these days are all getting involved with ",
-        {},
-        ".",
-      ],
+      ["Son, if anyone tells you that ", {}, " is wrong, punch them in the mouth."],
     ],
     [
-      [
-        "Step 1: ",
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-      [
-        "Step 2: ",
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-      ["Step 3: Profit."],
+      ["You've tried dieting, you've tried Crossfit now try ", {}, "."],
     ],
     [
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-      ["Becha can’t have just one!"],
-    ],
-    [["Kids, I don’t need drugs to get high. I’m high on ", {}, "."]],
-    [["For my next trick, I will pull ", {}, " out of ", {}, "."]],
-    [
-      [
-        "While the United States raced the Soviet Union to the moon, the Mexican government funneled millions of pesos into research on ",
-        {},
-        ".",
-      ],
+      ["Turns out the ghost I had been afraid of was just ", {}, " under a white sheet."],
     ],
     [
-      [
-        "In the new Disney Channel Original Movie, Hannah Montana struggles with ",
-        {},
-        " for the first time.",
-      ],
+      ["The only real difference between me and Richard Gere is that I have ", {}, " in my ass instead of a gerbil."],
     ],
     [
-      ["What’s my secret power?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["Freedom is the right to laugh at ", {}, "."],
     ],
     [
-      [
-        "I’m going on a cleanse this week. Nothing but kale juice and ",
-        {},
-        ".",
-      ],
+      ["The original version of The Little Mermaid had a lot more ", {}, " than the Disney version."],
     ],
     [
-      [
-        {
-          transform: "Capitalize",
-        },
-        " + ",
-        {
-          transform: "Capitalize",
-        },
-      ],
-      [
-        " = ",
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["", {transform: "Capitalize"}, " is huge in Japan right now!"],
     ],
     [
-      [
-        "When Pharaoh remained unmoved, Moses called down a Plague of ",
-        {},
-        ".",
-      ],
+      ["I got a text from my mom that just says \"", {}, "\". I guess I should call her."],
     ],
     [
-      [
-        "Just once, I’d like to hear you say “Thanks, Mom. Thanks for ",
-        {},
-        ".”",
-      ],
+      ["What do I miss most about my teenage years? ", {transform: "Capitalize"}, "."],
     ],
     [
-      ["Daddy, why is mommy crying?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-    ],
-    [["When I was tripping on acid, ", {}, " turned into ", {}, "."]],
-    [["50% of all marriages end in ", {}, "."]],
-    [
-      [
-        "My fellow Americans: Before this decade is out, we ",
-        {
-          text: "will",
-          style: "Em",
-        },
-        ", have ",
-        {},
-        " on the moon.",
-      ],
+      ["In the future, ", {}, " will finally be socially acceptable."],
     ],
     [
-      [
-        "This season at Steppenwolf, Samuel Beckett’s classic existential play: ",
-        {
-          text: "Waiting for",
-          style: "Em",
-        },
-        {
-          style: "Em",
-        },
-        ".",
-      ],
-    ],
-    [["Instead of coal, Santa now gives the bad children ", {}, "."]],
-    [
-      [
-        "Life for American Indians was forever changed when the White Man introduced them to ",
-        {},
-        ".",
-      ],
+      ["I didn't know what to bring, so my contribution to the potluck will be ", {}, "."],
     ],
     [
-      [
-        "What’s Teach for America using to inspire inner city students to succeed?",
-      ],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-    ],
-    [["Maybe she’s born with it."], ["Maybe it’s ", {}, "."]],
-    [
-      ["What is George W. Bush thinking about right now?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-    ],
-    [["White people like ", {}, "."]],
-    [
-      [
-        {
-          transform: "Capitalize",
-        },
-        " is a slippery slope that leads to ",
-        {},
-        ".",
-      ],
+      ["", {transform: "Capitalize"}, " is the most unstoppable force in the universe."],
     ],
     [
-      ["Why do I hurt all over?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-    ],
-    [["A romantic, candlelit dinner would be incomplete without ", {}, "."]],
-    [
-      ["Just saw this upsetting video! Please retweet!!"],
-      [
-        "#stop",
-        {
-          transform: "Capitalize",
-        },
-      ],
+      ["Sherlock Holmes could never solve the mystery of ", {}, "."],
     ],
     [
-      [
-        "Fun tip! When your man asks you to go down on him, try surprising him with ",
-        {},
-        " instead.",
-      ],
-    ],
-    [["The class field trip was completely ruined by ", {}, "."]],
-    [
-      ["What’s a girl’s best friend?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["Can you believe ", {}, " won the science fair this year?"],
     ],
     [
-      [
-        "Dear Abby, I’m having some trouble with ",
-        {},
-        " and would like your advice.",
-      ],
+      ["This year, don't get your kids another toy, get them ", {}, "."],
     ],
     [
-      [
-        "In M. Night Shyamalan’s new movie, Bruce Willis discovers that ",
-        {},
-        " had really been ",
-        {},
-        " all along.",
-      ],
+      ["Look at that asshole, walking around like he's ", {}, "."],
     ],
     [
-      [
-        "When I am President of the United States, I will create the Department of ",
-        {},
-        ".",
-      ],
+      ["Holiday Inn will give you a discount if you find ", {}, " in your room."],
     ],
     [
-      ["What are my parents hiding from me?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["Everybody keeps asking me about ", {}, " and I'm starting to get offended."],
     ],
     [
-      ["What never fails to liven up the party?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["What could possibly be more important than homework?! ", {transform: "Capitalize"}, "."],
     ],
     [
-      [
-        "IF you like ",
-        {
-          transform: "UpperCase",
-        },
-        ",",
-      ],
-      ["YOU MIGHT BE A REDNECK."],
+      ["Honestly, my only regret is ", {}, "."],
     ],
     [
-      ["Make a haiku."],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ",",
-      ],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ",",
-      ],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["Doctors used to use ", {}, " instead of anesthesia."],
     ],
     [
-      ["What made my first kiss so awkward?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["The devil is in ", {}, "."],
     ],
     [
-      [
-        "Hey guys, welcome to Chili’s! Would you like to start the night off right with ",
-        {},
-        "?",
-      ],
-    ],
-    [["I got 99 problems but ", {}, " ain’t one."]],
-    [
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-      ["It’s a trap!"],
+      ["A toast! Ladies and gentlemen, raise your goblets to ", {}, "."],
     ],
     [
-      [
-        "Bravo’s new reality show features eight washed-up celebrities living with ",
-        {},
-        ".",
-      ],
+      ["The Good, the Bad and the ", {}, "."],
     ],
     [
-      ["What would grandma find disturbing, yet oddly charming?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["Now, this is a story all about ", {}, "."],
     ],
     [
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-      ["That was so metal."],
-    ],
-    [["I never truly understood ", {}, " until I encountered ", {}, "."]],
-    [["During sex, I like to think about ", {}, "."]],
-    [
-      ["What ended my last relationship?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["What came first: the chicken or ", {}, "?"],
     ],
     [
-      ["What’s that sound?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["What do I fantasize about? ", {transform: "Capitalize"}, "."],
     ],
     [
-      [
-        "Uh, hey guys, I know this was my idea, but I’m having serious doubts about ",
-        {},
-        ".",
-      ],
+      ["Uh, hey guys, I know this was my idea, but I’m having serious doubts about ", {}, "."],
     ],
     [
-      ["Why am I sticky?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["We broke up over ", {}, ". Can you blame me?"],
     ],
     [
-      [
-        "I’m no doctor but I’m pretty sure what you’re suffering from is called “",
-        {},
-        ".”",
-      ],
+      ["New York's hottest club is ", {}, "."],
     ],
     [
-      ["What’s there a ton of in heaven?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["That sudden chill you feel? That's not the weather. That's ", {}, "."],
     ],
     [
-      [
-        "After four platinum albums and three Grammys, it’s time to get back to my roots, to what inspired me to make music in the first place: ",
-        {},
-        ".",
-      ],
+      ["I slept surprisingly well despite having a dream involving Hillary Clinton and ", {}, "."],
     ],
     [
-      ["What will always get you laid?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["", {transform: "Capitalize"}, " was the most unexpected side effect of the Covid vaccine."],
     ],
     [
-      [
-        "They said we were crazy. They said we couldn’t put ",
-        {},
-        " inside of ",
-        {},
-        ".",
-      ],
-      ["They were wrong."],
-    ],
-    [["Lifetime® presents “", {}, ": the Story of ", {}, ".”"]],
-    [
-      [
-        {
-          transform: "Capitalize",
-        },
-        ": kid-tested, mother-approved.",
-      ],
+      ["If ", {}, " is cool, consider me Miles Davis!"],
     ],
     [
-      ["Why can’t I sleep at night?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["In the old days, apothecaries treated most ailments with ", {}, "."],
     ],
     [
-      ["What’s that smell?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["", {transform: "Capitalize"}, " only feels good because it's wrong."],
     ],
     [
-      [
-        "After eight years in the White House, how is Obama finally letting loose?",
-      ],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["Thanks to a wizard's curse, my dog is now ", {}, "."],
     ],
     [
-      ["This is the way the world ends"],
-      ["This is the way the world ends"],
-      ["Not with a bang but with ", {}, "."],
-    ],
-    [["Coming to Broadway this season, ", {}, ": The Musical."]],
-    [
-      ["Here is the church"],
-      ["Here is the steeple"],
-      ["Open the doors"],
-      ["And there is", {}, "."],
-    ],
-    [["But before I kill you, Mr. Bond, I must show you ", {}, "."]],
-    [
-      [
-        "Studies show that lab rats navigate mazes 50% faster after being exposed to ",
-        {},
-        ".",
-      ],
+      ["I don't use public toilets because I'm terrified of ", {}, "."],
     ],
     [
-      ["What’s the next superhero/sidekick duo?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        "/",
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
-    ],
-    [["Next on ESPN2, the World Series of ", {}, "."]],
-    [
-      [
-        "When I am a billionaire, I shall erect a 50-foot statue to commemorate ",
-        {},
-        ".",
-      ],
+      ["The ancient symbol for ", {}, " is hidden all over U.S. money."],
     ],
     [
-      [
-        "Military historians remember Alexander the Great for his brilliant use of ",
-        {},
-        " against the Persians.",
-      ],
+      ["", {transform: "Capitalize"}, " causes a steep drop in unwanted pregnancy."],
     ],
     [
-      ["War!"],
-      ["What is it good for?"],
-      [
-        {
-          transform: "Capitalize",
-        },
-        ".",
-      ],
+      ["After 112 years, the New York Times finally changed its stance on ", {}, "."],
+    ],
+    [
+      ["What made my butt feel so weird? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["I love ", {}, "."],
+    ],
+    [
+      ["When the boss says it's time for ", {}, ", you better act busy."],
+    ],
+    [
+      ["Nuclear war doesn't worry me nearly as much as ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " is a sure sign of a concussion."],
+    ],
+    [
+      ["Your family has gathered here today to talk to you about how your addiction to ", {}, " has affected us."],
+    ],
+    [
+      ["This theme park is going to make you believe in ", {}, " again."],
+    ],
+    [
+      ["The worst thing to be stuck in an elevator with: ", {}, "."],
+    ],
+    [
+      ["After careful consideration I've decided not to endorse ", {}, "."],
+    ],
+    [
+      ["Grandmother's house always smells like ", {}, "."],
+    ],
+    [
+      ["The cops told me that if they get one more complaint about ", {}, ", I'm going to jail."],
+    ],
+    [
+      ["The potion calls for eye of newt, tooth of alligator, and ", {}, "."],
+    ],
+    [
+      ["Mr. President, you're going to lose a lot of voters if you publicly support ", {}, "."],
+    ],
+    [
+      ["My autograph is actually just a doodle of ", {}, "."],
+    ],
+    [
+      ["Wrapping ", {}, " in a bow doesn't make it a present, Gene!"],
+    ],
+    [
+      ["This wine is bold, full-bodied, and has hints of ", {}, "."],
+    ],
+    [
+      ["On my last performance review, I was told that ", {}, " does not belong in the workplace."],
+    ],
+    [
+      ["At the County Fair, I won the blue ribbon for ", {}, "."],
+    ],
+    [
+      ["Smoke ", {}, " every day!"],
+    ],
+    [
+      ["What are you doing? There's nothing about ", {}, " in the directions."],
+    ],
+    [
+      ["In my hometown, it's tradition to drag ", {}, " behind your car after getting married."],
+    ],
+    [
+      ["It’s a pity that kids these days are all getting involved with ", {}, "."],
+    ],
+    [
+      ["It's MY sleepover and I say we all have to try ", {}, "."],
+    ],
+    [
+      ["I told my mom I'd take care of ", {}, " at Christmas this year."],
+    ],
+    [
+      ["If the zombies don't kill us, ", {}, " will."],
+    ],
+    [
+      ["Don't google \"", {}, "\" unless you want to end up on an FBI watch list."],
+    ],
+    [
+      ["The new iPhone is rumored to come with a new hookup app called ", {}, "."],
+    ],
+    [
+      ["You don't have to go out of your way looking for adventure, you can find ", {}, " right in your own backyard!"],
+    ],
+    [
+      ["This year, I'm most thankful for ", {}, "."],
+    ],
+    [
+      ["My classmates lifted me up on their shoulders because I brought ", {}, " to prom."],
+    ],
+    [
+      ["This next song is about ", {}, ", and it's gonna make you cry."],
+    ],
+    [
+      ["I'm pretty open-minded when it comes to sex, but I draw the line at ", {}, "."],
+    ],
+    [
+      ["Our Father who art in heaven, ", {}, " be thy name."],
+    ],
+    [
+      ["I can't believe the best man gave a speech about ", {}, "."],
+    ],
+    [
+      ["Peter, Paul and Mary finally admitted that \"Puff the Magic Dragon\" is really about ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " always looks so much cooler in the movies."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " sparks joy in my nether regions!"],
+    ],
+    [
+      ["The #3 combo comes with your choice of soup, salad, or ", {}, "."],
+    ],
+    [
+      ["I just changed my relationship status on Facebook from single to ", {}, "."],
+    ],
+    [
+      ["I love ", {}, " and I want to scream it from the top of a mountain!"],
+    ],
+    [
+      ["When I said I want to take our relationship to the next level, I meant that I want our relationship to include ", {}, "."],
+    ],
+    [
+      ["Are you SURE I was responsible for ", {}, "? I don't remember that at all!"],
+    ],
+    [
+      ["Skip the jewelry next Valentine's Day! She'll appreciate ", {}, " SO much more."],
+    ],
+    [
+      ["The Constitution doesn't say anything about ", {}, "."],
+    ],
+    [
+      ["Since I gave up online dating, I've spent more time focusing on ", {}, "."],
+    ],
+    [
+      ["People come to New York for the nightlife, but stay in New York for ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " makes me cry every single time."],
+    ],
+    [
+      ["My personal hell: ", {}, "."],
+    ],
+    [
+      ["My friend kept rambling on about her breakup at brunch, but all I could think about was ", {}, "."],
+    ],
+    [
+      ["But before I kill you, Mr. Bond, I must show you ", {}, "."],
+    ],
+    [
+      ["Bears are attracted to blood, food, and ", {}, "."],
+    ],
+    [
+      ["In England, ", {}, " is taken as a huge insult."],
+    ],
+    [
+      ["The class field trip was completely ruined by ", {}, "."],
+    ],
+    [
+      ["Life should be measured in ", {}, "."],
+    ],
+    [
+      ["Innocence is a child's smile, a beautiful flower, and ", {}, "."],
+    ],
+    [
+      ["80's horror movies all end the same way: the virgin lives, the killer gets caught, and everyone learns an important lesson about ", {}, "."],
+    ],
+    [
+      ["You gotta help me, Doc. Lately all of my sexual encounters end with ", {}, "."],
+    ],
+    [
+      ["If forced to choose between my happiness and ", {}, ", I would reply: \"Aren't they the same?\""],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " is the secret cure for jet lag."],
+    ],
+    [
+      ["If it wasn't for ", {}, ", the dinosaurs would still be around."],
+    ],
+    [
+      ["#", {}, " is trending right now."],
+    ],
+    [
+      ["They don't show you the ", {}, " room on the Buckingham Palace tour."],
+    ],
+    [
+      ["I’m sorry professor, but I couldn’t complete my homework because of ", {}, "."],
+    ],
+    [
+      ["Keep ", {}, " out of our schools!"],
+    ],
+    [
+      ["Love means never having to apologize for ", {}, "."],
+    ],
+    [
+      ["Oh sure, I've tried ", {}, ". It was fun, but I'd never do it again."],
+    ],
+    [
+      ["It's super gross when guys get ", {}, " stuck in their beard."],
+    ],
+    [
+      ["Damn, it feels good to be ", {}, "."],
+    ],
+    [
+      ["Military historians remember Alexander the Great for his brilliant use of ", {}, " against the Persians."],
+    ],
+    [
+      ["What is the meaning of life? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["This nation was founded on the belief that everyone is entitled to ", {}, "."],
+    ],
+    [
+      ["My perfect day off includes a full body massage and ", {}, "."],
+    ],
+    [
+      ["What did the dreamcatcher catch last night? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["I was arrested 3 times for ", {}, " but never convicted!"],
+    ],
+    [
+      ["What do you get when you fall in love? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["Cave paintings of ", {}, " found in Iran prove that early humans were just as fucked up as we are."],
+    ],
+    [
+      ["The principal said we can't wear t-shirts with ", {}, " on them anymore."],
+    ],
+    [
+      ["All it takes to make my little brother cry is ", {}, "."],
+    ],
+    [
+      ["What are my parents hiding from me? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["If I had a holiday named after me it would be: ", {transform: "Capitalize"}, " Day."],
+    ],
+    [
+      ["You must come stay at my villa! It's got everything: a hot tub, a live-in chef, ", {}, "!"],
+    ],
+    [
+      ["The programming at PBS is brought to you by ", {}, " - and viewers like you."],
+    ],
+    [
+      ["Every time a bell rings, an angel gets ", {}, "."],
+    ],
+    [
+      ["According to the High Times Magazine, if you get enough THC, you'll see ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " had me bedridden for months."],
+    ],
+    [
+      ["You definitely won't be able to get ", {}, " through airport security."],
+    ],
+    [
+      ["My first kiss was EXACTLY like ", {}, "."],
+    ],
+    [
+      ["While you were going to parties, I was studying ", {}, "."],
+    ],
+    [
+      ["What will they find when they dig up my body in 100 years? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["After the break, we'll talk about a frightening new trend among teens called ", {}, "."],
+    ],
+    [
+      ["On your deathbed, hopefully you remember a long life, full of ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " is more dangerous than sharks, a 2015 study found."],
+    ],
+    [
+      ["It doesn't matter how many times I try ", {}, ", I never seem to enjoy it."],
+    ],
+    [
+      ["What ended my last relationship? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["If I die, promise me you'll delete my internet history. I don't want my mom to know how many times I googled ", {}, "."],
+    ],
+    [
+      ["Every night I sing my baby daughter a lullaby about ", {}, "."],
+    ],
+    [
+      ["This is the way the world ends This is the way the world ends Not with a bang but with ", {}, "."],
+    ],
+    [
+      ["What’s my secret power? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["Apparently you can't talk about ", {}, " on a plane."],
+    ],
+    [
+      ["They say ", {}, " brings you closer to God."],
+    ],
+    [
+      ["Whenever I think of ", {}, ", my blood pressure spikes."],
+    ],
+    [
+      ["This season at Steppenwolf, Samuel Beckett’s classic existential play, “Waiting for ", {transform: "Capitalize"}, "”."],
+    ],
+    [
+      ["After four platinum albums and three Grammys, it’s time to get back to my roots, to what inspired me to make music in the first place: ", {}, "."],
+    ],
+    [
+      ["I was lost, confused, didn't know what to do with my life. Then I found out about ", {}, " and I turned my life around."],
+    ],
+    [
+      ["My love for you is like ", {}, ": peaceful and deep."],
+    ],
+    [
+      ["White people flee to the suburbs seeking ", {}, "."],
+    ],
+    [
+      ["I start every morning with ", {}, ". No exceptions."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " melts in your mouth, not in your hand."],
+    ],
+    [
+      ["If ", {}, " makes you happy, then why the hell are you so sad?"],
+    ],
+    [
+      ["My high school sports stadium is known as the Home of the Fighting ", {}, "."],
+    ],
+    [
+      ["While the United States raced the Soviet Union to the moon, the Mexican government funneled millions of pesos into research on ", {}, "."],
+    ],
+    [
+      ["Well, it's official. President Trump decided to pull out of ", {}, "."],
+    ],
+    [
+      ["Nobody thought ", {}, " would be the downfall of civilization."],
+    ],
+    [
+      ["No holiday party is complete without ", {}, "."],
+    ],
+    [
+      ["If I had a mansion, I'd build a whole room just for ", {}, "."],
+    ],
+    [
+      ["Choosy moms choose ", {}, "."],
+    ],
+    [
+      ["Great, Mom's drunk and she won't stop talking about ", {}, "."],
+    ],
+    [
+      ["All those people on their laptops at Starbucks are really just looking at pictures of ", {}, "."],
+    ],
+    [
+      ["We need to break up. It's not you, it's ", {}, "."],
+    ],
+    [
+      ["When the hell is ", {}, " going to be cool again?"],
+    ],
+    [
+      ["So Coca-Cola used to be made from Cocaine, but did you know now they add ", {}, " instead?"],
+    ],
+    [
+      ["In an effort to boost tourism, Paramus, NJ has unveiled a statue of ", {}, "."],
+    ],
+    [
+      ["Why do I hurt all over? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " keeps me warm on a cold autumn night."],
+    ],
+    [
+      ["I know you're still mad but is ", {}, " out of the question?"],
+    ],
+    [
+      ["I spent 19 years in the jungles of Tibet mastering the art of ", {}, "."],
+    ],
+    [
+      ["Don't open Pandora's box unless you want to let ", {}, " out."],
+    ],
+    [
+      ["Scientists recently discovered that ", {}, " can increase life expectancy."],
+    ],
+    [
+      ["Before college, I never tried ", {}, ". Now I'm a drug addict living in a gutter."],
+    ],
+    [
+      ["My motto: beers, buds, and ", {}, "."],
+    ],
+    [
+      ["Today in Sex Ed, we finally learned about ", {}, ", and I am so excited to try it!"],
+    ],
+    [
+      ["I keep having the same nightmare, but when I wake up all I can remember is ", {}, "."],
+    ],
+    [
+      ["Staring into her crystal ball, a fortune teller warned me about ", {}, "."],
+    ],
+    [
+      ["I blacked out and woke up covered in ", {}, "."],
+    ],
+    [
+      ["When Canadians say they're \"sorry\" they mean they're \"", {}, ".\""],
+    ],
+    [
+      ["\"Don't leave yet,\" she begged Eduardo. But he was already out the door. All she was left with was ", {}, "."],
+    ],
+    [
+      ["Canada's main export: ", {}, "."],
+    ],
+    [
+      ["Time travel to 1491 with ", {}, " and they would burn you for being a sorcerer."],
+    ],
+    [
+      ["Dogs really hate ", {}, "."],
+    ],
+    [
+      ["Complete the mission by any means necessary, but leave no trace of ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " helped me pay for college."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " makes all the Catholic Nuns hot and bothered."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " helps defend against zombies."],
+    ],
+    [
+      ["Before I ask you to marry me, I have to tell you: I'm ", {}, "."],
+    ],
+    [
+      ["The oldest man in the world says that the secret to a long life is ", {}, "."],
+    ],
+    [
+      ["Naturally, ", {}, " came up in the divorce hearing."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, "? Sounds like my Friday night!"],
+    ],
+    [
+      ["How did I lose my eye? Well, let's just say that ", {}, " was involved."],
+    ],
+    [
+      ["Coming to Broadway this season, ", {}, ": The Musical."],
+    ],
+    [
+      ["After I die, I want to be remembered for ", {}, "."],
+    ],
+    [
+      ["What's the worst thing about prison? ", {transform: "Capitalize"}, "."],
+    ],
+    [
+      ["When the going gets tough, the tough get ", {}, "."],
+    ],
+    [
+      ["", {transform: "Capitalize"}, " calms my nerves before big exams."],
+    ],
+    [
+      ["When I move out of my parents house, I'm really going to miss ", {}, "."],
     ],
   ],
   responses: [
