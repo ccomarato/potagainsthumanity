@@ -4,7 +4,7 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
-## Unreleased
+## v0.3.1 — 2026-12-11
 
 ### Added
 - **Season 1 deck response added.** "dweeby white people" (from
