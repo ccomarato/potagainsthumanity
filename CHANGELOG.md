@@ -4,6 +4,8 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+- **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.
+
 ## v0.3.1 — 2026-12-11
 
 ### Added
