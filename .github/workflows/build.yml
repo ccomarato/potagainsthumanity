@@ -57,7 +57,7 @@ jobs:
         with:
           files: "docker-bake.hcl"
           set: |
-            "*.output=type=registry"
+            *.output=type=registry
         env:
           VCS_REF: ${{ github.sha }}
           VERSION: ${{ steps.tag.outputs.tag }}
