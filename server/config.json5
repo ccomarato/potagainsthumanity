@@ -29,7 +29,7 @@
       // Ids for decks in the order they will be presented to the user.
       // The game will look for these in the directory given by basePath above, and will expect them to have the
       // .deck.json5 extension.
-      decks: ["pah-season1-en", "cah-base-en"],
+      decks: ["pah-season1-en", "pah-season2-en", "pah-season3-en"],
     },
 
     // Allows players to load decks from Many Decks.
@@ -94,6 +94,18 @@
         source: "BuiltIn",
         // The id (filename without `.deck.json5`.
         id: "pah-season1-en",
+      },
+      {
+        // A built-in deck.
+        source: "BuiltIn",
+        // The id (filename without `.deck.json5`.
+        id: "pah-season2-en",
+      },
+      {
+        // A built-in deck.
+        source: "BuiltIn",
+        // The id (filename without `.deck.json5`.
+        id: "pah-season3-en",
       },
       // {
       //   // A deck from JSON Against Humanity

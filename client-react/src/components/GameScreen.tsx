@@ -56,7 +56,8 @@ function sourceLabel(card: ResponseCard): string {
   const source = card.source as { source?: unknown; id?: unknown };
   if (source.source === "Custom") return "Comedy Writer";
   if (source.id === "pah-season1-en") return "PoT Season 1";
-  if (source.id === "cah-base-en") return "CAH Base";
+  if (source.id === "pah-season2-en") return "PoT Season 2";
+  if (source.id === "pah-season3-en") return "PoT Season 3";
   return typeof source.id === "string" ? source.id : "Deck card";
 }
 
