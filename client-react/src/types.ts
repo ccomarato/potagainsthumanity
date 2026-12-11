@@ -65,6 +65,8 @@ export interface ResponseCard {
   id: CardId;
   source: CardSource;
   text: string;
+  /** The Pod of Thunder episode this card comes from, when known. */
+  episode?: number;
 }
 
 /** Your hand: response cards only. Only ever your own hand. */

@@ -31,6 +31,8 @@ export interface Call extends BaseCard {
 export interface Response extends BaseCard {
   /** The text on the response. */
   text: string;
+  /** The Pod of Thunder episode this response comes from, when known. */
+  episode?: number;
 }
 
 /**

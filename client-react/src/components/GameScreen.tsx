@@ -620,8 +620,11 @@ function ResponseCardView({
       <span className={`block text-left font-black leading-snug text-purple-950 ${compact ? "min-h-16 text-sm" : "min-h-20 text-base"}`}>
         {card.text || <span className="italic text-purple-500">Blank card — write your own</span>}
       </span>
-      <span className="mt-3 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wide text-purple-500">
-        <span>{sourceLabel(card)}</span>
+      <span className="mt-3 flex items-start justify-between gap-2 text-[10px] font-bold uppercase tracking-wide text-purple-500">
+        <span className="flex flex-col leading-tight">
+          <span>{sourceLabel(card)}</span>
+          {card.episode !== undefined ? <span className="italic">Episode {card.episode}</span> : null}
+        </span>
         {submitted ? <span className="rounded-full bg-green-600 px-2 py-0.5 text-white">Played</span> : null}
         {selected ? <span className="rounded-full bg-yellow-300 px-2 py-0.5 text-purple-950">Selected</span> : null}
       </span>

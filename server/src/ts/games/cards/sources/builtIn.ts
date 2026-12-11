@@ -21,6 +21,8 @@ interface BuiltInDeck {
   translator?: string;
   calls: Part[][][];
   responses: string[];
+  /** One Pod of Thunder episode number per response, in the same order. */
+  responseEpisodes?: number[];
 }
 
 /**
@@ -128,11 +130,15 @@ export class Resolver extends Source.Resolver<BuiltIn> {
     source: this.source,
   });
 
-  private response = (response: string): Card.Response => ({
-    id: Card.id(),
-    text: response,
-    source: this.source,
-  });
+  private response = (response: string, index: number): Card.Response => {
+    const episode = this.storedDeck?.responseEpisodes?.[index];
+    return {
+      id: Card.id(),
+      text: response,
+      ...(episode !== undefined ? { episode } : {}),
+      source: this.source,
+    };
+  };
 }
 
 export class MetaResolver implements Source.MetaResolver<BuiltIn> {
