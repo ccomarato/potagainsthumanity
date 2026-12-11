@@ -16,6 +16,7 @@ under a version heading when that version is tagged.
 - **Duplicate Season 1 deck response removed.** "Jamaican daggering"
   appeared twice in the Season 1 deck; it is now in the deck once,
   with that capitalization.
+- **Five Season 1 deck responses removed.** "no robustness or visible moisture" (Episode 294), "luring your guitar player to the Bahamas to assassinate him" (Episode 297), “a female empowerment anthem called “Bitch In The Pit”” (Episode 298), "furburger" (Episode 298), and "medieval times, when fucking midgets were just running around" (Episode 299) are no longer White Cards in the Season 1 deck; they were Season 2 episode lines that did not belong in the Season 1 deck. The Season 1 deck now has 496 responses.
 - **Season 1 deck typo corrected.** The White Card "phereomones and
   rhinestones" now reads "pheromones and rhinestones".
 
