@@ -365,6 +365,7 @@ const NOUNS = [
   "Snakes",
   "Snorkels",
   "Sock Puppets",
+  "Sodomites",
   "Squirrels",
   "Sunglasses",
   "Suspenders",
