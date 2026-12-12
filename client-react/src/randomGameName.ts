@@ -214,6 +214,7 @@ const NOUNS = [
   "Cacti",
   "Cardigans",
   "Castanets",
+  "Celery",
   "Centerfolds",
   "Chainsaws",
   "Cheerleaders",
@@ -223,6 +224,7 @@ const NOUNS = [
   "Cigarettes",
   "Clown Shoes",
   "Cocks",
+  "Cocoa",
   "Cocoas",
   "Coconuts",
   "Condoms",
@@ -425,11 +427,16 @@ function pick<T>(items: readonly T[], random: () => number): T {
 }
 
 /** Predefined names that occasionally replace adjective + noun. */
-const PREDEFINED_NAMES = ["Bedroom Dickheads", "Total Fucking Dewclaws"] as const;
+const PREDEFINED_NAMES = [
+  "Bedroom Dickheads",
+  "Total Fucking Dewclaws",
+  "Water Pie",
+  "Barbecued Lemonade",
+] as const;
 
 /** A ridiculous default name for a newly created game. */
 export function randomGameName(random: () => number = Math.random): string {
-  if (random() < 0.1) {
+  if (random() < 0.05) {
     return pick(PREDEFINED_NAMES, random);
   }
   return `${pick(ADJECTIVES, random)} ${pick(NOUNS, random)}`;
