@@ -1273,62 +1273,6 @@ function SyncView({
             </div>
           ) : null}
 
-          {round.stage === "Playing" ? (
-            <div className="rounded-2xl bg-[#1f0d4d]/85 p-3 shadow-lg backdrop-blur">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
-                <p className="text-sm font-black text-white">
-                  {round.played.length} of {round.players.length} submitted
-                </p>
-                <p className="text-xs font-bold text-purple-300">
-                  {round.players.map((id, index) => (
-                    <span key={id}>
-                      {index > 0 ? " · " : null}
-                      <span className="inline-block">
-                        {round.played.includes(id) ? "✓" : "…"}
-                        {"\u00A0"}
-                        {nameOf(id)}
-                      </span>
-                    </span>
-                  ))}
-                </p>
-              </div>
-              {hasSubmitted ? (
-                <button
-                  type="button"
-                  onClick={takeBack}
-                  className="w-full rounded-xl bg-yellow-300 px-4 py-3 font-black text-purple-950 hover:bg-yellow-200"
-                >
-                  Take back my play
-                </button>
-              ) : canPlay ? (
-                selectedIds.length === slots &&
-                selectedCards.some(
-                  (card) => isCustomCard(card) && !(customText[card.id] ?? card.text).trim(),
-                ) ? (
-                  <p className="px-1 py-2 text-sm font-bold text-purple-200">
-                    Write your answer on the blank card, then tap Play written card.
-                  </p>
-                ) : (
-                  <div className="flex items-center gap-2 px-1 py-1">
-                    <p className="flex-1 text-sm font-bold text-purple-200">
-                      {slots > 1
-                        ? `Tap ${slots} White Cards in order — the last tap submits automatically. ${selectedIds.length}/${slots} picked.`
-                        : "Tap a White Card to play it — no Submit button needed."}
-                    </p>
-                    {selectedIds.length > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedIds([])}
-                        className="rounded-xl border border-purple-500 px-4 py-2 text-sm font-black text-purple-100 hover:bg-purple-800"
-                      >
-                        Clear
-                      </button>
-                    ) : null}
-                  </div>
-                )
-              ) : null}
-            </div>
-          ) : null}
 
           {(round.stage === "Revealing" || round.stage === "Judging") && (
             <div className="grid grid-cols-2 gap-2 sm:gap-3">
@@ -1520,6 +1464,63 @@ function SyncView({
                 })}
               </div>
             </section>
+
+          {round.stage === "Playing" ? (
+            <div className="rounded-2xl bg-[#1f0d4d]/85 p-3 shadow-lg backdrop-blur">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
+                <p className="text-sm font-black text-white">
+                  {round.played.length} of {round.players.length} submitted
+                </p>
+                <p className="text-xs font-bold text-purple-300">
+                  {round.players.map((id, index) => (
+                    <span key={id}>
+                      {index > 0 ? " · " : null}
+                      <span className="inline-block">
+                        {round.played.includes(id) ? "✓" : "…"}
+                        {"\u00A0"}
+                        {nameOf(id)}
+                      </span>
+                    </span>
+                  ))}
+                </p>
+              </div>
+              {hasSubmitted ? (
+                <button
+                  type="button"
+                  onClick={takeBack}
+                  className="w-full rounded-xl bg-yellow-300 px-4 py-3 font-black text-purple-950 hover:bg-yellow-200"
+                >
+                  Take back my play
+                </button>
+              ) : canPlay ? (
+                selectedIds.length === slots &&
+                selectedCards.some(
+                  (card) => isCustomCard(card) && !(customText[card.id] ?? card.text).trim(),
+                ) ? (
+                  <p className="px-1 py-2 text-sm font-bold text-purple-200">
+                    Write your answer on the blank card, then tap Play written card.
+                  </p>
+                ) : (
+                  <div className="flex items-center gap-2 px-1 py-1">
+                    <p className="flex-1 text-sm font-bold text-purple-200">
+                      {slots > 1
+                        ? `Tap ${slots} White Cards in order — the last tap submits automatically. ${selectedIds.length}/${slots} picked.`
+                        : "Tap a White Card to play it — no Submit button needed."}
+                    </p>
+                    {selectedIds.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedIds([])}
+                        className="rounded-xl border border-purple-500 px-4 py-2 text-sm font-black text-purple-100 hover:bg-purple-800"
+                      >
+                        Clear
+                      </button>
+                    ) : null}
+                  </div>
+                )
+              ) : null}
+            </div>
+          ) : null}
           ) : null}
 
           <div className="flex flex-wrap gap-2">
