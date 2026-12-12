@@ -357,7 +357,7 @@ export function ConfigTabs({
               onCommit={(v) => update({ handSize: v ?? 10 })}
             />
             <NumberField
-              label="Boner Points needed to win"
+              label="Boner Points to win"
               value={draft.scoreLimit}
               min={1}
               max={10000}

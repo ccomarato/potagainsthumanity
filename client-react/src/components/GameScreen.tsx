@@ -172,8 +172,8 @@ export function GameScreen({
     ) {
       setScoreLimitNotice(
         scoreLimit === null
-          ? "Boner Points needed to win changed: no limit — the game goes on."
-          : `Boner Points needed to win changed to ${scoreLimit}.`,
+          ? "Boner Points to win changed: no limit — the game goes on."
+          : `Boner Points to win changed to ${scoreLimit}.`,
       );
       const timer = window.setTimeout(() => setScoreLimitNotice(null), 8000);
       previousScoreLimit.current = scoreLimit;
@@ -631,7 +631,7 @@ function ReadOnlySettings({ state }: { state: PublicGame }) {
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <dt className="text-purple-300">Hand size</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.handSize}</dd>
-        <dt className="text-purple-300">Boner Points needed to win</dt>
+        <dt className="text-purple-300">Boner Points to win</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.scoreLimit ?? "none"}</dd>
         <dt className="text-purple-300">Time limits</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.stages.timeLimitMode}</dd>
