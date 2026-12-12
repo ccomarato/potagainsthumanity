@@ -153,7 +153,7 @@ const rareLoseRound = [
   "Well, that was a humiliating kick in the crotch.",
 ];
 
-const rareWinRound = ["Mmmm... Shit!"];
+const rareWinRound = ["Mmmm... Shit!", "The precise elixir!"];
 
 /** Asked out of nowhere, very occasionally. */
 const anytimeLine = "Are you sexy, Baby Girl?";
