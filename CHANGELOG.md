@@ -4,6 +4,8 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.3.2 — 2026-12-11
+
 - **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.
 
 - **Season 2 deck response reworded.** "like a drunk, horny Gandhi" (Episode 461) now reads "behaving like a drunk, horny Gandhi".
@@ -25,6 +27,8 @@ under a version heading when that version is tagged.
 - **More random game names, mined from all three decks.** The default game name picker previously drew its deck words from Season 1 only. It now also draws from Seasons 2 and 3: 63 new adjectives (109 deck adjectives total) and 92 new nouns (156 deck nouns total), so names like "Jingoistic Insults" and "Fuzzy Meatballs" can turn up.
 
 - **AI players get random names.** With the Retard In Boy's Room rule on, the first AI player was always named Retard In Boy's Room, because that name was pinned to the front of the candidate list and the rest were shuffled behind it. All sixteen candidate names now go through the same shuffle, so each AI player added gets a random name from the pool.
+
+- **More random game name words.** "Retarded" joins the adjectives, and "Jones Brothers" and "Retards" join the nouns.
 
 ## v0.3.1 — 2026-12-11
 
