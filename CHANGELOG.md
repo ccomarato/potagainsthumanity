@@ -6,6 +6,8 @@ under a version heading when that version is tagged.
 
 - **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.
 
+- **Season 2 deck response reworded.** "like a drunk, horny Gandhi" (Episode 461) now reads "behaving like a drunk, horny Gandhi".
+
 ## v0.3.1 — 2026-12-11
 
 ### Added
