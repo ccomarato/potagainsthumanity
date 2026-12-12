@@ -384,7 +384,7 @@ export function ConfigTabs({
           ) : null}
           <CheckRow
             label="#NoHobo"
-            desc="There is no Head Hobo. Everyone plays every round, then the players vote with their likes — the most-liked play wins the Boner Point, and a tie means nobody scores. Can't be combined with Head Hobo's Pick or Head Hobo Choices."
+            desc="There is no Head Hobo. Everyone plays every round, then the players and spectators vote with their likes — the most-liked play wins the Boner Point, and a tie means nobody scores. Can't be combined with Head Hobo's Pick or Head Hobo Choices."
             checked={draft.noHobo}
             onChange={(v) =>
               update(

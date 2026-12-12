@@ -479,7 +479,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 <p className="font-bold text-white">#NoHobo</p>
                 <p>
                   There is no Head Hobo. Everyone plays every round, and once the plays are
-                  revealed the players vote with their likes. The play with the most likes
+                  revealed the players and spectators vote with their likes. The play with the most likes
                   wins the Boner Point; if there is a tie, nobody scores. #NoHobo can&apos;t
                   be combined with Head Hobo&apos;s Pick or Head Hobo Choices — turning one
                   on turns the others off.
