@@ -47,9 +47,12 @@ function Splash() {
   return (
     <div
       aria-hidden
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#2b0066] transition-opacity duration-500 ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#2b0066] bg-cover bg-center transition-opacity duration-500 ${
         fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
+      style={{
+        backgroundImage: `linear-gradient(to bottom, rgba(43,0,102,0.78), rgba(43,0,102,0.55) 45%, rgba(43,0,102,0.85)), url(${backdrop})`,
+      }}
     >
       <div className="relative w-[76vw] max-w-80">
         <div className="aspect-[5/7] w-[54%] -rotate-6 rounded-2xl bg-black p-4 shadow-2xl">
