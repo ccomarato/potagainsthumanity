@@ -109,11 +109,15 @@ function* add(
 
 /**
  * Create an empty model.
+ *
+ * Every candidate name, including the default, goes through the same
+ * shuffle, so the first AI added is a random pick from the whole pool
+ * rather than always the default name.
  */
 export const empty: () => Rando = () => ({
   current: [],
-  unused: [aiName]
-    .concat(Util.shuffled(aiNames).slice(0, max - 1))
+  unused: Util.shuffled([aiName, ...aiNames])
+    .slice(0, max)
     .map((name) => ({ name })),
 });
 
