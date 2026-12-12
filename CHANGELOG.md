@@ -23,6 +23,8 @@ under a version heading when that version is tagged.
 
 - **More random game names, mined from all three decks.** The default game name picker previously drew its deck words from Season 1 only. It now also draws from Seasons 2 and 3: 63 new adjectives (109 deck adjectives total) and 92 new nouns (156 deck nouns total), so names like "Jingoistic Insults" and "Fuzzy Meatballs" can turn up.
 
+- **Ethnic-group nouns added to the random game names.** Thirteen group nouns mined from the decks (Americans, Asians, Davidians, French, Japanese, Jews, Koreans, Latinos, Lesbos, Micks, Polacks, Turkish, Vietnamese) join the name pool, alongside the existing Greeks and Australians. Blackjacks was already in the pool and stays there.
+
 ## v0.3.1 — 2026-12-11
 
 ### Added
