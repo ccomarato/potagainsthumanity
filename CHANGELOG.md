@@ -4,6 +4,9 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+- **Likes no longer count double.** A like given while plays were being revealed or judged was added to the player's heart total twice — once when given and again when the round was judged. Each like now counts exactly once.
+
+
 - **Returning to the app refreshes the game.** Switching away and back could leave the screen showing a stale round because the connection died while the app was backgrounded. The client now forces a fresh connection and resync when it returns to the foreground stale.
 - **Taps during a reconnect are no longer lost.** Returning to the app after it was backgrounded could leave a dead connection that silently swallowed taps — pressing Start game appeared to do nothing. Actions taken while reconnecting are now queued and sent once the connection is back, and the client detects a half-open connection (via a new server ping every 15 seconds) and reconnects on its own.
 

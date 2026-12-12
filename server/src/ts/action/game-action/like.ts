@@ -41,7 +41,12 @@ class LikeActions extends Actions.Implementation<
         target.playedBy !== auth.uid &&
         target.likes.find((id) => id === auth.uid) === undefined
       ) {
-        (lobby.game.players[target.playedBy] as Player).likes += 1;
+        // Likes before judging are tallied into the player's total
+        // when the round is judged; likes after the round completes
+        // count immediately. Counting both places double-counted.
+        if (lobby.game.round.stage === "Complete") {
+          (lobby.game.players[target.playedBy] as Player).likes += 1;
+        }
         target.likes.push(auth.uid);
         const events =
           lobby.game.round.stage === "Complete"
