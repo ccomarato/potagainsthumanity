@@ -419,30 +419,32 @@ export function GameScreen({
         <ChatPanel messages={chatMessages} myUid={myUid} send={send} />
       ) : null}
 
-      <details className="rounded-2xl bg-purple-950/60 p-4 text-xs text-purple-300">
-        <summary className="cursor-pointer font-bold text-purple-200">Connection details</summary>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span>
-            Last event: <span className="font-mono text-purple-100">{lastEvent ?? "none yet"}</span>
-          </span>
-          <button
-            type="button"
-            onClick={resync}
-            className="rounded-lg border border-purple-600 px-2.5 py-1 font-bold text-purple-100 hover:bg-purple-800"
-          >
-            Re-sync
-          </button>
-        </div>
-        {eventLog.length > 0 ? (
-          <ul className="mt-3 flex flex-wrap gap-1.5">
-            {eventLog.map((name, i) => (
-              <li key={`${name}-${i}`} className="rounded-full bg-purple-900 px-2 py-0.5 font-mono text-purple-100">
-                {name}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </details>
+      {isOwner ? (
+        <details className="rounded-2xl bg-purple-950/60 p-4 text-xs text-purple-300">
+          <summary className="cursor-pointer font-bold text-purple-200">Connection details</summary>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span>
+              Last event: <span className="font-mono text-purple-100">{lastEvent ?? "none yet"}</span>
+            </span>
+            <button
+              type="button"
+              onClick={resync}
+              className="rounded-lg border border-purple-600 px-2.5 py-1 font-bold text-purple-100 hover:bg-purple-800"
+            >
+              Re-sync
+            </button>
+          </div>
+          {eventLog.length > 0 ? (
+            <ul className="mt-3 flex flex-wrap gap-1.5">
+              {eventLog.map((name, i) => (
+                <li key={`${name}-${i}`} className="rounded-full bg-purple-900 px-2 py-0.5 font-mono text-purple-100">
+                  {name}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </details>
+      ) : null}
     </div>
   );
 }
