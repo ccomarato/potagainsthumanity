@@ -41,6 +41,31 @@ function statusPill(status: string): string {
   }
 }
 
+
+/** Small robot mark shown on virtual (computer) players' tiles. */
+function RobotIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="mt-0.5 h-3.5 w-3.5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      role="img"
+      aria-label="Virtual player"
+    >
+      <title>Virtual player</title>
+      <path d="M12 3v3" />
+      <circle cx="12" cy="2.5" r="1" fill="currentColor" stroke="none" />
+      <rect x="4" y="7" width="16" height="12" rx="3" />
+      <circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none" />
+      <path d="M9.5 16h5" />
+    </svg>
+  );
+}
+
 const HOUSE_RULE_NAMES: { [key: string]: string } = {
   winnersPick: "Head Hobo's Pick",
   rando: "Retard in Boy's Room",
@@ -507,7 +532,8 @@ function PlayerStrip({
                     : "bg-purple-950/60"
               } ${dimmed ? "opacity-55" : ""}`}
             >
-              <div className="flex items-start gap-2">
+              <div className="flex items-start gap-1.5">
+                {user.control === "Computer" ? <RobotIcon /> : null}
                 <p className="min-w-0 flex-1 whitespace-normal break-words text-sm font-black leading-tight [overflow-wrap:anywhere]" title={user.name}>
                   {user.name}
                   {id === myUid ? " (you)" : ""}
@@ -533,7 +559,9 @@ function PlayerStrip({
                             ? "Offline"
                             : id === state.owner
                               ? "Owner"
-                              : "Player"}
+                              : user.control === "Computer"
+                                ? "Virtual player"
+                                : "Player"}
               </p>
               {player && player.likes > 0 ? (
                 <p className={`text-[10px] ${isWinner ? "text-purple-800" : "text-pink-300"}`}>♥ {player.likes}</p>

@@ -27,6 +27,8 @@ under a version heading when that version is tagged.
 
 - **Computer players are capped at three per game**, and a game always needs at least one live player: if the last live player leaves, the game ends with the current leader as winner, and if the last live player disconnects, they have 15 minutes to rejoin before the game is automatically ended the same way.
 
+- **Virtual players are marked with a small robot icon** on their player tile, and their tile reads "Virtual player" when nothing else applies, so computer players are easy to tell apart from live ones.
+
 ## v0.3.2 — 2026-12-11
 
 - **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.
