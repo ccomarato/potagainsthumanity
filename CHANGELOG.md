@@ -4,28 +4,24 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.5.0 — 2026-12-12
+
 - **New house rule: #NoHobo.** There is no Head Hobo — everyone plays every round, then the players vote with their likes. The most-liked play wins the Boner Point; a tie means nobody scores. Each player gets one vote and can move it until voting closes, which happens when everyone has voted or the judging time limit runs out. #NoHobo can't be combined with Head Hobo's Pick or Head Hobo Choices: turning one on turns the others off, in both the settings and on the server. Games still need at least three players, since a two-player #NoHobo game would tie every round. The rule is described in the About section, and the house rules are now listed in the same order everywhere — Retard in Boy's Room first, Head Hobo's Pick last.
 - **Any live player can enforce the time limit.** Enforcing used to be limited to the Head Hobo and the game owner. Now any live player can enforce it, both while cards are being played and while the round is being judged (or voted on, under #NoHobo, where enforcing closes the vote with the likes that are in).
 - **Born to walk alone.** When a game starts with only one live player, or departures leave only one live player at the table, a virtual player always says so in the chat.
 
-
 - **Likes no longer count double.** A like given while plays were being revealed or judged was added to the player's heart total twice — once when given and again when the round was judged. Each like now counts exactly once.
-
 
 - **Returning to the app refreshes the game.** Switching away and back could leave the screen showing a stale round because the connection died while the app was backgrounded. The client now forces a fresh connection and resync when it returns to the foreground stale.
 - **Taps during a reconnect are no longer lost.** Returning to the app after it was backgrounded could leave a dead connection that silently swallowed taps — pressing Start game appeared to do nothing. Actions taken while reconnecting are now queued and sent once the connection is back, and the client detects a half-open connection (via a new server ping every 15 seconds) and reconnects on its own.
 
-
 - **Starting with unapplied settings asks first.** If the owner changed settings but didn't apply them and then presses Start game, they're asked whether to start with their custom settings (applying them first) or without them. Unsaved edits are also no longer discarded when the settings panel is closed.
 
-
 - **Installed-app polish.** The home-screen icon is now labeled "PoT Against Humanity" instead of "PoT", and launching the installed app shows a branded splash screen for a couple of seconds instead of flashing past before it can be seen.
-
 
 ## v0.4.1 — 2026-12-12
 
 - **The installable-app files actually ship now.** The v0.4.0 client image was missing the web app manifest, icons, and service worker because the build never copied them in, so browsers still refused to install the app. Fixed in the client build.
-
 
 ## v0.4.0 — 2026-12-12
 
@@ -86,7 +82,6 @@ under a version heading when that version is tagged.
 - **More random game names, mined from all three decks.** The default game name picker previously drew its deck words from Season 1 only. It now also draws from Seasons 2 and 3: 63 new adjectives (109 deck adjectives total) and 92 new nouns (156 deck nouns total), so names like "Jingoistic Insults" and "Fuzzy Meatballs" can turn up.
 
 - **AI players get random names.** With the Retard In Boy's Room rule on, the first AI player was always named Retard In Boy's Room, because that name was pinned to the front of the candidate list and the rest were shuffled behind it. All sixteen candidate names now go through the same shuffle, so each AI player added gets a random name from the pool.
-
 
 ## v0.3.1 — 2026-12-11
 
