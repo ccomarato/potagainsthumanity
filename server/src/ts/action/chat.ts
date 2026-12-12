@@ -49,7 +49,7 @@ class SendChatActions extends Actions.Implementation<
     lobby.chat = [...(lobby.chat ?? []), message].slice(-MAX_CHAT_HISTORY);
     // Virtual players talk back sometimes.
     const timeouts = [];
-    if (user.control === "Human" && TrashTalk.chance(0.25)) {
+    if (user.control === "Human" && TrashTalk.chance(0.1)) {
       const virtuals = Object.entries(lobby.users).filter(
         ([, u]) => u.control === "Computer" && u.presence === "Joined",
       );

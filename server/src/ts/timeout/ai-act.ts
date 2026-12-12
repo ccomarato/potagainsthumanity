@@ -110,7 +110,7 @@ export const tieTimeouts = (
   const joined = virtuals.filter(
     (id) => lobby.users[id]?.presence === "Joined",
   );
-  if (joined.length === 0 || !TrashTalk.chance(0.6)) {
+  if (joined.length === 0 || !TrashTalk.chance(0.4)) {
     return [];
   }
   const speaker = pick(joined);
@@ -206,7 +206,7 @@ export const reactionTimeouts = (
     return [];
   }
   if (joined.includes(winner)) {
-    if (!TrashTalk.chance(0.65)) {
+    if (!TrashTalk.chance(0.35)) {
       return [];
     }
     const name = lobby.users[winner]?.name ?? winner;
@@ -214,7 +214,7 @@ export const reactionTimeouts = (
       sayAfter(winner, round, TrashTalk.line(name, "winRound"), 1500, 4000),
     ];
   }
-  if (!TrashTalk.chance(0.45)) {
+  if (!TrashTalk.chance(0.25)) {
     return [];
   }
   const complainer = pick(joined);
@@ -310,7 +310,7 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
           FinishedPlaying.ifNeeded(game.rules, round),
         ) ?? []),
       ];
-      if (TrashTalk.chance(0.18)) {
+      if (TrashTalk.chance(0.07)) {
         timeouts.push(
           sayAfter(
             timeout.user,
@@ -350,7 +350,7 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
         events,
         timeouts: [
           ...(timeouts ?? []),
-          ...(TrashTalk.chance(0.5)
+          ...(TrashTalk.chance(0.2)
             ? [
                 sayAfter(
                   timeout.user,

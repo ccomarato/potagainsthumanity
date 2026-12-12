@@ -372,7 +372,7 @@ export class Game {
     const virtuals = this.rules.houseRules.rando.current.filter(
       (id) => lobby.users[id]?.presence === "Joined",
     );
-    if (virtuals.length > 0 && TrashTalk.chance(0.35)) {
+    if (virtuals.length > 0 && TrashTalk.chance(0.15)) {
       const speaker =
         virtuals[Math.floor(Math.random() * virtuals.length)] as string;
       timeouts.push(
