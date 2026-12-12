@@ -338,7 +338,7 @@ export function useGameSocket(
           clearReconnectTimer();
           setStatus("closed");
           setLastError(
-            "This saved session isn't valid on this server. Leave and create or join a game here.",
+            "This game no longer exists on the server. Leave this game and create or join a new game to continue.",
           );
           socket.close();
           return;
