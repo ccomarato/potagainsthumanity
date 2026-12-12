@@ -25,6 +25,8 @@ under a version heading when that version is tagged.
 
 - **Ethnic-group nouns added to the random game names.** Thirteen group nouns mined from the decks (Americans, Asians, Davidians, French, Japanese, Jews, Koreans, Latinos, Lesbos, Micks, Polacks, Turkish, Vietnamese) join the name pool, alongside the existing Greeks and Australians. Blackjacks was already in the pool and stays there.
 
+- **Random game names tweaked.** Hooligans joins the noun pool; Jews is removed. The other group nouns stay.
+
 ## v0.3.1 — 2026-12-11
 
 ### Added
