@@ -247,18 +247,27 @@ const signatureBySituation: {
  * Signature lines for their name show up only occasionally, so
  * they stay special instead of wearing out.
  */
+/** Last line each virtual player said, so nobody repeats themselves. */
+const lastLine: { [name: string]: string } = {};
+
 export const line = (name: string, situation: Situation): string => {
+  let chosen: string;
   if (situation === "loseRound" && chance(0.08)) {
-    return pick(rareLoseRound);
+    chosen = pick(rareLoseRound);
+  } else {
+    const own = [
+      ...(signature[name] ?? []),
+      ...(signatureBySituation[name]?.[situation] ?? []),
+    ];
+    chosen =
+      own.length > 0 && chance(0.15) ? pick(own) : pick(pools[situation]);
   }
-  const own = [
-    ...(signature[name] ?? []),
-    ...(signatureBySituation[name]?.[situation] ?? []),
-  ];
-  if (own.length > 0 && chance(0.15)) {
-    return pick(own);
+  // Never the same comment back to back from the same player.
+  for (let i = 0; i < 5 && chosen === lastLine[name]; i++) {
+    chosen = pick(pools[situation]);
   }
-  return pick(pools[situation]);
+  lastLine[name] = chosen;
+  return chosen;
 };
 
 /** Roll a probability, e.g. chance(0.35) is true 35% of the time. */
