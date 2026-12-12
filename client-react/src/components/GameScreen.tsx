@@ -357,6 +357,11 @@ export function GameScreen({
               <button
                 type="button"
                 onClick={() => {
+                  // Once the game is over, End game just leaves.
+                  if (sync?.state.game?.winner) {
+                    handleLeave();
+                    return;
+                  }
                   if (window.confirm("End the game now? The current score leader will be declared the winner.")) {
                     send({ action: "EndGame" });
                   }
