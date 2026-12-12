@@ -455,7 +455,7 @@ export function ConfigTabs({
           ) : null}
           */}
           <CheckRow
-            label="Never Have I Ever"
+            label="Bushwick"
             desc="At any time, a player may discard cards that they don't understand; however, they must confess their ignorance, and the card is shared publicly."
             checked={draft.neverHaveIEver}
             onChange={(v) => update({ neverHaveIEver: v })}

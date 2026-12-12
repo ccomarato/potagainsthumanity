@@ -127,7 +127,7 @@ export interface ComedyWriter {
 }
 
 /**
- * Configuration for the "Never Have I Ever" house rule.
+ * Configuration for the "Bushwick" house rule.
  * This rule allows players to discard cards, but everyone else in the game can see the discarded card.
  */
 export interface NeverHaveIEver {}

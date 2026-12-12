@@ -75,7 +75,7 @@ const HOUSE_RULE_NAMES: { [key: string]: string } = {
   reboot: "The Crackdown",
   packingHeat: "Packing a Blackjack",
   comedyWriter: "Comedy Writer",
-  neverHaveIEver: "Never Have I Ever",
+  neverHaveIEver: "Bushwick",
   happyEnding: "Happy Ending",
   czarChoices: "Head Hobo Choices",
   winnersPick: "Head Hobo's Pick",
@@ -1482,7 +1482,7 @@ function SyncView({
                         discardMode ? "bg-red-600 text-white" : "border border-purple-500 text-purple-100 hover:bg-purple-800"
                       } disabled:opacity-40`}
                     >
-                      {discardMode ? "Tap a card to discard" : "Never Have I Ever"}
+                      {discardMode ? "Tap a card to discard" : "Bushwick"}
                     </button>
                   ) : null}
                   {reboot && typeof reboot.cost === "number" ? (

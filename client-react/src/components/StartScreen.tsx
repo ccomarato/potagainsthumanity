@@ -509,7 +509,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               </li>
               */}
               <li>
-                <p className="font-bold text-white">Never Have I Ever</p>
+                <p className="font-bold text-white">Bushwick</p>
                 <p>
                   At any time, a player may discard cards that they don&apos;t understand;
                   however, they must confess their ignorance, and the card is shared publicly.

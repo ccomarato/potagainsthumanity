@@ -32,7 +32,7 @@ class DiscardActions extends Actions.Implementation<
   ) => {
     if (lobby.game.rules.houseRules.neverHaveIEver === undefined) {
       throw new InvalidActionError(
-        "The “Never Have I Ever” house rule is not enabled this game, but must be to do that.",
+        "The “Bushwick” house rule is not enabled this game, but must be to do that.",
       );
     }
     const id = auth.uid;

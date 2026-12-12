@@ -554,12 +554,12 @@ export const Schema = {
     NeverHaveIEver: {
       $ref: "#/definitions/NeverHaveIEver_1",
       description:
-        'Configuration for the "Never Have I Ever" house rule.\nThis rule allows players to discard cards, but everyone else in the game can see the discarded card.',
+        'Configuration for the "Bushwick" house rule.\nThis rule allows players to discard cards, but everyone else in the game can see the discarded card.',
     },
     NeverHaveIEver_1: {
       additionalProperties: false,
       description:
-        'Configuration for the "Never Have I Ever" house rule.\nThis rule allows players to discard cards, but everyone else in the game can see the discarded card.',
+        'Configuration for the "Bushwick" house rule.\nThis rule allows players to discard cards, but everyone else in the game can see the discarded card.',
       type: "object",
     },
     PackingHeat: {
