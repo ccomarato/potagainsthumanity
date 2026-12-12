@@ -15,6 +15,8 @@ under a version heading when that version is tagged.
 
 - **The Pick 2 explanation is hidden from the About page.** None of the three decks has a multiple-blank Black Card, so the example card and Pick 2 section are commented out rather than deleted, ready to restore if multi-blank cards are ever added.
 
+- **Packing a Blackjack and Happy Ending are hidden.** Both house rules are commented out of the About page and removed from the Rules settings, so they cannot be selected in a new game. Neither is on by default, so existing games are unaffected. The code is commented out, not deleted, and can be restored later.
+
 ## v0.3.1 — 2026-12-11
 
 ### Added

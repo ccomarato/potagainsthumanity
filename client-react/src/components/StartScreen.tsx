@@ -433,12 +433,15 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                   a new one.
                 </p>
               </li>
+              {/*
+                Packing a Blackjack is hidden: no Pick 2 cards in the decks.
               <li>
                 <p className="font-bold text-white">Packing a Blackjack</p>
                 <p>
                   Any Black Cards with Pick 2 also get Draw 1, so everyone has more options.
                 </p>
               </li>
+              */}
               <li>
                 <p className="font-bold text-white">Retard in Boy&apos;s Room</p>
                 <p>
@@ -458,12 +461,15 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                   however, they must confess their ignorance, and the card is shared publicly.
                 </p>
               </li>
+              {/*
+                Happy Ending is hidden for now.
               <li>
                 <p className="font-bold text-white">Happy Ending</p>
                 <p>
                   When the game ends, the final round is a &apos;Make a Haiku&apos; Black Card.
                 </p>
               </li>
+              */}
               <li>
                 <p className="font-bold text-white">Head Hobo&apos;s Pick</p>
                 <p>The winner of each round becomes the Head Hobo for the next round.</p>

@@ -362,12 +362,16 @@ export function ConfigTabs({
               />
             </div>
           ) : null}
+          {/*
+            Packing a Blackjack is hidden: no Pick 2 cards in the decks.
+            Restore this toggle if multi-blank cards are ever added.
           <CheckRow
             label="Packing a Blackjack"
             desc="Any Black Cards with Pick 2 also get Draw 1, so everyone has more options."
             checked={draft.packingHeat}
             onChange={(v) => update({ packingHeat: v })}
           />
+          */}
           <CheckRow
             label="The Crackdown"
             desc="At any time, players may trade in Boner Points to discard their hand and draw a new one."
@@ -420,12 +424,16 @@ export function ConfigTabs({
             checked={draft.neverHaveIEver}
             onChange={(v) => update({ neverHaveIEver: v })}
           />
+          {/*
+            Happy Ending is hidden for now. Restore this toggle if the
+            final-round haiku is wanted again.
           <CheckRow
             label="Happy Ending"
             desc="When the game ends, the final round is a 'Make a Haiku' Black Card."
             checked={draft.happyEnding}
             onChange={(v) => update({ happyEnding: v })}
           />
+          */}
           <CheckRow
             label="Head Hobo Choices"
             desc="At the beginning of the round, the Head Hobo draws multiple Black Cards and chooses one of them, and/or has the choice to write their own."
