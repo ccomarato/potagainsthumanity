@@ -259,8 +259,10 @@ export class Game {
         winners.push(id);
       }
     }
-    this.winner = winners;
-    return winners;
+    // Nobody scored: nobody wins.
+    const declared = max > 0 ? winners : [];
+    this.winner = declared;
+    return declared;
   }
 
   public public(): Public {

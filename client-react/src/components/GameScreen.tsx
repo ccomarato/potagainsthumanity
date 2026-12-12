@@ -246,6 +246,17 @@ export function GameScreen({
   const headerMyPlayer = myUid ? sync?.state.game?.players[myUid] : undefined;
   const headerPrivileged = headerMe?.privilege === "Privileged";
   const gameActive = Boolean(sync?.state.game && !sync.state.game.winner);
+
+  // A game that ended with nobody scoring just goes home.
+  const nobodyWon =
+    sync?.state.game?.winner !== undefined &&
+    sync.state.game.winner.length === 0;
+  useEffect(() => {
+    if (nobodyWon) {
+      disconnect();
+      onLeave();
+    }
+  }, [nobodyWon, disconnect, onLeave]);
   const effectiveShowSettings = showSettings ?? !gameActive;
 
   return (
