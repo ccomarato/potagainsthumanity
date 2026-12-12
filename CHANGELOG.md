@@ -4,6 +4,9 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+- **Fixed #NoHobo players being unable to play every few rounds.** The Head Hobo rotation still ran behind the scenes in #NoHobo games, and when it landed on a live player the server rejected their card as if they were the Head Hobo — tapping did nothing and the round stalled. Everyone can play every round now, as intended.
+
+
 - **Game codes are random now.** Codes used to be sequential, so the first game after every server restart was always "2W" and the next codes were predictable. New games get a random four-character code.
 
 

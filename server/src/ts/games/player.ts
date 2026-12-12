@@ -65,7 +65,14 @@ export const censor = (player: Player): Public => ({
  * @param game The game.
  */
 export function role(id: User.Id, game: Game): Role | null {
-  if (game.round.czar === id) {
+  // Under #NoHobo there is no Head Hobo: the czar field still
+  // rotates as a dummy, but that player plays like everyone
+  // else. Without this, their Submit was rejected as the
+  // wrong role whenever the rotation landed on them.
+  if (
+    game.round.czar === id &&
+    game.rules.houseRules.noHobo === undefined
+  ) {
     return "Czar";
   } else if (game.round.players.has(id)) {
     return "Player";
