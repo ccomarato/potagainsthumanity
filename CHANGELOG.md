@@ -12,6 +12,8 @@ under a version heading when that version is tagged.
 
 - **Player tile outline no longer clipped.** The yellow outline around the Head Hobo's tile in the player strip was cut off at the top by the strip's scrolling row. The row now has room for the outline on all sides.
 
+- **Rejoining after a dropped connection works again.** A phone that locked, lost signal, or had its browser killed could leave the server thinking the player was still connected, so joining again under the same name failed with a bare "Registration" error. The server now pings connections and drops ones that stop answering, a same-name rejoin resumes the player when their old connection is actually gone, and the start screen offers a one-tap "Rejoin game" button when this browser was in a game that is still running. Join errors now say what went wrong in plain words.
+
 ## v0.3.2 — 2026-12-11
 
 - **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.

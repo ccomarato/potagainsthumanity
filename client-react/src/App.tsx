@@ -3,8 +3,7 @@ import backdrop from "./assets/pot-backdrop.jpg";
 import { GameScreen } from "./components/GameScreen";
 import { StartScreen } from "./components/StartScreen";
 import type { Session } from "./components/StartScreen";
-
-const SESSION_KEY = "pot-session";
+import { SESSION_KEY } from "./session";
 
 /** Read a saved session (survives a tab refresh; cleared on Leave). */
 function loadSession(): Session | null {
@@ -26,11 +25,21 @@ export default function App() {
 
   const enter = (next: Session) => {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(next));
+    } catch {
+      // Storage unavailable — the session copy still works.
+    }
     setSession(next);
   };
 
   const leave = () => {
     sessionStorage.removeItem(SESSION_KEY);
+    try {
+      localStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Nothing to clear.
+    }
     setSession(null);
   };
 

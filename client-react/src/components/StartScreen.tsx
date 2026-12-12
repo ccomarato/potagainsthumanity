@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { createGame, getVersion, joinGame, listGames } from "../api";
+import { checkAlive, createGame, getVersion, joinGame, listGames } from "../api";
+import { loadSavedSession } from "../session";
 import { randomGameName } from "../randomGameName";
 import type { GameSummary } from "../types";
 
@@ -76,6 +77,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
   const [gamesError, setGamesError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savedSession, setSavedSession] = useState<Session | null>(null);
 
   const [createGameName, setCreateGameName] = useState(() => randomGameName());
   const [createPlayerName, setCreatePlayerName] = useState("");
@@ -90,6 +92,18 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
       .then(setVersion)
       .catch(() => setVersion(false));
     refreshGames();
+    // Offer a one-tap rejoin when this browser was in a game that is
+    // still running (the tab was closed or killed mid-game).
+    const saved = loadSavedSession();
+    if (saved) {
+      checkAlive([saved.token])
+        .then((alive) => {
+          if (alive.includes(saved.token)) setSavedSession(saved);
+        })
+        .catch(() => {
+          // No rejoin offer if the check itself fails.
+        });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -177,6 +191,16 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
         <div role="alert" className="rounded-xl border border-red-400/60 bg-red-950/60 px-4 py-3 text-sm text-red-200">
           {error}
         </div>
+      ) : null}
+
+      {savedSession ? (
+        <button
+          type="button"
+          onClick={() => onEnter(savedSession)}
+          className="w-full rounded-2xl bg-yellow-300 px-4 py-3 text-base font-black text-purple-950 shadow-lg hover:bg-yellow-200"
+        >
+          Rejoin game {savedSession.gameCode} as {savedSession.displayName}
+        </button>
       ) : null}
 
       <nav className="flex gap-1 rounded-full bg-purple-950/70 p-1" role="tablist" aria-label="Start">

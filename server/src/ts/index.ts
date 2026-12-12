@@ -147,12 +147,23 @@ async function main(): Promise<void> {
         const existing = Object.entries(lobby.users).find(
           ([, u]) => u.name === registration.name,
         );
+        // A player still marked Connected blocks a same-name rejoin,
+        // but only while they actually have a live socket. If every
+        // socket is gone (or dead but not yet cleaned up), the flag
+        // is stale — their phone dropped the connection without a
+        // close frame — and the rejoin resumes them instead.
+        const hasLiveSocket =
+          existing !== undefined &&
+          [...state.socketManager.sockets.get(gameCode, existing[0])].some(
+            (socket) => socket.readyState === socket.OPEN,
+          );
         if (
           existing !== undefined &&
           (existing[1].control !== "Human" ||
             existing[1].leaveReason === "Kicked" ||
             (existing[1].presence === "Joined" &&
-              existing[1].connection === "Connected"))
+              existing[1].connection === "Connected" &&
+              hasLiveSocket))
         ) {
           throw new UsernameAlreadyInUseError(registration.name);
         }

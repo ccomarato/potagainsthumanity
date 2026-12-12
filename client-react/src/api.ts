@@ -6,6 +6,24 @@
  */
 import type { CreateGameBody, JoinGameBody, GameSummary } from "./types";
 
+/** Turn a server error body into something a player can act on. */
+function friendlyError(body: {
+  error?: string;
+  reason?: string;
+  message?: string;
+}): string | null {
+  if (body.error === "Registration" && body.reason === "UsernameAlreadyInUse") {
+    return "That name is already in this game and still connected. If that's you, give it a few seconds and try again — or use the rejoin button if one is showing.";
+  }
+  if (body.reason === "InvalidLobbyPassword") {
+    return "That game password is not right.";
+  }
+  if (body.error === "LobbyNotFound") {
+    return "No game with that code. Check the code and try again.";
+  }
+  return body.message ?? body.error ?? null;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     ...init,
@@ -14,15 +32,30 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     let detail = `${res.status} ${res.statusText}`;
     try {
-      const body = (await res.json()) as { error?: string; message?: string };
-      if (body.error) detail = body.error;
-      else if (body.message) detail = body.message;
+      const body = (await res.json()) as {
+        error?: string;
+        reason?: string;
+        message?: string;
+      };
+      detail = friendlyError(body) ?? detail;
     } catch {
       // Not JSON — keep the HTTP status text.
     }
     throw new Error(detail);
   }
   return (await res.json()) as T;
+}
+
+/**
+ * POST /api/alive — given session tokens, returns the ones whose
+ * game still exists on the server. Used to offer a one-tap rejoin
+ * for a saved session instead of making the player join by name.
+ */
+export async function checkAlive(tokens: string[]): Promise<string[]> {
+  return request<string[]>("/api/alive", {
+    method: "POST",
+    body: JSON.stringify({ tokens }),
+  });
 }
 
 /** GET /api/version — the version baked into the server image. */
@@ -76,8 +109,12 @@ export async function createGame(body: CreateGameBody): Promise<CreatedGame> {
   if (!res.ok) {
     let detail = `${res.status} ${res.statusText}`;
     try {
-      const data = (await res.json()) as { error?: string };
-      if (data.error) detail = data.error;
+      const data = (await res.json()) as {
+        error?: string;
+        reason?: string;
+        message?: string;
+      };
+      detail = friendlyError(data) ?? detail;
     } catch {
       // Not JSON — keep the HTTP status text.
     }

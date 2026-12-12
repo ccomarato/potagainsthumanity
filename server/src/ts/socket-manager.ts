@@ -74,6 +74,14 @@ export class Sockets {
     return false;
   }
 
+  public *all(): Iterable<WebSocket> {
+    for (const users of this.sockets.values()) {
+      for (const sockets of users.values()) {
+        yield* sockets;
+      }
+    }
+  }
+
   private users(gameCode: GameCode): Map<User.Id, Set<WebSocket>> {
     const existing = this.sockets.get(gameCode);
     if (existing !== undefined) {
@@ -89,8 +97,28 @@ export class Sockets {
 export class SocketManager {
   public readonly sockets: Sockets;
 
+  // Sockets that answered the last heartbeat ping. A phone that
+  // locks, loses signal, or has its browser killed often never
+  // sends a close frame, leaving a half-open socket the server
+  // would otherwise treat as connected forever — which then blocks
+  // the player from rejoining under their own name. The heartbeat
+  // terminates sockets that stop answering so the normal
+  // disconnect path runs.
+  private readonly alive: WeakSet<WebSocket> = new WeakSet();
+
   public constructor() {
     this.sockets = new Sockets();
+    const heartbeat = setInterval(() => {
+      for (const socket of this.sockets.all()) {
+        if (!this.alive.has(socket)) {
+          socket.terminate();
+        } else {
+          this.alive.delete(socket);
+          socket.ping();
+        }
+      }
+    }, 15000);
+    heartbeat.unref();
   }
 
   private readonly errorWSHandler =
@@ -130,6 +158,10 @@ export class SocketManager {
   public add(server: ServerState, gameCode: GameCode, socket: WebSocket): void {
     const sockets = this.sockets;
     let auth: Token.Claims | null = null;
+    this.alive.add(socket);
+    socket.on("pong", () => {
+      this.alive.add(socket);
+    });
     socket.on(
       "message",
       this.errorWSHandler(socket, async (data) => {
