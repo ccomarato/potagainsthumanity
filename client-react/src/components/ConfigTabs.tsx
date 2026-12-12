@@ -358,7 +358,7 @@ export function ConfigTabs({
           </div>
           <CheckRow
             label="Retard in Boy's Room"
-            desc="Adds computer players (up to three) who play cards from their own hand and take their turn as Head Hobo like anyone else. If one of them wins the game, all players go home in a state of everlasting shame."
+            desc="Adds virtual players (up to three) who play cards from their own hand and take their turn as Head Hobo like anyone else. If one of them wins the game, all players go home in a state of everlasting shame."
             checked={draft.rando > 0}
             onChange={(v) => update({ rando: v ? 1 : 0 })}
           />

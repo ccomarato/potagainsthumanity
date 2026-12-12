@@ -481,9 +481,14 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               <li>
                 <p className="font-bold text-white">Retard in Boy&apos;s Room</p>
                 <p>
-                  Every round, the first White Card in the deck will be played as an answer.
-                  This play belongs to an AI player named Retard in Boy&apos;s Room, and if he
-                  wins the game, all players go home in a state of everlasting shame.
+                  Adds up to three virtual players, drawn at random from a roster of boners
+                  that includes Retard in Boy&apos;s Room himself. They play cards from their
+                  own hand and take their turn as Head Hobo like anyone else — picking the
+                  Black Card, revealing the plays, and judging the winner with absolutely no
+                  taste. A game always needs at least three players, so if live players leave
+                  or go away and the table gets short-handed, a virtual player will join on
+                  their own and announce themselves in the chat. If one of them wins the game,
+                  all live players go home in a state of everlasting shame.
                 </p>
               </li>
               {/*
