@@ -6,6 +6,7 @@ import { MassiveDecksError } from "./errors.js";
 import { NotAuthenticatedError } from "./errors/authentication.js";
 import { InvalidActionError } from "./errors/validation.js";
 import * as Event from "./event.js";
+import * as ConnectionChanged from "./events/lobby-event/connection-changed.js";
 import * as Sync from "./events/user-event/sync.js";
 import * as Lobby from "./lobby.js";
 import * as Change from "./lobby/change.js";
@@ -209,6 +210,7 @@ export class SocketManager {
               }
 
               const user = lobby.users[uid] as User.User;
+              const wasDisconnected = user.connection === "Disconnected";
               user.connection = "Connected";
               return {
                 lobby,
@@ -217,6 +219,13 @@ export class SocketManager {
                     Sync.of(Lobby.censor(lobby), hand, play, likeDetail, calls),
                     uid,
                   ),
+                  // Tell the rest of the table this player is back.
+                  // Without it, a player who disconnected and
+                  // reconnected stayed "Offline" on everyone else's
+                  // screen until they refreshed.
+                  ...(wasDisconnected
+                    ? [Event.targetAll(ConnectionChanged.connected(uid))]
+                    : []),
                 ],
               };
             });
