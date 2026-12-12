@@ -4,12 +4,12 @@ import { InvalidActionError } from "../errors/validation.js";
 import * as Event from "../event.js";
 import * as GameStarted from "../events/game-event/game-started.js";
 import * as PauseStateChanged from "../events/game-event/pause-state-changed.js";
-import * as PlaySubmitted from "../events/game-event/play-submitted.js";
 import * as PlayingStarted from "../events/game-event/playing-started.js";
 import * as RoundStarted from "../events/game-event/round-started.js";
 import type { Lobby } from "../lobby.js";
 import type { ServerState } from "../server-state.js";
 import type * as Timeout from "../timeout.js";
+import * as AiAct from "../timeout/ai-act.js";
 import * as FinishedPlaying from "../timeout/finished-playing.js";
 import * as RoundStageTimerDone from "../timeout/round-stage-timer-done.js";
 import type * as User from "../user.js";
@@ -114,7 +114,9 @@ export class Game {
     if (user === undefined) {
       return false;
     }
-    return user.control !== "Computer" && Game.activePlayer(user, player);
+    // Computer players (the Retard In Boy's Room rule) are full
+    // players: they can be Head Hobo like anyone else.
+    return Game.activePlayer(user, player);
   }
 
   public nextCzar(users: { [id: string]: User.User }): User.Id | undefined {
@@ -404,8 +406,13 @@ export class Game {
     timeouts?: Iterable<Timeout.After>;
   } {
     const timer = RoundStageTimerDone.ifEnabled(round, this.rules.stages);
+    const timeouts: Timeout.After[] = [...(Util.asOptionalIterable(timer) ?? [])];
+    if (this.rules.houseRules.rando.current.includes(round.czar)) {
+      timeouts.push(AiAct.after(round.czar, round.id, 2000, 5000));
+    }
 
     return {
+      timeouts,
       events: [
         first
           ? Event.playerSpecificAddition(
@@ -419,7 +426,6 @@ export class Game {
               id === round.czar ? { calls: round.calls } : {},
             ),
       ],
-      timeouts: Util.asOptionalIterable(timer),
     };
   }
 
@@ -472,21 +478,14 @@ export class Game {
           ),
     ];
 
-    const plays = round.plays;
-    const ais = this.rules.houseRules.rando.current;
-    for (const ai of ais) {
-      const player = this.players[ai] as Player.Player;
-      plays.push({
-        id: Play.id(),
-        play: player.hand.slice(0, slotCount) as Card.Response[],
-        playedBy: ai,
-        revealed: false,
-        likes: [],
-      });
-      events.push(Event.targetAll(PlaySubmitted.of(ai)));
+    // Computer players submit like everyone else, a few seconds
+    // into the round, choosing from their own hand.
+    const timeouts: Timeout.After[] = [];
+    for (const ai of this.rules.houseRules.rando.current) {
+      if (round.players.has(ai)) {
+        timeouts.push(AiAct.after(ai, round.id, 2000, 8000));
+      }
     }
-
-    const timeouts = [];
     const finishedTimeout = FinishedPlaying.ifNeeded(this.rules, round);
     if (finishedTimeout !== undefined) {
       timeouts.push(finishedTimeout);

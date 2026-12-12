@@ -8,6 +8,7 @@ import * as Event from "../../event.js";
 import * as Configured from "../../events/lobby-event/configured.js";
 import type * as Rules from "../../games/rules.js";
 import type * as HouseRules from "../../games/rules/house-rules.js";
+import * as Player from "../../games/player.js";
 import * as Rando from "../../games/rules/rando.js";
 import type * as Lobby from "../../lobby.js";
 import * as Config from "../../lobby/config.js";
@@ -43,6 +44,22 @@ function applyRando(
   updated?: Rando.Public,
 ): Result<Rando.Rando> {
   const events = Rando.change(lobby, existing, updated);
+  // Computer players added while a game is running get dealt in
+  // like a human joining mid-game: a hand and a place in the
+  // rotation from the next round on.
+  const game = lobby.game;
+  if (game !== undefined && game.winner === undefined) {
+    for (const ai of existing.current) {
+      if (game.players[ai] === undefined) {
+        game.players[ai] = Player.initial(
+          game.decks.responses.draw(game.rules.handSize),
+        );
+        if (!game.playerOrder.includes(ai)) {
+          game.playerOrder.push(ai);
+        }
+      }
+    }
+  }
   return { result: existing, events, tasks: [] };
 }
 

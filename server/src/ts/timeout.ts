@@ -3,6 +3,7 @@ import * as Change from "./lobby/change.js";
 import type { GameCode } from "./lobby/game-code.js";
 import * as Logging from "./logging.js";
 import type { ServerState } from "./server-state.js";
+import * as AiAct from "./timeout/ai-act.js";
 import * as FinishedPlaying from "./timeout/finished-playing.js";
 import * as FinishedRevealing from "./timeout/finished-revealing.js";
 import * as RoundStageTimerDone from "./timeout/round-stage-timer-done.js";
@@ -13,6 +14,7 @@ import * as UserDisconnect from "./timeout/user-disconnect.js";
  * A timeout represents something that must happen after a delay in-game.
  */
 export type Timeout =
+  | AiAct.AiAct
   | UserDisconnect.UserDisconnect
   | RoundStart.RoundStart
   | FinishedPlaying.FinishedPlaying
@@ -34,6 +36,8 @@ export interface After {
 
 export const handler: Handler<Timeout> = (server, timeout, gameCode, lobby) => {
   switch (timeout.timeout) {
+    case "AiAct":
+      return AiAct.handle(server, timeout, gameCode, lobby);
     case "UserDisconnect":
       return UserDisconnect.handle(server, timeout, gameCode, lobby);
     case "RoundStart":

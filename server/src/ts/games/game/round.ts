@@ -8,6 +8,7 @@ import * as StartJudging from "../../events/game-event/start-judging.js";
 import * as StartRevealing from "../../events/game-event/start-revealing.js";
 import type { ServerState } from "../../server-state.js";
 import type * as Timeout from "../../timeout.js";
+import * as AiAct from "../../timeout/ai-act.js";
 import * as RoundStageTimerDone from "../../timeout/round-stage-timer-done.js";
 import type * as User from "../../user.js";
 import * as Util from "../../util.js";
@@ -208,7 +209,14 @@ export class Judging extends Base<"Judging"> implements Timed {
     timeouts?: Iterable<Timeout.After>;
     events?: Iterable<Event.Distributor>;
   } {
-    const timeout = RoundStageTimerDone.ifEnabled(this, rules.stages);
+    const timeouts: Timeout.After[] = [
+      ...(Util.asOptionalIterable(
+        RoundStageTimerDone.ifEnabled(this, rules.stages),
+      ) ?? []),
+    ];
+    if (rules.houseRules.rando.current.includes(this.czar)) {
+      timeouts.push(AiAct.after(this.czar, this.id, 3000, 7000));
+    }
     const plays = previouslyRevealed
       ? undefined
       : Array.from(this.revealedPlays());
@@ -217,7 +225,7 @@ export class Judging extends Base<"Judging"> implements Timed {
       newCardsAndPlayedByPlayer,
     );
     return {
-      timeouts: Util.asOptionalIterable(timeout),
+      timeouts,
       events: Util.asOptionalIterable(event),
     };
   }
@@ -306,9 +314,14 @@ export class Revealing extends Base<"Revealing"> implements Timed {
         this.getAfterPlayingDetails(game),
       ),
     );
-    const timeouts = Util.asOptionalIterable(
-      RoundStageTimerDone.ifEnabled(this, game.rules.stages),
-    );
+    const timeouts: Timeout.After[] = [
+      ...(Util.asOptionalIterable(
+        RoundStageTimerDone.ifEnabled(this, game.rules.stages),
+      ) ?? []),
+    ];
+    if (game.rules.houseRules.rando.current.includes(this.czar)) {
+      timeouts.push(AiAct.after(this.czar, this.id, 1500, 2500));
+    }
     return { events, timeouts };
   }
 

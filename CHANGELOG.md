@@ -22,6 +22,9 @@ under a version heading when that version is tagged.
 
 - **Episode tag on White Cards is now bold** as well as italic, so it stands out under the deck name.
 
+- **Computer players are now full players.** With the Retard In Boy's Room rule on, computer players play a random card from their own hand a few seconds into each round (instead of instantly playing the same first card every time), and they take their turn as Head Hobo like anyone else: they pick the Black Card when Head Hobo Choices is on, reveal the plays one at a time, and judge the winner. A game can now run with a single human player plus computer players. Computer players added in settings while a game is already running are dealt in from the next round.
+- Additional random game names were added.
+
 ## v0.3.2 — 2026-12-11
 
 - **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.
