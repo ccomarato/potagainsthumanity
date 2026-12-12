@@ -4,6 +4,9 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+- **Game codes are random now.** Codes used to be sequential, so the first game after every server restart was always "2W" and the next codes were predictable. New games get a random four-character code.
+
+
 - **"Boner Points needed to win."** The score-limit setting was labeled "Cards needed to win," which was wrong — you win with Boner Points, not cards. Renamed in the settings, the settings summary, and the in-game change announcement.
 
 

@@ -3,7 +3,7 @@ import wu from "wu";
 
 import type { CreateLobby } from "../action/initial/create-lobby.js";
 import type * as ServerConfig from "../config.js";
-import { LobbyClosedError, LobbyDoesNotExistError } from "../errors/lobby.js";
+import { LobbyDoesNotExistError } from "../errors/lobby.js";
 import * as Lobby from "../lobby.js";
 import type * as LobbyConfig from "../lobby/config.js";
 import * as GameCode from "../lobby/game-code.js";
@@ -39,13 +39,11 @@ export class InMemoryStore extends Store {
   private readonly _id: string;
   private readonly lobbies: Map<GameCode.GameCode, LobbyMeta>;
   private readonly timeouts: Map<Timeout.Id, TimeoutMeta>;
-  private nextLobby: number;
 
   public constructor(config: ServerConfig.InMemory) {
     super();
     this.config = config;
     this._id = uuid.v4();
-    this.nextLobby = 0;
     this.lobbies = new Map();
     this.timeouts = new Map();
   }
@@ -74,9 +72,18 @@ export class InMemoryStore extends Store {
     token: Token.Token;
     tasks: Iterable<Task>;
   }> {
-    const gameCode = GameCode.encode(this.nextLobby);
+    // Random game codes: sequential ids meant the first game
+    // after every restart was always "2W" and codes were
+    // predictable. Ids in this range encode to four characters.
+    let gameCode = GameCode.encode(
+      581 + Math.floor(Math.random() * (13818 - 581)),
+    );
+    while (this.lobbies.has(gameCode)) {
+      gameCode = GameCode.encode(
+        581 + Math.floor(Math.random() * (13818 - 581)),
+      );
+    }
     const { lobby, tasks } = Lobby.create(gameCode, creation, defaults);
-    this.nextLobby += 1;
     this.lobbies.set(gameCode, {
       lobby,
       lastWrite: Date.now(),
@@ -101,12 +108,7 @@ export class InMemoryStore extends Store {
     if (lobby !== undefined) {
       return lobby.lobby;
     } else {
-      const lobbyNumber = GameCode.decode(gameCode);
-      if (lobbyNumber < this.nextLobby) {
-        throw new LobbyClosedError(gameCode);
-      } else {
-        throw new LobbyDoesNotExistError(gameCode);
-      }
+      throw new LobbyDoesNotExistError(gameCode);
     }
   }
 
