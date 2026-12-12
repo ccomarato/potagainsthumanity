@@ -116,6 +116,12 @@ export class SocketManager {
         } else {
           this.alive.delete(socket);
           socket.ping();
+          // Also an application-level ping the client can see, so
+          // it can tell a half-open socket from a quiet game and
+          // reconnect on its own.
+          if (socket.readyState === socket.OPEN) {
+            socket.send(JSON.stringify({ event: "Ping" }));
+          }
         }
       }
     }, 15000);

@@ -4,6 +4,9 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+- **Taps during a reconnect are no longer lost.** Returning to the app after it was backgrounded could leave a dead connection that silently swallowed taps — pressing Start game appeared to do nothing. Actions taken while reconnecting are now queued and sent once the connection is back, and the client detects a half-open connection (via a new server ping every 15 seconds) and reconnects on its own.
+
+
 - **Starting with unapplied settings asks first.** If the owner changed settings but didn't apply them and then presses Start game, they're asked whether to start with their custom settings (applying them first) or without them. Unsaved edits are also no longer discarded when the settings panel is closed.
 
 

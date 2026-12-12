@@ -203,6 +203,10 @@ export function useGameSocket(
   const intentionalCloseRef = useRef(false);
   const preserveErrorOnSyncRef = useRef(false);
   const optimisticPlayRef = useRef(false);
+  const lastInboundRef = useRef(Date.now());
+  const queuedActionsRef = useRef<
+    { action: Record<string, unknown>; at: number }[]
+  >([]);
   const connectRef = useRef<() => void>(() => {});
   const myUid = decodeUid(token);
 
@@ -263,10 +267,15 @@ export function useGameSocket(
 
     socket.addEventListener("message", (message) => {
       if (socketRef.current !== socket) return;
+      lastInboundRef.current = Date.now();
       let data: ServerEvent;
       try {
         data = JSON.parse(message.data as string) as ServerEvent;
       } catch {
+        return;
+      }
+
+      if (data.event === "Ping") {
         return;
       }
 
@@ -291,6 +300,16 @@ export function useGameSocket(
         optimisticPlayRef.current = false;
         backoffRef.current = BACKOFF_START_MS;
         setStatus("connected");
+        // Flush actions taken while reconnecting (e.g. tapping
+        // Start right after returning to the app), dropping any
+        // that sat too long to still mean what they meant.
+        const queued = queuedActionsRef.current;
+        queuedActionsRef.current = [];
+        for (const item of queued) {
+          if (Date.now() - item.at < 15000 && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify(item.action));
+          }
+        }
         return;
       }
 
@@ -451,7 +470,17 @@ export function useGameSocket(
   const send = useCallback(
     (action: Record<string, unknown>) => {
       const socket = socketRef.current;
-      if (!socket || socket.readyState !== WebSocket.OPEN) return;
+      if (!socket || socket.readyState !== WebSocket.OPEN) {
+        // Don't silently drop taps made while reconnecting — queue
+        // them for the fresh connection (see the Sync handler).
+        if (action.action !== "Leave") {
+          queuedActionsRef.current = [
+            ...queuedActionsRef.current.slice(-9),
+            { action, at: Date.now() },
+          ];
+        }
+        return;
+      }
       setLastError(null);
 
       const current = syncRef.current;
@@ -471,6 +500,26 @@ export function useGameSocket(
     },
     [replaceSync],
   );
+
+  // Watchdog: the server sends an application-level Ping every
+  // 15 seconds. If nothing at all has arrived for 35 seconds while
+  // we believe we're connected, the socket is half-open (the phone
+  // slept, the network changed) — close it so reconnect kicks in
+  // instead of taps vanishing into the void.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const socket = socketRef.current;
+      if (
+        socket &&
+        socket.readyState === WebSocket.OPEN &&
+        Date.now() - lastInboundRef.current > 35000
+      ) {
+        lastInboundRef.current = Date.now();
+        socket.close();
+      }
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!gameCode || !token) {
