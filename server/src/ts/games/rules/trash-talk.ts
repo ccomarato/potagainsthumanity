@@ -199,13 +199,26 @@ const pools: { [s in Situation]: string[] } = {
   loseGame,
 };
 
+/** Signature lines that only fit specific situations. */
+const signatureBySituation: {
+  [name: string]: { [s in Situation]?: string[] };
+} = {
+  "George Michael": {
+    loseRound: ["I gotta have FAITH!"],
+    loseGame: ["I gotta have FAITH!"],
+  },
+};
+
 /**
  * Pick a trash-talk line for a virtual player in a situation.
  * Signature lines for their name show up only occasionally, so
  * they stay special instead of wearing out.
  */
 export const line = (name: string, situation: Situation): string => {
-  const own = signature[name] ?? [];
+  const own = [
+    ...(signature[name] ?? []),
+    ...(signatureBySituation[name]?.[situation] ?? []),
+  ];
   if (own.length > 0 && chance(0.15)) {
     return pick(own);
   }
