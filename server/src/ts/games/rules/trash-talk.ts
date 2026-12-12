@@ -45,6 +45,7 @@ const signature: { [name: string]: string[] } = {
     "I'm not even real and I'm beating you.",
   ],
   "Diminutive Andrew": [
+    "I could really go for some titty sauce yams right about now.",
     "Small stature, enormous Boner Points.",
     "Diminutive Andrew, maximal results.",
   ],
