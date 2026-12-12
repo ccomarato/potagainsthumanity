@@ -51,17 +51,19 @@ function Splash() {
         fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="flex items-start">
-        <div className="w-36 -rotate-6 rounded-2xl bg-black p-4 shadow-2xl">
-          <p className="text-2xl font-black leading-tight text-white">
+      <div className="relative w-[76vw] max-w-80">
+        <div className="aspect-[5/7] w-[54%] -rotate-6 rounded-2xl bg-black p-4 shadow-2xl">
+          <p className="text-[clamp(1.05rem,5.4vw,1.45rem)] font-black leading-tight text-white">
             PoT Against Humanity
           </p>
         </div>
-        <div className="-ml-4 mt-4 w-36 rotate-3 rounded-2xl bg-white p-4 shadow-2xl">
-          <p className="text-lg font-bold leading-snug text-purple-950">
+        <div className="absolute right-0 top-[22%] aspect-[5/7] w-[54%] rotate-3 rounded-2xl bg-white p-4 shadow-2xl">
+          <p className="text-[clamp(0.85rem,4.4vw,1.15rem)] font-bold leading-snug text-purple-950">
             The recognized symbol of excellence in online gaming.
           </p>
         </div>
+        {/* Spacer so the absolutely positioned white card has room. */}
+        <div className="h-[16vw] max-h-16" />
       </div>
       <p className="absolute bottom-14 text-xl font-bold text-white">
         PoT Against Humanity
