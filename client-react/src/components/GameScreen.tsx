@@ -1190,7 +1190,7 @@ function SyncView({
               </button>
               {playerEntries.length < 3 ? (
                 <p className="mt-2 text-sm text-purple-300">
-                  You need at least 3 live + virtual players before starting.
+                  You may start the game now with virtual players, or wait until your friends join.
                 </p>
               ) : null}
               {shortHandedPrompt}
