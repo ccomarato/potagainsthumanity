@@ -466,7 +466,7 @@ function PlayerStrip({
 
   return (
     <section aria-label="Players and scores" className="rounded-2xl bg-[#1f0d4d]/85 p-3 shadow-lg backdrop-blur">
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2 overflow-x-auto px-1 py-1.5">
         {orderedIds.map((id) => {
           const user = state.users[id];
           if (!user) return null;
