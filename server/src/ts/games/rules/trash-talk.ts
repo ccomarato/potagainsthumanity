@@ -24,6 +24,7 @@ const signature: { [name: string]: string[] } = {
   ],
   Pitbull: ["Dale.", "Mr. Worldwide is about to be Mr. Winner."],
   "George Michael": [
+    "Do you think PoT Against Humanity could run on the Sports Machine? 🤔",
     "I gotta have faith that you'll all choke.",
     "Wake me up before you go-go and lose.",
   ],
