@@ -17,6 +17,31 @@ export interface Session {
 
 type StartTab = "new" | "join" | "find" | "about";
 
+/** Virtual player names, used as random name-field examples. */
+const EXAMPLE_NAMES = [
+  "Retard In Boy's Room",
+  "Mr. Rake Da Leaves",
+  "Herb Bread",
+  "Jack Noseworthy",
+  "Gerardo",
+  "Tito Blackwell",
+  "Dickie Poncho",
+  "Lou Rawls",
+  "Tom Jones",
+  "Marco Mendoza",
+  "Velvet Insane",
+  "Pope Leo XIV",
+  "Paul Anka",
+  "Pitbull",
+  "George Michael",
+  "Raymundo",
+  "Virtual Tooj",
+  "Diminutive Andrew",
+  "Nicardo Joñez",
+  "The Big Thropper",
+  "Verdine White",
+] as const;
+
 const START_TABS: { id: StartTab; label: string }[] = [
   { id: "new", label: "New" },
   { id: "join", label: "Join" },
@@ -80,6 +105,9 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
   const [savedSession, setSavedSession] = useState<Session | null>(null);
 
   const [createGameName, setCreateGameName] = useState(() => randomGameName());
+  const [exampleName] = useState(
+    () => EXAMPLE_NAMES[Math.floor(Math.random() * EXAMPLE_NAMES.length)],
+  );
   const [createPlayerName, setCreatePlayerName] = useState("");
   const [createPublic, setCreatePublic] = useState(false);
   const [joinCode, setJoinCode] = useState(inviteCode ?? "");
@@ -244,7 +272,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 className={inputClass()}
                 value={createPlayerName}
                 onChange={(e) => setCreatePlayerName(e.target.value)}
-                placeholder="e.g. Christopher"
+                placeholder={`e.g. ${exampleName}`}
                 required
                 minLength={1}
                 maxLength={100}
