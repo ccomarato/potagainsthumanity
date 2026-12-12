@@ -1464,6 +1464,7 @@ function SyncView({
                 })}
               </div>
             </section>
+          ) : null}
 
           {round.stage === "Playing" ? (
             <div className="rounded-2xl bg-[#1f0d4d]/85 p-3 shadow-lg backdrop-blur">
@@ -1520,7 +1521,6 @@ function SyncView({
                 )
               ) : null}
             </div>
-          ) : null}
           ) : null}
 
           <div className="flex flex-wrap gap-2">
