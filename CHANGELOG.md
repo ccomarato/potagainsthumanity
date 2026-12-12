@@ -4,6 +4,9 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+- **Installed-app polish.** The home-screen icon is now labeled "PoT Against Humanity" instead of "PoT", and launching the installed app shows a branded splash screen for a couple of seconds instead of flashing past before it can be seen.
+
+
 ## v0.4.1 — 2026-12-12
 
 - **The installable-app files actually ship now.** The v0.4.0 client image was missing the web app manifest, icons, and service worker because the build never copied them in, so browsers still refused to install the app. Fixed in the client build.
