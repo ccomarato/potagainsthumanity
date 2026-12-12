@@ -773,7 +773,7 @@
     "an abstract rendering of a vulva",
     "Thomas Jefferson’s balls",
     "arranging a summit meeting between Willie D and Paul Anka",
-    "the Scorpions live album, Oriental Tapes, that was renamed following public outcry",
+    ["the Scorpions live album, ", {text: "Oriental Tapes", style: "Em"}, ", that was renamed following public outcry"],
     "gauging the pubic hair trends of the world’s most beautiful women",
     "languid love making on the waterfront",
     "a vagina that expands due to a nutrient deficiency brought on by veganism",
