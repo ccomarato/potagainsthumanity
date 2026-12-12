@@ -4,6 +4,11 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.4.1 — 2026-12-12
+
+- **The installable-app files actually ship now.** The v0.4.0 client image was missing the web app manifest, icons, and service worker because the build never copied them in, so browsers still refused to install the app. Fixed in the client build.
+
+
 ## v0.4.0 — 2026-12-12
 
 - **The Start button no longer hangs on "Starting…".** If the Start tap never reached the server — a dropped connection, for example — the button stayed disabled on "Starting…" with no way to retry. It now resets after a few seconds if the game has not started, so the owner can tap Start again.
