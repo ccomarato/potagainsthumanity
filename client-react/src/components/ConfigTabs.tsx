@@ -112,7 +112,18 @@ function NumberField({
         value={text}
         min={min}
         max={max}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          // Commit valid numbers as they are typed, not only on
+          // blur — otherwise the draft (and the Apply button) does
+          // not know anything changed while the keyboard is up.
+          // Empty or invalid text waits for blur, which decides
+          // between "no value" and reverting.
+          const n = Math.floor(Number(e.target.value));
+          if (e.target.value.trim() !== "" && Number.isFinite(n)) {
+            onCommit(Math.min(max, Math.max(min, n)));
+          }
+        }}
         onBlur={commit}
         onKeyDown={(e) => {
           if (e.key === "Enter") (e.target as HTMLInputElement).blur();
