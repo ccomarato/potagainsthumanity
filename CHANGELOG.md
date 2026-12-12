@@ -17,6 +17,8 @@ under a version heading when that version is tagged.
 
 - **Packing a Blackjack and Happy Ending are hidden.** Both house rules are commented out of the About page and removed from the Rules settings, so they cannot be selected in a new game. Neither is on by default, so existing games are unaffected. The code is commented out, not deleted, and can be restored later.
 
+- **Comedy Writer is hidden.** The house rule is commented out of the About page and removed from the Rules settings, including its "Blank cards to add" and "Blank cards only" options, so it cannot be selected in a new game. The code is commented out, not deleted, and can be restored later.
+
 ## v0.3.1 — 2026-12-11
 
 ### Added

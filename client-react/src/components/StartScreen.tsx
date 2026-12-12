@@ -450,10 +450,13 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                   wins the game, all players go home in a state of everlasting shame.
                 </p>
               </li>
+              {/*
+                Comedy Writer is hidden for now.
               <li>
                 <p className="font-bold text-white">Comedy Writer</p>
                 <p>Add blank White Cards where players can write custom responses.</p>
               </li>
+              */}
               <li>
                 <p className="font-bold text-white">Never Have I Ever</p>
                 <p>

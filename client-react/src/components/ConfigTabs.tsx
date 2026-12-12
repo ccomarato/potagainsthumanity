@@ -389,6 +389,9 @@ export function ConfigTabs({
               />
             </div>
           ) : null}
+          {/*
+            Comedy Writer is hidden for now. Restore this toggle and its
+            options if blank custom cards are wanted again.
           <CheckRow
             label="Comedy Writer"
             desc="Add blank White Cards where players can write custom responses."
@@ -418,6 +421,7 @@ export function ConfigTabs({
               />
             </div>
           ) : null}
+          */}
           <CheckRow
             label="Never Have I Ever"
             desc="At any time, a player may discard cards that they don't understand; however, they must confess their ignorance, and the card is shared publicly."
