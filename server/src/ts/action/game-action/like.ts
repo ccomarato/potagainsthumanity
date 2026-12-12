@@ -39,16 +39,19 @@ class LikeActions extends Actions.Implementation<
       const cRound = lobby.game.round;
       const target = cRound.plays.find((p) => p.id === action.play);
       // #NoHobo: a like during Judging is a vote. One vote per
-      // player who submitted a play, movable until voting closes;
-      // when everyone has voted, the round is decided.
+      // person, movable until voting closes. Spectators may vote
+      // too, but voting only waits on the players who submitted;
+      // when they have all voted, the round is decided.
       if (
         lobby.game.rules.houseRules.noHobo !== undefined &&
         cRound.stage === "Judging"
       ) {
+        const voter = lobby.users[auth.uid];
         if (
           target === undefined ||
           target.playedBy === auth.uid ||
-          !CloseVoting.voters(cRound).has(auth.uid)
+          voter === undefined ||
+          voter.presence !== "Joined"
         ) {
           return {};
         }
