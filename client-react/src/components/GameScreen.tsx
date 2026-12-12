@@ -643,7 +643,7 @@ function ResponseCardView({
       <span className="mt-3 flex flex-wrap items-start justify-between gap-x-2 gap-y-1 text-[10px] font-bold uppercase tracking-wide text-purple-500">
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="whitespace-nowrap">{sourceLabel(card)}</span>
-          {card.episode !== undefined ? <span className="whitespace-nowrap italic">Episode {card.episode}</span> : null}
+          {card.episode !== undefined ? <span className="whitespace-nowrap font-bold italic">Episode {card.episode}</span> : null}
         </span>
         {submitted ? <span className="shrink-0 rounded-full bg-green-600 px-2 py-0.5 text-white">Played</span> : null}
         {selected ? <span className="shrink-0 rounded-full bg-yellow-300 px-2 py-0.5 text-purple-950">Selected</span> : null}

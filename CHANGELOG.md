@@ -20,6 +20,8 @@ under a version heading when that version is tagged.
 
 - **The game can be installed as an app.** PoT Against Humanity now ships a web app manifest, icons, and a service worker, so browsers offer "Install app" instead of only a shortcut. The installed app opens full-screen from its own icon; the service worker is network-first, so updates still arrive immediately and game traffic is never cached.
 
+- **Episode tag on White Cards is now bold** as well as italic, so it stands out under the deck name.
+
 ## v0.3.2 — 2026-12-11
 
 - **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.
