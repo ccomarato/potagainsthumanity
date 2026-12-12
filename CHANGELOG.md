@@ -31,6 +31,8 @@ under a version heading when that version is tagged.
 
 - **Virtual players join automatically when a game drops below three active players.** If live players leaving or going away would leave a round short-handed, a virtual player joins at the start of the round and announces their arrival in game chat. Once in, they stay for the rest of the game even if the live players return. Their name is picked at random from the usual list, no two virtual players in a game ever share a name, and a virtual player never takes a name that a live player in the game already has.
 
+- **Starting a game short-handed now asks first.** A game needs at least three live + virtual players in the lobby. If the owner presses Start game (or Play again) before enough players are in — and hasn't already enabled Retard in Boy's Room with enough virtual players in settings — they're asked whether to add virtual players and start, or wait for more players to join. Virtual players no longer join silently at game start; they only join on their own once a game is running and the table drops below three.
+
 ## v0.3.2 — 2026-12-11
 
 - **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.

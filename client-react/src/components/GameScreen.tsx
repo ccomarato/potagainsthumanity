@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { buildConfigurePatch, draftFromConfig } from "../config";
 import { useGameSocket, type ChatMessage } from "../useGameSocket";
 import { playSound, setSoundsMuted } from "../sound";
 import { useServerNow } from "../serverTime";
@@ -727,6 +728,8 @@ function SyncView({
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [customCallText, setCustomCallText] = useState("");
   const [startPending, setStartPending] = useState(false);
+  const [showShortHandedPrompt, setShowShortHandedPrompt] = useState(false);
+  const [pendingVirtualTarget, setPendingVirtualTarget] = useState<number | null>(null);
 
   const hand = useMemo(() => sync.hand ?? [], [sync.hand]);
   const handById = useMemo(() => new Map(hand.map((card) => [card.id, card])), [hand]);
@@ -782,10 +785,75 @@ function SyncView({
     setSelectedIds((ids) => ids.filter((id) => handById.has(id)));
   }, [handById]);
 
+  const livePlayerCount = playerEntries.filter(([, user]) => user.control === "Human").length;
+  const virtualPlayerCount = playerEntries.length - livePlayerCount;
+
   const startGame = () => {
+    // A game needs at least three live + virtual players in the
+    // lobby. Short-handed, the owner chooses: add virtual players
+    // and start, or wait for more live players to join.
+    if (playerEntries.length < 3) {
+      setShowShortHandedPrompt(true);
+      return;
+    }
     setStartPending(true);
     send({ action: "StartGame" });
   };
+
+  const addVirtualsAndStart = () => {
+    const target = virtualPlayerCount + (3 - playerEntries.length);
+    const draft = draftFromConfig(state.config);
+    draft.rando = target;
+    const change = buildConfigurePatch(state.config, draft);
+    setShowShortHandedPrompt(false);
+    setStartPending(true);
+    if (change) {
+      send({ action: "Configure", change });
+      // Start once the virtual players have actually joined.
+      setPendingVirtualTarget(target);
+    } else {
+      send({ action: "StartGame" });
+    }
+  };
+
+  useEffect(() => {
+    if (pendingVirtualTarget !== null && virtualPlayerCount >= pendingVirtualTarget) {
+      setPendingVirtualTarget(null);
+      send({ action: "StartGame" });
+    }
+  }, [pendingVirtualTarget, virtualPlayerCount, send]);
+
+  const shortHandedPrompt = showShortHandedPrompt ? (
+    <div className="mx-auto mt-5 max-w-md rounded-2xl bg-purple-950/80 p-4 text-left shadow-xl">
+      <p className="font-bold text-purple-50">
+        There aren&apos;t enough live players to start a game. Would you like to add virtual
+        players and start the game or wait for more players to join?
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={livePlayerCount < 1}
+          onClick={addVirtualsAndStart}
+          className="rounded-xl bg-red-600 px-4 py-2 font-black text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Add virtual players and start
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowShortHandedPrompt(false)}
+          className="rounded-xl border border-purple-500 px-4 py-2 font-bold text-purple-100 hover:bg-purple-800"
+        >
+          Wait for more players
+        </button>
+      </div>
+      {livePlayerCount < 1 ? (
+        <p className="mt-3 text-sm text-purple-300">
+          A game also needs at least one live player, so someone has to be playing, not just
+          spectating.
+        </p>
+      ) : null}
+    </div>
+  ) : null;
 
   const toggleRole = () => {
     if (!me) return;
@@ -922,15 +990,18 @@ function SyncView({
             <>
               <button
                 type="button"
-                disabled={playerEntries.length < 2 || startPending}
+                disabled={startPending}
                 onClick={startGame}
                 className="mt-6 w-full rounded-2xl bg-red-600 px-5 py-4 text-lg font-black text-white shadow-xl transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-72"
               >
                 {startPending ? "Starting…" : "Start game"}
               </button>
-              {playerEntries.length < 2 ? (
-                <p className="mt-2 text-sm text-purple-300">You need at least 2 players before starting.</p>
+              {playerEntries.length < 3 ? (
+                <p className="mt-2 text-sm text-purple-300">
+                  You need at least 3 live + virtual players before starting.
+                </p>
               ) : null}
+              {shortHandedPrompt}
             </>
           ) : (
             <p className="mt-6 font-bold text-purple-100">Waiting for the owner to start the game…</p>
@@ -971,14 +1042,17 @@ function SyncView({
               ))}
           </div>
           {privileged ? (
-            <button
-              type="button"
-              disabled={playerEntries.length < 2 || startPending}
-              onClick={startGame}
-              className="mt-6 rounded-2xl bg-red-600 px-8 py-4 text-lg font-black text-white shadow-xl hover:bg-red-500 disabled:opacity-50"
-            >
-              {startPending ? "Starting…" : "Play again"}
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={startPending}
+                onClick={startGame}
+                className="mt-6 rounded-2xl bg-red-600 px-8 py-4 text-lg font-black text-white shadow-xl hover:bg-red-500 disabled:opacity-50"
+              >
+                {startPending ? "Starting…" : "Play again"}
+              </button>
+              {shortHandedPrompt}
+            </>
           ) : (
             <p className="mt-5 font-bold">Waiting for the owner to start another game…</p>
           )}
