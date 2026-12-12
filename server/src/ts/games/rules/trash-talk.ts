@@ -150,7 +150,13 @@ const loseRound = [
 const rareLoseRound = [
   "That's some Jones Brothers Bullshit!",
   "That's the very definition of JBBS.",
+  "Well, that was a humiliating kick in the crotch.",
 ];
+
+const rareWinRound = ["Mmmm... Shit!"];
+
+/** Asked out of nowhere, very occasionally. */
+const anytimeLine = "Are you sexy, Baby Girl?";
 
 const reply = [
   "Big talk from someone losing to a computer.",
@@ -252,8 +258,12 @@ const lastLine: { [name: string]: string } = {};
 
 export const line = (name: string, situation: Situation): string => {
   let chosen: string;
-  if (situation === "loseRound" && chance(0.08)) {
+  if (chance(0.03)) {
+    chosen = anytimeLine;
+  } else if (situation === "loseRound" && chance(0.08)) {
     chosen = pick(rareLoseRound);
+  } else if (situation === "winRound" && chance(0.08)) {
+    chosen = pick(rareWinRound);
   } else {
     const own = [
       ...(signature[name] ?? []),
