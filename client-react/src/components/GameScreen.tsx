@@ -367,7 +367,15 @@ export function GameScreen({
               </button>
             ) : null}
               </>
-            ) : null}
+            ) : (
+              <button
+                type="button"
+                onClick={handleLeave}
+                className="rounded-lg border border-red-400/60 px-2.5 py-1 text-xs font-bold text-red-200 hover:bg-red-950"
+              >
+                Leave game
+              </button>
+            )}
           </div>
         </div>
       </header>
