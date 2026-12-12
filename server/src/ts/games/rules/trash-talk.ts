@@ -246,6 +246,9 @@ const signatureBySituation: {
     winRound: ["Alright, Hammo!"],
     loseRound: ["Go fuck your ass."],
   },
+  "Barry White": {
+    winRound: ["Shit, yeah."],
+  },
 };
 
 /**

@@ -40,6 +40,7 @@ export const aiNames = new Set([
   "Nicardo Joñez",
   "The Big Thropper",
   "Verdine White",
+  "Barry White",
 ]);
 
 /**
