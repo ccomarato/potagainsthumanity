@@ -1,5 +1,8 @@
 import type { RegisterUser } from "../../action/initial/register-user.js";
 import * as Event from "../../event.js";
+import * as ChatMessage from "../../events/lobby-event/chat-message.js";
+import type { Hand } from "../cards/hand.js";
+import * as Player from "../player.js";
 import * as PresenceChanged from "../../events/lobby-event/presence-changed.js";
 import * as Lobby from "../../lobby.js";
 import type * as User from "../../user.js";
@@ -159,5 +162,81 @@ export function* change(
       yield Event.targetAll(PresenceChanged.left(ai, "Left"));
     }
     config.unused.splice(0, 0, ...removed);
+  }
+}
+
+/**
+ * The minimum number of active players a round needs. If live
+ * players leaving or going away drops a game below this at the
+ * start of a round, virtual players join automatically to make
+ * up the numbers (up to the cap), and stay for the rest of the
+ * game even if the live players return.
+ */
+export const minPlayers = 3;
+
+/** Deal a virtual player into a running game. */
+export const dealIn = (
+  game: {
+    players: { [id: string]: Player.Player };
+    playerOrder: User.Id[];
+    decks: { responses: { draw: (n: number) => Hand } };
+    rules: { handSize: number };
+  },
+  ai: User.Id,
+): void => {
+  if (game.players[ai] === undefined) {
+    game.players[ai] = Player.initial(
+      game.decks.responses.draw(game.rules.handSize),
+    );
+  }
+  if (!game.playerOrder.includes(ai)) {
+    game.playerOrder.push(ai);
+  }
+};
+
+/**
+ * Add virtual players until at least `minPlayers` active players
+ * are ready for a round, announcing each arrival in game chat.
+ * Pass the running game when topping up between rounds, or
+ * undefined when topping up before a game starts.
+ */
+export function* topUp(
+  inLobby: Lobby.Lobby,
+  config: Rando,
+  game:
+    | {
+        players: { [id: string]: Player.Player };
+        playerOrder: User.Id[];
+        decks: { responses: { draw: (n: number) => Hand } };
+        rules: { handSize: number };
+      }
+    | undefined,
+): Iterable<Event.Distributor> {
+  const activeCount = (): number =>
+    Object.entries(inLobby.users).filter(([id, user]) => {
+      if (user.presence !== "Joined" || user.role !== "Player") {
+        return false;
+      }
+      if (game === undefined) {
+        return true;
+      }
+      const player = game.players[id];
+      return player !== undefined && player.presence === "Active";
+    }).length;
+
+  while (activeCount() < minPlayers && config.current.length < max) {
+    yield* change(inLobby, config, { number: config.current.length + 1 });
+    const ai = config.current[config.current.length - 1] as User.Id;
+    if (game !== undefined) {
+      dealIn(game, ai);
+    }
+    const name = (inLobby.users[ai] as User.User).name;
+    const message = ChatMessage.of(
+      ai,
+      name,
+      `${name} has joined the game because there weren't enough players.`,
+    );
+    inLobby.chat = [...(inLobby.chat ?? []), message].slice(-100);
+    yield Event.targetAll(message);
   }
 }

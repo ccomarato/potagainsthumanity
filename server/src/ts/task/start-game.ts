@@ -3,6 +3,7 @@ import wu from "wu";
 import type * as Decks from "../games/cards/decks.js";
 import type * as Source from "../games/cards/source.js";
 import { Game } from "../games/game.js";
+import * as Rando from "../games/rules/rando.js";
 import type { Lobby } from "../lobby.js";
 import type { Change } from "../lobby/change.js";
 import type { GameCode } from "../lobby/game-code.js";
@@ -48,6 +49,12 @@ export class StartGame extends Task.TaskBase<Decks.Templates[]> {
       delete rules.houseRules.happyEnding.inFinalRound;
     }
 
+    // A game needs at least three active players; virtual
+    // players join automatically to make up the numbers.
+    const topUpEvents = [
+      ...Rando.topUp(lobby, lobby.config.rules.houseRules.rando, undefined),
+    ];
+
     const lobbyGame = Game.start(work, lobby.users, rules);
 
     const { events, timeouts } = lobbyGame.startRound(
@@ -60,7 +67,7 @@ export class StartGame extends Task.TaskBase<Decks.Templates[]> {
 
     return {
       lobby,
-      events,
+      events: [...topUpEvents, ...(events ?? [])],
       timeouts,
     };
   }

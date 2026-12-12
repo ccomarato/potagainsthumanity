@@ -23,6 +23,7 @@ import type { StoredPlay } from "./game/round/stored-play.js";
 import * as Player from "./player.js";
 import * as Rules from "./rules.js";
 import * as HappyEnding from "./rules/happy-ending.js";
+import * as Rando from "./rules/rando.js";
 
 export interface Public {
   round: PublicRound.Public;
@@ -282,7 +283,16 @@ export class Game {
     timeouts?: Iterable<Timeout.After>;
   } {
     // General
-    const events = [];
+    const events: Event.Distributor[] = [];
+
+    // A round needs at least three active players. If live
+    // players leaving or going away dropped us below that,
+    // virtual players join automatically and stay in the game.
+    if (this.winner === undefined) {
+      events.push(
+        ...Rando.topUp(lobby, this.rules.houseRules.rando, this),
+      );
+    }
 
     // Try Advance Czar
     const czar = this.nextCzar(lobby.users);
