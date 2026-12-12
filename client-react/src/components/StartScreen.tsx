@@ -83,6 +83,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
   const [joinCode, setJoinCode] = useState(inviteCode ?? "");
   const [joinPlayerName, setJoinPlayerName] = useState("");
   const [joinPassword, setJoinPassword] = useState("");
+  const [showJoinPassword, setShowJoinPassword] = useState(false);
 
   useEffect(() => {
     getVersion()
@@ -281,18 +282,29 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 maxLength={100}
               />
             </label>
-            <label className="block">
-              <span className="mb-1 block text-sm text-purple-200">
-                Game password <span className="text-purple-400">(only if the game has one)</span>
-              </span>
-              <input
-                className={inputClass()}
-                type="password"
-                value={joinPassword}
-                onChange={(e) => setJoinPassword(e.target.value)}
-                autoComplete="off"
-              />
-            </label>
+            <div className="block">
+              <button
+                type="button"
+                onClick={() => setShowJoinPassword((v) => !v)}
+                aria-expanded={showJoinPassword}
+                className="mb-1 flex items-center gap-1 text-left text-sm text-purple-200"
+              >
+                <span aria-hidden className="inline-block w-3 text-purple-400">
+                  {showJoinPassword ? "▾" : "▸"}
+                </span>
+                Game password{" "}
+                <span className="text-purple-400">(only if the game has one)</span>
+              </button>
+              {showJoinPassword ? (
+                <input
+                  className={inputClass()}
+                  type="password"
+                  value={joinPassword}
+                  onChange={(e) => setJoinPassword(e.target.value)}
+                  autoComplete="off"
+                />
+              ) : null}
+            </div>
             <button
               type="submit"
               disabled={busy}

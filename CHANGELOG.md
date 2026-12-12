@@ -19,6 +19,8 @@ under a version heading when that version is tagged.
 
 - **Comedy Writer is hidden.** The house rule is commented out of the About page and removed from the Rules settings, including its "Blank cards to add" and "Blank cards only" options, so it cannot be selected in a new game. The code is commented out, not deleted, and can be restored later.
 
+- **The Game password box on the Join tab is hidden behind a toggle.** Most games have no password, so the box no longer sits out in the open. A small caret next to "Game password" expands it for the games that do have one.
+
 ## v0.3.1 — 2026-12-11
 
 ### Added
