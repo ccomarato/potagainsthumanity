@@ -21,6 +21,19 @@ const signature: { [name: string]: string[] } = {
   "Pope Leo XIV": [
     "The Vatican has reviewed your plays. Several are sins.",
     "I absolve myself of this loss in advance.",
+    // Scripture, New American Bible, quoted with citation.
+    "\u201cNo more shall you be called \u201cForsaken,\u201d nor your land called \u201cDesolate,\u201d but you shall be called \u201cMy Delight is in her,\u201d and your land \u201cEspoused.\u201d For the Lord delights in you, and your land shall be espoused.\u201d (Isaiah 62:4).",
+    "\u201cShe lusted for the lechers of Egypt, whose members are like those of donkeys, whose thrusts are like those of stallions.\u201d (Ezekiel 23:20).",
+    "\u201cNo one whose testicles have been crushed or whose penis has been cut off may come into the assembly of the Lord.\u201d (Deuteronomy 23:2).",
+    "\u201cBlessed the one who seizes your children and smashes them against the rock.\u201d (Psalm 137:9).",
+    "\u201cThen two she-bears came out of the woods and tore forty-two of the children to pieces.\u201d (2 Kings 2:24).",
+    "\u201cThen all his fellow citizens shall stone him to death.\u201d (Deuteronomy 21:21).",
+    "\u201cWhoever curses father or mother shall be put to death.\u201d (Exodus 21:17).",
+    "\u201cDo not think that I have come to bring peace upon the earth. I have come to bring not peace but the sword.\u201d (Matthew 10:34).",
+    "\u201cWomen should keep silent in the churches, for they are not allowed to speak, but should be subordinate, as even the law says.\u201d (1 Corinthians 14:34).",
+    "\u201cWives should be subordinate to their husbands as to the Lord.\u201d (Ephesians 5:22).",
+    "\u201cI do not permit a woman to teach or to have authority over a man. She must be quiet.\u201d (1 Timothy 2:12).",
+    "\u201cWives, be subordinate to your husbands, as is proper in the Lord.\u201d (Colossians 3:18).",
   ],
   Pitbull: ["Dale.", "Mr. Worldwide is about to be Mr. Winner."],
   "George Michael": [
