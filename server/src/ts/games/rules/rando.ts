@@ -99,9 +99,20 @@ function* add(
   config: Rando,
   number: number,
 ): Iterable<Event.Distributor> {
-  const added = config.unused
-    .splice(0, number)
-    .map((ai) => createIfNeeded(inLobby, ai));
+  // A virtual player may never share a name with someone already
+  // in the game, so candidates whose name is taken by an existing
+  // player are passed over. They stay in the pool, so the name
+  // becomes available again if that player is no longer around
+  // when a later virtual player is added.
+  const taken = new Set(
+    Object.values(inLobby.users).map((u) => u.name.trim().toLowerCase()),
+  );
+  const usable = config.unused.filter(
+    (ai) => isId(ai) || !taken.has(ai.name.trim().toLowerCase()),
+  );
+  const chosen = usable.slice(0, number);
+  config.unused = config.unused.filter((ai) => !chosen.includes(ai));
+  const added = chosen.map((ai) => createIfNeeded(inLobby, ai));
   for (const { user, events } of added) {
     const userData = inLobby.users[user] as User.User;
     userData.presence = "Joined";
@@ -119,9 +130,10 @@ function* add(
  */
 export const empty: () => Rando = () => ({
   current: [],
-  unused: Util.shuffled([aiName, ...aiNames])
-    .slice(0, max)
-    .map((name) => ({ name })),
+  // The whole pool stays available, shuffled, so names are drawn
+  // at random and a name taken by a live player can be skipped
+  // without running dry. The cap is enforced when adding.
+  unused: Util.shuffled([aiName, ...aiNames]).map((name) => ({ name })),
 });
 
 /**
@@ -225,7 +237,13 @@ export function* topUp(
     }).length;
 
   while (activeCount() < minPlayers && config.current.length < max) {
+    const before = config.current.length;
     yield* change(inLobby, config, { number: config.current.length + 1 });
+    if (config.current.length === before) {
+      // No usable name left in the pool; play short-handed rather
+      // than spin.
+      break;
+    }
     const ai = config.current[config.current.length - 1] as User.Id;
     if (game !== undefined) {
       dealIn(game, ai);

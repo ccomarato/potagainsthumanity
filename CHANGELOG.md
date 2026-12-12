@@ -29,7 +29,7 @@ under a version heading when that version is tagged.
 
 - **Virtual players are marked with a small robot icon** on their player tile, and their tile reads "Virtual player" when nothing else applies, so computer players are easy to tell apart from live ones.
 
-- **Virtual players join automatically when a game drops below three active players.** If live players leaving or going away would leave a round short-handed, a virtual player joins at the start of the round and announces their arrival in game chat. Once in, they stay for the rest of the game even if the live players return. Their name is picked at random from the usual list, and no two virtual players in a game ever share a name.
+- **Virtual players join automatically when a game drops below three active players.** If live players leaving or going away would leave a round short-handed, a virtual player joins at the start of the round and announces their arrival in game chat. Once in, they stay for the rest of the game even if the live players return. Their name is picked at random from the usual list, no two virtual players in a game ever share a name, and a virtual player never takes a name that a live player in the game already has.
 
 ## v0.3.2 — 2026-12-11
 
