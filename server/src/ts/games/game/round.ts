@@ -216,6 +216,10 @@ export class Judging extends Base<"Judging"> implements Timed {
     ];
     if (rules.houseRules.rando.current.includes(this.czar)) {
       timeouts.push(AiAct.after(this.czar, this.id, 3000, 7000));
+      // The virtual Head Hobo talks trash while judging.
+      timeouts.push(
+        AiAct.saySituationAfter(this.czar, this.id, "czarJudge", 1000, 3000),
+      );
     }
     const plays = previouslyRevealed
       ? undefined

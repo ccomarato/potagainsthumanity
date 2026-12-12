@@ -33,6 +33,8 @@ under a version heading when that version is tagged.
 
 - **Starting a game short-handed now asks first.** A game needs at least three live + virtual players in the lobby. If the owner presses Start game (or Play again) before enough players are in — and hasn't already enabled Retard in Boy's Room with enough virtual players in settings — they're asked whether to add virtual players and start, or wait for more players to join. Virtual players no longer join silently at game start; they only join on their own once a game is running and the table drops below three.
 
+- **Virtual players talk trash in game chat.** They mouth off when a round starts, when they play a card, while judging as Head Hobo, after winning or losing a round, when they join a short-handed game, and sometimes when a live player talks in chat. Each name on the roster has its own signature lines mixed in. "Virtual Tooj" also joins the roster of potential virtual players.
+
 ## v0.3.2 — 2026-12-11
 
 - **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.

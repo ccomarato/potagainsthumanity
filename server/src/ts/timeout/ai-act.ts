@@ -1,4 +1,7 @@
 import * as Event from "../event.js";
+import * as ChatMessage from "../events/lobby-event/chat-message.js";
+import * as TrashTalk from "../games/rules/trash-talk.js";
+import type * as Lobby from "../lobby.js";
 import * as PlayRevealed from "../events/game-event/play-revealed.js";
 import * as PlaySubmitted from "../events/game-event/play-submitted.js";
 import * as RoundFinished from "../events/game-event/round-finished.js";
@@ -28,6 +31,10 @@ export interface AiAct {
   timeout: "AiAct";
   user: string;
   round: number;
+  /** If set, the virtual player says this in game chat instead of acting. */
+  say?: string;
+  /** If set, the virtual player trash-talks for this situation instead of acting. */
+  saySituation?: TrashTalk.Situation;
 }
 
 export const of = (user: string, round: number): AiAct => ({
@@ -50,6 +57,65 @@ export const after = (
 const pick = <T>(items: readonly T[]): T =>
   items[Math.floor(Math.random() * items.length)] as T;
 
+/** Schedule a virtual player to trash-talk for a situation. */
+export const saySituationAfter = (
+  user: string,
+  round: number,
+  situation: TrashTalk.Situation,
+  minMs: number,
+  maxMs: number,
+): Timeout.After => ({
+  timeout: { ...of(user, round), saySituation: situation },
+  after: Math.floor(minMs + Math.random() * (maxMs - minMs)),
+});
+
+/** Schedule a virtual player to say something in game chat. */
+export const sayAfter = (
+  user: string,
+  round: number,
+  text: string,
+  minMs: number,
+  maxMs: number,
+): Timeout.After => ({
+  timeout: { ...of(user, round), say: text },
+  after: Math.floor(minMs + Math.random() * (maxMs - minMs)),
+});
+
+/**
+ * Trash-talk reactions to a round result: the winning virtual
+ * player gloats, or a losing one complains. At most one line.
+ */
+export const reactionTimeouts = (
+  lobby: Lobby.Lobby,
+  virtuals: string[],
+  round: number,
+  winner: string,
+): Timeout.After[] => {
+  const joined = virtuals.filter(
+    (id) => lobby.users[id]?.presence === "Joined",
+  );
+  if (joined.length === 0) {
+    return [];
+  }
+  if (joined.includes(winner)) {
+    if (!TrashTalk.chance(0.65)) {
+      return [];
+    }
+    const name = lobby.users[winner]?.name ?? winner;
+    return [
+      sayAfter(winner, round, TrashTalk.line(name, "winRound"), 1500, 4000),
+    ];
+  }
+  if (!TrashTalk.chance(0.45)) {
+    return [];
+  }
+  const complainer = pick(joined);
+  const name = lobby.users[complainer]?.name ?? complainer;
+  return [
+    sayAfter(complainer, round, TrashTalk.line(name, "loseRound"), 1500, 4000),
+  ];
+};
+
 /** Prompts a computer Head Hobo uses when it must write its own call. */
 const customPrompts: Card.Part[][][] = [
   [["Behold: ", {}]],
@@ -59,6 +125,26 @@ const customPrompts: Card.Part[][][] = [
 ];
 
 export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby) => {
+  if (timeout.say !== undefined || timeout.saySituation !== undefined) {
+    const speaker = lobby.users[timeout.user];
+    const humanConnected = Object.values(lobby.users).some(
+      (u) => u.control === "Human" && u.connection === "Connected",
+    );
+    if (
+      speaker === undefined ||
+      speaker.control !== "Computer" ||
+      speaker.presence !== "Joined" ||
+      !humanConnected
+    ) {
+      return {};
+    }
+    const text =
+      timeout.say ??
+      TrashTalk.line(speaker.name, timeout.saySituation as TrashTalk.Situation);
+    const message = ChatMessage.of(timeout.user, speaker.name, text);
+    lobby.chat = [...(lobby.chat ?? []), message].slice(-100);
+    return { lobby, events: [Event.targetAll(message)] };
+  }
   const game = lobby.game;
   if (game === undefined || game.winner !== undefined) {
     return {};
@@ -111,12 +197,26 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
         revealed: false,
         likes: [],
       });
+      const timeouts: Timeout.After[] = [
+        ...(Util.asOptionalIterable(
+          FinishedPlaying.ifNeeded(game.rules, round),
+        ) ?? []),
+      ];
+      if (TrashTalk.chance(0.18)) {
+        timeouts.push(
+          sayAfter(
+            timeout.user,
+            round.id,
+            TrashTalk.line(user.name, "submit"),
+            500,
+            2000,
+          ),
+        );
+      }
       return {
         lobby,
         events: [Event.targetAll(PlaySubmitted.of(timeout.user))],
-        timeouts: Util.asOptionalIterable(
-          FinishedPlaying.ifNeeded(game.rules, round),
-        ),
+        timeouts,
       };
     }
     case "Starting": {
@@ -137,7 +237,24 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
         fill,
       );
       game.round = playing;
-      return { lobby, events, timeouts };
+      return {
+        lobby,
+        events,
+        timeouts: [
+          ...(timeouts ?? []),
+          ...(TrashTalk.chance(0.5)
+            ? [
+                sayAfter(
+                  timeout.user,
+                  round.id,
+                  TrashTalk.line(user.name, "czarPick"),
+                  500,
+                  1500,
+                ),
+              ]
+            : []),
+        ],
+      };
     }
     case "Revealing": {
       if (round.czar !== timeout.user) {
@@ -199,6 +316,12 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
             timeout: RoundStart.of(),
             after: game.rules.stages.judging.after * 1000,
           },
+          ...reactionTimeouts(
+            lobby,
+            game.rules.houseRules.rando.current,
+            round.id,
+            winningPlay.playedBy,
+          ),
         ],
       };
     }

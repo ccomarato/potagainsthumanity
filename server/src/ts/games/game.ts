@@ -24,6 +24,7 @@ import * as Player from "./player.js";
 import * as Rules from "./rules.js";
 import * as HappyEnding from "./rules/happy-ending.js";
 import * as Rando from "./rules/rando.js";
+import * as TrashTalk from "./rules/trash-talk.js";
 
 export interface Public {
   round: PublicRound.Public;
@@ -359,12 +360,24 @@ export class Game {
       }
     }
     const atStart = this.startRound(server, false, this.round);
+    const timeouts: Timeout.After[] = [...(atStart.timeouts ?? [])];
+    // A virtual player talks trash at the start of some rounds.
+    const virtuals = this.rules.houseRules.rando.current.filter(
+      (id) => lobby.users[id]?.presence === "Joined",
+    );
+    if (virtuals.length > 0 && TrashTalk.chance(0.35)) {
+      const speaker =
+        virtuals[Math.floor(Math.random() * virtuals.length)] as string;
+      timeouts.push(
+        AiAct.saySituationAfter(speaker, roundId, "roundStart", 1000, 3000),
+      );
+    }
     return {
       events: [
         ...events,
         ...(atStart.events !== undefined ? atStart.events : []),
       ],
-      timeouts: atStart.timeouts,
+      timeouts,
     };
   }
 

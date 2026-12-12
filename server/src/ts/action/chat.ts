@@ -2,6 +2,8 @@ import { InvalidActionError } from "../errors/validation.js";
 import * as Event from "../event.js";
 import * as ChatMessage from "../events/lobby-event/chat-message.js";
 import type * as Lobby from "../lobby.js";
+import * as TrashTalk from "../games/rules/trash-talk.js";
+import * as AiAct from "../timeout/ai-act.js";
 import * as Actions from "./actions.js";
 import type * as Handler from "./handler.js";
 import type { Action } from "../action.js";
@@ -45,9 +47,33 @@ class SendChatActions extends Actions.Implementation<
     }
     const message = ChatMessage.of(auth.uid, user.name, text);
     lobby.chat = [...(lobby.chat ?? []), message].slice(-MAX_CHAT_HISTORY);
+    // Virtual players talk back sometimes.
+    const timeouts = [];
+    if (user.control === "Human" && TrashTalk.chance(0.25)) {
+      const virtuals = Object.entries(lobby.users).filter(
+        ([, u]) => u.control === "Computer" && u.presence === "Joined",
+      );
+      if (virtuals.length > 0) {
+        const [id, virtual] =
+          virtuals[Math.floor(Math.random() * virtuals.length)] as [
+            string,
+            (typeof virtuals)[number][1],
+          ];
+        timeouts.push(
+          AiAct.sayAfter(
+            id,
+            lobby.game?.round.id ?? -1,
+            TrashTalk.line(virtual.name, "reply"),
+            2000,
+            5000,
+          ),
+        );
+      }
+    }
     return {
       lobby,
       events: [Event.targetAll(message)],
+      timeouts,
     };
   };
 }

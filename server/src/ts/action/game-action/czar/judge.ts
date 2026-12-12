@@ -5,6 +5,7 @@ import type * as Play from "../../../games/cards/play.js";
 import type * as Round from "../../../games/game/round.js";
 import type { Player } from "../../../games/player.js";
 import type * as Lobby from "../../../lobby.js";
+import * as AiAct from "../../../timeout/ai-act.js";
 import * as RoundStart from "../../../timeout/round-start.js";
 import type * as Handler from "../../handler.js";
 import type { Czar } from "../czar.js";
@@ -65,6 +66,12 @@ class JudgeAction extends Actions.Implementation<
             timeout: RoundStart.of(),
             after: game.rules.stages.judging.after * 1000,
           },
+          ...AiAct.reactionTimeouts(
+            lobby,
+            game.rules.houseRules.rando.current,
+            round.id,
+            winningPlay.playedBy,
+          ),
         ],
       };
     } else {

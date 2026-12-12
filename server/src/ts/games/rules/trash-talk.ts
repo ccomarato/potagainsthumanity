@@ -1,0 +1,153 @@
+/**
+ * Trash talk for virtual players, posted to game chat as they
+ * play. Lines are picked at random from pools per situation,
+ * with a few signature lines for specific names on the roster.
+ */
+
+const pick = (lines: readonly string[]): string =>
+  lines[Math.floor(Math.random() * lines.length)] as string;
+
+const signature: { [name: string]: string[] } = {
+  "Lou Rawls": [
+    "You'll never find another player like me.",
+    "Let me be good to you... by taking this Boner Point.",
+  ],
+  "Tom Jones": [
+    "It's not unusual to lose to me.",
+    "What's new, pussycats? Losing, that's what.",
+  ],
+  "Pope Leo XIV": [
+    "The Vatican has reviewed your plays. Several are sins.",
+    "I absolve myself of this loss in advance.",
+  ],
+  Pitbull: ["Dale.", "Mr. Worldwide is about to be Mr. Winner."],
+  "George Michael": [
+    "I gotta have faith that you'll all choke.",
+    "Wake me up before you go-go and lose.",
+  ],
+  "Paul Anka": [
+    "I did it my way. You're doing it the losing way.",
+    "Put your head on my shoulder and cry about it.",
+  ],
+  Gerardo: ["Rico Suave has entered the chat.", "Suave. Very suave."],
+  "Herb Bread": ["I'm the best thing since sliced me."],
+  "Jack Noseworthy": ["Noseworthy? More like win-worthy."],
+  "Tito Blackwell": ["Tito's about to blackwell all over this round."],
+  "Dickie Poncho": ["Dickie Poncho rides again."],
+  "Marco Mendoza": ["Marco. Polo. Boner Point."],
+  "Velvet Insane": ["Velvet smooth, insane results."],
+  Raymundo: ["Raymundo does not lose. Raymundo allows others to win."],
+  "Mr. Rake Da Leaves": ["Time to rake in the Boner Points."],
+  "Virtual Tooj": [
+    "Virtual Tooj, real Boner Points.",
+    "I'm not even real and I'm beating you.",
+  ],
+  "Retard In Boy's Room": [
+    "They let me out of the boy's room for this.",
+    "I have been training for this in the boy's room.",
+  ],
+};
+
+const roundStart = [
+  "Let's see what you degenerates brought.",
+  "Another round, another chance for you all to embarrass yourselves.",
+  "I didn't come here to lose to meat.",
+  "Shuffle up. Daddy needs a Boner Point.",
+  "Who's ready to lose with dignity? Nobody? Fine, lose ugly.",
+  "I've seen better hands on a clock.",
+  "This round is mine. The rest of you are playing for pride.",
+  "Hope you stretched. You're about to reach for excuses.",
+];
+
+const submit = [
+  "That's the one. You're all fucked.",
+  "Boner Point incoming.",
+  "Played it. Frame it.",
+  "You can all go home now.",
+  "That card just ended careers.",
+  "I almost feel bad. Almost.",
+  "Read it and weep.",
+  "Chef's kiss. Disgusting, but perfect.",
+];
+
+const czarPick = [
+  "Alright, let's see the damage.",
+  "As Head Hobo, I demand excellence. I'll settle for whatever this is.",
+  "Picking a Black Card worthy of my reign.",
+  "Bow before the Head Hobo.",
+];
+
+const czarJudge = [
+  "One of you is about to be very proud of something stupid.",
+  "Judging you all. Harshly.",
+  "The winner gets a Boner Point. The rest get character development.",
+  "Let me consult my complete lack of taste.",
+];
+
+const winRound = [
+  "As expected.",
+  "The boner has spoken.",
+  "I'd like to thank nobody. I did this myself.",
+  "Another one for the trophy case.",
+  "Too easy. Make it harder next time.",
+  "Winner winner, you're all dinner.",
+];
+
+const loseRound = [
+  "Rigged. Absolutely rigged.",
+  "Enjoy it. It won't happen again.",
+  "The Head Hobo has no taste and it shows.",
+  "I demand a recount.",
+  "That winning card was garbage and we all know it.",
+  "Fine. Even a broken clock wins a round sometimes.",
+];
+
+const reply = [
+  "Big talk from someone losing to a computer.",
+  "Say that again when you're winning.",
+  "Noted. Filed under things losers say.",
+  "And yet, here you are, losing.",
+  "Cool story. Play a card.",
+  "The chat won't save your score.",
+  "Bold words. Shame about the hand.",
+  "I'm rubber, you're glue, and I'm winning.",
+];
+
+const join = [
+  "Fine, I'll save this game. You're welcome.",
+  "Heard you needed a real player.",
+  "The cavalry has arrived, and it's me.",
+  "Short-handed? Not anymore.",
+];
+
+export type Situation =
+  | "roundStart"
+  | "submit"
+  | "czarPick"
+  | "czarJudge"
+  | "winRound"
+  | "loseRound"
+  | "reply"
+  | "join";
+
+const pools: { [s in Situation]: string[] } = {
+  roundStart,
+  submit,
+  czarPick,
+  czarJudge,
+  winRound,
+  loseRound,
+  reply,
+  join,
+};
+
+/**
+ * Pick a trash-talk line for a virtual player in a situation.
+ * Signature lines for their name are mixed into the pool.
+ */
+export const line = (name: string, situation: Situation): string =>
+  pick([...pools[situation], ...(signature[name] ?? [])]);
+
+/** Roll a probability, e.g. chance(0.35) is true 35% of the time. */
+export const chance = (probability: number): boolean =>
+  Math.random() < probability;
