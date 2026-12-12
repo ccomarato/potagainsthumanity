@@ -98,6 +98,10 @@ const callKey = (call: Card.Call): string => JSON.stringify(call.parts);
  * A deck for call cards.
  */
 export class Calls extends Deck<Card.Call> {
+  public override draw(cards: 1): [Card.Call];
+  public override draw(cards: 2): [Card.Call, Card.Call];
+  public override draw(cards: 3): [Card.Call, Card.Call, Card.Call];
+  public override draw(cards: number): Card.Call[];
   public override draw(cards: number): Card.Call[] {
     const drawn = super.draw(cards);
     for (const call of drawn) {
