@@ -395,6 +395,10 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               Card before presenting each answer. The Head Hobo then picks the funniest answer,
               and the player who played it gets one Boner Point.
             </p>
+            {/*
+              No multiple-blank Black Cards in the current decks, so the
+              Pick 2 explanation is hidden for now. Restore this block if
+              multi-blank cards are ever added.
             <figure className="my-1">
               <div className="w-40 rounded-2xl bg-black p-4 shadow-xl">
                 <p className="text-lg font-black leading-snug text-white">
@@ -415,6 +419,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               Some Black Cards will need even more White Cards—these will say Draw 2 or more,
               and the player will receive that many extra cards before playing.
             </p>
+            */}
             <h3 className="mt-2 text-base font-bold text-white">House Rules</h3>
             <p>
               You can change the way the game is played in a variety of ways. While setting up

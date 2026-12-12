@@ -13,6 +13,8 @@ under a version heading when that version is tagged.
 - **Played answers now honor the Capitalize transform.** The game ignored the transform on a call's blank when showing played cards, so an answer played into a Capitalize blank stayed lowercase. The played card now shows the answer capitalized (or uppercased, for UpperCase blanks) wherever a play is shown.
 - **The Played and Selected pills no longer crowd the deck and episode labels.** The card footer now lets the labels keep their full width, with the pills pinned clear to the side.
 
+- **The Pick 2 explanation is hidden from the About page.** None of the three decks has a multiple-blank Black Card, so the example card and Pick 2 section are commented out rather than deleted, ready to restore if multi-blank cards are ever added.
+
 ## v0.3.1 — 2026-12-11
 
 ### Added
