@@ -2,6 +2,8 @@
  * Trash talk for virtual players, posted to game chat as they
  * play. Lines are picked at random from pools per situation,
  * with a few signature lines for specific names on the roster.
+ * Every line ends with a period, exclamation point, or question
+ * mark, as suitable.
  */
 
 const pick = (lines: readonly string[]): string =>
