@@ -230,6 +230,10 @@ const signatureBySituation: {
     loseRound: ["I gotta have FAITH!"],
     loseGame: ["I gotta have FAITH!"],
   },
+  "Virtual Tooj": {
+    winRound: ["Alright, Hammo!"],
+    loseRound: ["Go fuck your ass."],
+  },
 };
 
 /**
