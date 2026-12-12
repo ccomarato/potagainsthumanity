@@ -14,6 +14,8 @@ import sourceMapSupport from "source-map-support";
 import * as CheckAlive from "./action/initial/check-alive.js";
 import * as CreateLobby from "./action/initial/create-lobby.js";
 import * as RegisterUser from "./action/initial/register-user.js";
+import * as TrashTalk from "./games/rules/trash-talk.js";
+import * as AiAct from "./timeout/ai-act.js";
 import * as ServerConfig from "./config.js";
 import { MassiveDecksError } from "./errors.js";
 import { InvalidLobbyPasswordError } from "./errors/authentication.js";
@@ -207,6 +209,27 @@ async function main(): Promise<void> {
               ? game.startNewRound(state, lobby)
               : {}
             : {};
+        // Virtual players greet a newly joined live player.
+        const greeting = [];
+        if (existing === undefined && TrashTalk.chance(0.5)) {
+          const virtuals = Object.entries(lobby.users).filter(
+            ([, u]) => u.control === "Computer" && u.presence === "Joined",
+          );
+          if (virtuals.length > 0) {
+            const [virtualId, virtual] = virtuals[
+              Math.floor(Math.random() * virtuals.length)
+            ] as [string, (typeof virtuals)[number][1]];
+            greeting.push(
+              AiAct.sayAfter(
+                virtualId,
+                game?.round.id ?? -1,
+                TrashTalk.line(virtual.name, "greet"),
+                1500,
+                4000,
+              ),
+            );
+          }
+        }
         return {
           change: {
             lobby,
@@ -220,6 +243,7 @@ async function main(): Promise<void> {
                 after: config.timeouts.disconnectionGracePeriod,
               },
               ...(unpause.timeouts !== undefined ? unpause.timeouts : []),
+              ...greeting,
             ],
           },
           returnValue: id,

@@ -1,6 +1,7 @@
 import * as Event from "../event.js";
 import * as GameEnded from "../events/game-event/game-ended.js";
 import * as Lobby from "../lobby.js";
+import * as AiAct from "./ai-act.js";
 import type * as Timeout from "../timeout.js";
 
 /**
@@ -49,8 +50,13 @@ export const handle: Timeout.Handler<RoundStart> = (
           events.push(Event.targetAll(GameEnded.of(...winners)));
 
           return {
-            inLobby,
+            lobby: inLobby,
             events,
+            timeouts: AiAct.gameEndTimeouts(
+              inLobby,
+              lobbyGame.rules.houseRules.rando.current,
+              winners,
+            ),
           };
         }
       }

@@ -69,6 +69,36 @@ export const saySituationAfter = (
   after: Math.floor(minMs + Math.random() * (maxMs - minMs)),
 });
 
+/**
+ * Trash talk when the game ends: a winning virtual player gloats,
+ * or a losing one is bitter about it. At most one line.
+ */
+export const gameEndTimeouts = (
+  lobby: Lobby.Lobby,
+  virtuals: string[],
+  winners: string[],
+): Timeout.After[] => {
+  const joined = virtuals.filter(
+    (id) => lobby.users[id]?.presence === "Joined",
+  );
+  const virtualWinner = joined.find((id) => winners.includes(id));
+  if (virtualWinner !== undefined) {
+    if (!TrashTalk.chance(0.85)) {
+      return [];
+    }
+    const name = lobby.users[virtualWinner]?.name ?? virtualWinner;
+    return [
+      sayAfter(virtualWinner, -1, TrashTalk.line(name, "winGame"), 1500, 4000),
+    ];
+  }
+  if (joined.length === 0 || !TrashTalk.chance(0.55)) {
+    return [];
+  }
+  const bitter = pick(joined);
+  const name = lobby.users[bitter]?.name ?? bitter;
+  return [sayAfter(bitter, -1, TrashTalk.line(name, "loseGame"), 1500, 4000)];
+};
+
 /** Schedule a virtual player to say something in game chat. */
 export const sayAfter = (
   user: string,
@@ -289,7 +319,25 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
       if (round.plays.length === 0) {
         return {};
       }
-      const winningPlay = pick(round.plays);
+      // A virtual Head Hobo has taste: plays other players liked
+      // are much more likely to win, and longer, meatier cards get
+      // a small edge. Still random enough to keep everyone honest.
+      const weights = round.plays.map((play) => {
+        const textLength = play.play.reduce(
+          (total, card) => total + card.text.length,
+          0,
+        );
+        return 1 + play.likes.length * 2 + Math.min(textLength, 80) / 80;
+      });
+      let roll = Math.random() * weights.reduce((a, b) => a + b, 0);
+      let winningPlay = round.plays[round.plays.length - 1] as (typeof round.plays)[number];
+      for (let i = 0; i < round.plays.length; i++) {
+        roll -= weights[i] as number;
+        if (roll <= 0) {
+          winningPlay = round.plays[i] as (typeof round.plays)[number];
+          break;
+        }
+      }
       for (const play of round.plays) {
         if (play.likes.length > 0) {
           const player = game.players[play.playedBy];

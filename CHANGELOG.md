@@ -35,6 +35,9 @@ under a version heading when that version is tagged.
 
 - **Virtual players talk trash in game chat.** They mouth off when a round starts, when they play a card, while judging as Head Hobo, after winning or losing a round, when they join a short-handed game, and sometimes when a live player talks in chat. Each name on the roster has its own signature lines mixed in. "Virtual Tooj" also joins the roster of potential virtual players.
 
+- **Virtual players judge with taste.** A virtual Head Hobo no longer picks the winning play purely at random: plays other players liked are much more likely to win, and longer, meatier cards get a small edge.
+- **Virtual players react to the game ending and greet new arrivals.** A winning virtual player gloats on the game-over screen (a losing one is bitter about it), and virtual players sometimes trash-talk a live player who just joined the lobby.
+
 ## v0.3.2 — 2026-12-11
 
 - **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.

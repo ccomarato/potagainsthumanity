@@ -143,6 +143,28 @@ const reply = [
   "I'm rubber, you're glue, and I'm winning.",
 ];
 
+const greet = [
+  "Oh good, fresh meat.",
+  "Welcome to the table. Losing starts shortly.",
+  "Another live one. The Boner Points are mine, but enjoy.",
+  "Pull up a chair. I've been keeping your seat warm and your score low.",
+  "You picked a bad day to join. I'm on a heater.",
+];
+
+const winGame = [
+  "Game over. The trophy is mine, the shame is yours.",
+  "I came, I saw, I took all the Boner Points.",
+  "Tell your friends a computer beat you. Slowly.",
+  "Champion. Put it on my tombstone.",
+];
+
+const loseGame = [
+  "Fine. Take the trophy. I didn't want it anyway.",
+  "This game was rigged from the first shuffle.",
+  "Enjoy it while it lasts. Rematch, cowards.",
+  "I demand a recount of every Boner Point.",
+];
+
 const join = [
   "Fine, I'll save this game. You're welcome.",
   "Heard you needed a real player.",
@@ -158,7 +180,10 @@ export type Situation =
   | "winRound"
   | "loseRound"
   | "reply"
-  | "join";
+  | "join"
+  | "greet"
+  | "winGame"
+  | "loseGame";
 
 const pools: { [s in Situation]: string[] } = {
   roundStart,
@@ -169,6 +194,9 @@ const pools: { [s in Situation]: string[] } = {
   loseRound,
   reply,
   join,
+  greet,
+  winGame,
+  loseGame,
 };
 
 /**
