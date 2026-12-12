@@ -60,7 +60,7 @@ const roundStart = [
 ];
 
 const submit = [
-  "That's the one. You're all fucked.",
+  "That's the one. You're all screwed.",
   "Boner Point incoming.",
   "Played it. Frame it.",
   "You can all go home now.",
