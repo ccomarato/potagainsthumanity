@@ -28,7 +28,6 @@ under a version heading when that version is tagged.
 
 - **AI players get random names.** With the Retard In Boy's Room rule on, the first AI player was always named Retard In Boy's Room, because that name was pinned to the front of the candidate list and the rest were shuffled behind it. All sixteen candidate names now go through the same shuffle, so each AI player added gets a random name from the pool.
 
-- **More random game name words.** "Retarded" joins the adjectives, and "Jones Brothers" and "Retards" join the nouns.
 
 ## v0.3.1 — 2026-12-11
 
