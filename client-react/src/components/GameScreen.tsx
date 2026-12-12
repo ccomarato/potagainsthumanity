@@ -1610,7 +1610,7 @@ function SyncView({
                     <p className="flex-1 text-sm font-bold text-purple-200">
                       {slots > 1
                         ? `Tap ${slots} White Cards in order — the last tap submits automatically. ${selectedIds.length}/${slots} picked.`
-                        : "Tap a White Card to play it — no Submit button needed."}
+                        : "Tap a White Card to play it."}
                     </p>
                     {selectedIds.length > 0 ? (
                       <button
