@@ -36,6 +36,9 @@ export const aiNames = new Set([
   "George Michael",
   "Raymundo",
   "Virtual Tooj",
+  "Diminutive Andrew",
+  "Nicardo Joñez",
+  "The Big Thropper",
 ]);
 
 /**

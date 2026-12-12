@@ -42,6 +42,18 @@ const signature: { [name: string]: string[] } = {
     "Virtual Tooj, real Boner Points.",
     "I'm not even real and I'm beating you.",
   ],
+  "Diminutive Andrew": [
+    "Small stature, enormous Boner Points.",
+    "Diminutive Andrew, maximal results.",
+  ],
+  "Nicardo Joñez": [
+    "Nicardo Joñez, number one with a bullet.",
+    "Order up: one Boner Point, extra Joñez.",
+  ],
+  "The Big Thropper": [
+    "The Big Thropper has arrived. Act accordingly.",
+    "Thropper gonna throp.",
+  ],
   "Retard In Boy's Room": [
     "They let me out of the boy's room for this.",
     "I have been training for this in the boy's room.",
