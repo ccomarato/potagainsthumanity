@@ -4,6 +4,8 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.5.0 — 2026-12-12
+
 - **Fixed #NoHobo players being unable to play every few rounds.** The Head Hobo rotation still ran behind the scenes in #NoHobo games, and when it landed on a live player the server rejected their card as if they were the Head Hobo — tapping did nothing and the round stalled. Everyone can play every round now, as intended.
 
 
@@ -11,9 +13,6 @@ under a version heading when that version is tagged.
 
 
 - **"Boner Points needed to win."** The score-limit setting was labeled "Cards needed to win," which was wrong — you win with Boner Points, not cards. Renamed in the settings, the settings summary, and the in-game change announcement.
-
-
-## v0.5.0 — 2026-12-12
 
 - **New house rule: #NoHobo.** There is no Head Hobo — everyone plays every round, then the players vote with their likes. The most-liked play wins the Boner Point; a tie means nobody scores. Each player gets one vote — spectators can vote too — and can move it until voting closes, which happens when everyone has voted or the judging time limit runs out. #NoHobo can't be combined with Head Hobo's Pick or Head Hobo Choices: turning one on turns the others off, in both the settings and on the server. Games still need at least three players, since a two-player #NoHobo game would tie every round. The rule is described in the About section, and the house rules are now listed in the same order everywhere — Retard in Boy's Room first, Head Hobo's Pick last.
 - **Any live player can enforce the time limit.** Enforcing used to be limited to the Head Hobo and the game owner. Now any live player can enforce it, both while cards are being played and while the round is being judged (or voted on, under #NoHobo, where enforcing closes the vote with the likes that are in).
