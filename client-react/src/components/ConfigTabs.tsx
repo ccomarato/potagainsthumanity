@@ -224,6 +224,24 @@ export function ConfigTabs({
     send({ action: "Configure", change });
   };
 
+  // If the server config moved under us (e.g. virtual players were
+  // added, bumping the version), the patch test fails. Retry once
+  // the fresh config arrives instead of showing a raw error.
+  const [retryOnSync, setRetryOnSync] = useState(false);
+  useEffect(() => {
+    if (lastError?.includes("TestError") && dirty) {
+      setRetryOnSync(true);
+      setExpectedVersion(null);
+    }
+  }, [lastError, dirty]);
+  useEffect(() => {
+    if (retryOnSync && dirty) {
+      setRetryOnSync(false);
+      apply();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config.version, retryOnSync, dirty]);
+
   // Let the parent know about unsaved edits so starting the game
   // can ask whether to apply them first.
   useEffect(() => {
