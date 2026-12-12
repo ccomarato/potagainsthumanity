@@ -85,12 +85,38 @@ export abstract class Deck<C extends Card.BaseCard> {
 }
 
 /**
+ * Call cards drawn recently in any game on this server, newest last.
+ * New games push these to the bottom of the deck so the same prompts
+ * do not keep coming up game after game.
+ */
+const recentCalls: string[] = [];
+const MAX_RECENT_CALLS = 250;
+
+const callKey = (call: Card.Call): string => JSON.stringify(call.parts);
+
+/**
  * A deck for call cards.
  */
 export class Calls extends Deck<Card.Call> {
+  public override draw(cards: number): Card.Call[] {
+    const drawn = super.draw(cards);
+    for (const call of drawn) {
+      recentCalls.push(callKey(call));
+    }
+    if (recentCalls.length > MAX_RECENT_CALLS) {
+      recentCalls.splice(0, recentCalls.length - MAX_RECENT_CALLS);
+    }
+    return drawn;
+  }
+
   public static fromTemplates(template: Iterable<Template<Card.Call>>): Calls {
     const deck = new Calls([], union(template));
     deck.reshuffle();
+    const recent = new Set(recentCalls);
+    const fresh = deck.cards.filter((call) => !recent.has(callKey(call)));
+    const stale = deck.cards.filter((call) => recent.has(callKey(call)));
+    deck.cards.length = 0;
+    deck.cards.push(...fresh, ...stale);
     return deck;
   }
 
