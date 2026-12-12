@@ -8,6 +8,8 @@ under a version heading when that version is tagged.
 
 - **Prompt punctuation stays with the blank.** On a Black Card, the period (or other closing punctuation) after the blank could wrap onto its own line, leaving a lone "." under the card text. Punctuation touching a blank now stays on the same line as the blank.
 
+- **One Season 2 card reworded:** "furburger" is now "a furburger" (Episode 298), so it reads correctly in a sentence.
+
 ## v0.3.2 — 2026-12-11
 
 - **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.
