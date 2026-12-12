@@ -4,6 +4,9 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+- **Starting with unapplied settings asks first.** If the owner changed settings but didn't apply them and then presses Start game, they're asked whether to start with their custom settings (applying them first) or without them. Unsaved edits are also no longer discarded when the settings panel is closed.
+
+
 - **Installed-app polish.** The home-screen icon is now labeled "PoT Against Humanity" instead of "PoT", and launching the installed app shows a branded splash screen for a couple of seconds instead of flashing past before it can be seen.
 
 

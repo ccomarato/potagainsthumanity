@@ -174,10 +174,13 @@ export function ConfigTabs({
   config,
   send,
   lastError,
+  onDirtyChange,
 }: {
   config: PublicConfig;
   send: (action: Record<string, unknown>) => void;
   lastError: string | null;
+  /** Reports unsaved edits (and how to apply them) to the parent. */
+  onDirtyChange?: (dirty: boolean, apply: () => void) => void;
 }) {
   const [tab, setTab] = useState<Tab>("decks");
   const [draft, setDraft] = useState<DraftConfig>(() => draftFromConfig(config));
@@ -220,6 +223,12 @@ export function ConfigTabs({
     setExpectedVersion(String(Number(config.version) + 1));
     send({ action: "Configure", change });
   };
+
+  // Let the parent know about unsaved edits so starting the game
+  // can ask whether to apply them first.
+  useEffect(() => {
+    onDirtyChange?.(dirty, apply);
+  });
 
   const reset = () => {
     setDraft(draftFromConfig(config));
