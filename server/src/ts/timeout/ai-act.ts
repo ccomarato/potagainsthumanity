@@ -152,7 +152,7 @@ export const soloLiveTimeouts = (
   }
   const speaker = pick(joinedVirtuals);
   const name = (live[0] as { name: string }).name;
-  return [
+  const timeouts = [
     sayAfter(
       speaker,
       round,
@@ -161,6 +161,20 @@ export const soloLiveTimeouts = (
       4000,
     ),
   ];
+  // A second virtual player always answers the first.
+  const others = joinedVirtuals.filter((id) => id !== speaker);
+  if (others.length > 0) {
+    timeouts.push(
+      sayAfter(
+        pick(others),
+        round,
+        "Bitch, don't you know that hobos congregate?",
+        4500,
+        7000,
+      ),
+    );
+  }
+  return timeouts;
 };
 
 /** Schedule a virtual player to say something in game chat. */
