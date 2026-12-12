@@ -6,7 +6,7 @@ under a version heading when that version is tagged.
 
 - **The Start button no longer hangs on "Starting…".** If the Start tap never reached the server — a dropped connection, for example — the button stayed disabled on "Starting…" with no way to retry. It now resets after a few seconds if the game has not started, so the owner can tap Start again.
 
-- **One Season 2 card reworded:** "furburger" is now "a furburger" (Episode 298), so it reads correctly in a sentence.
+- **Prompt punctuation stays with the blank.** On a Black Card, the period (or other closing punctuation) after the blank could wrap onto its own line, leaving a lone "." under the card text. Punctuation touching a blank now stays on the same line as the blank.
 
 ## v0.3.2 — 2026-12-11
 
