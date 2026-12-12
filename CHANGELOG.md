@@ -4,6 +4,8 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.4.0 — 2026-12-12
+
 - **The Start button no longer hangs on "Starting…".** If the Start tap never reached the server — a dropped connection, for example — the button stayed disabled on "Starting…" with no way to retry. It now resets after a few seconds if the game has not started, so the owner can tap Start again.
 
 - **Prompt punctuation stays with the blank.** On a Black Card, the period (or other closing punctuation) after the blank could wrap onto its own line, leaving a lone "." under the card text. Punctuation touching a blank now stays on the same line as the blank.
@@ -22,12 +24,12 @@ under a version heading when that version is tagged.
 
 - **Episode tag on White Cards is now bold** as well as italic, so it stands out under the deck name.
 
-- **Computer players are now full players.** With the Retard In Boy's Room rule on, computer players play a random card from their own hand a few seconds into each round (instead of instantly playing the same first card every time), and they take their turn as Head Hobo like anyone else: they pick the Black Card when Head Hobo Choices is on, reveal the plays one at a time, and judge the winner. A game can now run with a single human player plus computer players. Computer players added in settings while a game is already running are dealt in from the next round.
+- **Virtual players are now full players.** With the Retard In Boy's Room rule on, virtual players play a random card from their own hand a few seconds into each round (instead of instantly playing the same first card every time), and they take their turn as Head Hobo like anyone else: they pick the Black Card when Head Hobo Choices is on, reveal the plays one at a time, and judge the winner. A game can now run with a single human player plus virtual players. Virtual players added in settings while a game is already running are dealt in from the next round.
 - Additional random game names were added.
 
-- **Computer players are capped at three per game**, and a game always needs at least one live player: if the last live player leaves, the game ends with the current leader as winner, and if the last live player disconnects, they have 15 minutes to rejoin before the game is automatically ended the same way.
+- **Virtual players are capped at three per game**, and a game always needs at least one live player: if the last live player leaves, the game ends with the current leader as winner, and if the last live player disconnects, they have 15 minutes to rejoin before the game is automatically ended the same way.
 
-- **Virtual players are marked with a small robot icon** on their player tile, and their tile reads "Virtual player" when nothing else applies, so computer players are easy to tell apart from live ones.
+- **Virtual players are marked with a small robot icon** on their player tile, and their tile reads "Virtual player" when nothing else applies, so virtual players are easy to tell apart from live ones.
 
 - **Virtual players join automatically when a game drops below three active players.** If live players leaving or going away would leave a round short-handed, a virtual player joins at the start of the round and announces their arrival in game chat. Once in, they stay for the rest of the game even if the live players return. Their name is picked at random from the usual list, no two virtual players in a game ever share a name, and a virtual player never takes a name that a live player in the game already has.
 
