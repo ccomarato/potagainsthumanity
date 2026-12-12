@@ -252,7 +252,7 @@ export function* topUp(
     const message = ChatMessage.of(
       ai,
       name,
-      `${name} has joined the game because there weren't enough players.`,
+      `${name} has joined the game because there aren't enough players.`,
     );
     inLobby.chat = [...(inLobby.chat ?? []), message].slice(-100);
     yield Event.targetAll(message);
