@@ -4,6 +4,8 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+- **The Start button no longer hangs on "Starting…".** If the Start tap never reached the server — a dropped connection, for example — the button stayed disabled on "Starting…" with no way to retry. It now resets after a few seconds if the game has not started, so the owner can tap Start again.
+
 ## v0.3.2 — 2026-12-11
 
 - **Retired Elm client removed from the repo.** The old Elm client (`client/`) and its `elm-material` submodule are gone; the React client is the only client now. The build no longer tries to fetch the submodule, which was failing on its old SSH address.

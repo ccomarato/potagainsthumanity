@@ -740,6 +740,16 @@ function SyncView({
     if (lastError) setStartPending(false);
   }, [lastError]);
 
+  // If the Start tap never reaches the server (dead socket, dropped
+  // connection), neither the game nor an error arrives and the button
+  // would sit on "Starting…" forever. Reset it after a few seconds so
+  // the owner can tap again once the connection is back.
+  useEffect(() => {
+    if (!startPending) return;
+    const timer = window.setTimeout(() => setStartPending(false), 8000);
+    return () => window.clearTimeout(timer);
+  }, [startPending]);
+
   useEffect(() => {
     setSelectedIds((ids) => ids.filter((id) => handById.has(id)));
   }, [handById]);
