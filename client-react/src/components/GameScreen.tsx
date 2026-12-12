@@ -67,16 +67,20 @@ function RobotIcon() {
   );
 }
 
+// Listed in the same order as the Rules settings and the About
+// section: Retard in Boy's Room first, Head Hobo's Pick last.
 const HOUSE_RULE_NAMES: { [key: string]: string } = {
-  winnersPick: "Head Hobo's Pick",
   rando: "Retard in Boy's Room",
-  packingHeat: "Packing a Blackjack",
+  noHobo: "#NoHobo",
   reboot: "The Crackdown",
-  happyEnding: "Happy Ending",
-  czarChoices: "Head Hobo Choices",
+  packingHeat: "Packing a Blackjack",
   comedyWriter: "Comedy Writer",
   neverHaveIEver: "Never Have I Ever",
+  happyEnding: "Happy Ending",
+  czarChoices: "Head Hobo Choices",
+  winnersPick: "Head Hobo's Pick",
 };
+const HOUSE_RULE_ORDER = Object.keys(HOUSE_RULE_NAMES);
 
 /** The transform on each slot of a call, in slot order. */
 function slotTransforms(call: CallCard): ("UpperCase" | "Capitalize" | undefined)[] {
@@ -497,7 +501,8 @@ function PlayerStrip({
           const user = state.users[id];
           if (!user) return null;
           const player = game?.players[id];
-          const isCzar = round?.czar === id;
+          const noHobo = game?.rules.houseRules.noHobo !== undefined;
+          const isCzar = !noHobo && round?.czar === id;
           const isWinner = game?.winner?.includes(id);
           const dimmed = user.presence === "Left" || user.connection === "Disconnected" || player?.presence === "Away";
           const moderatable =
@@ -616,7 +621,9 @@ function PlayerStrip({
 function ReadOnlySettings({ state }: { state: PublicGame }) {
   const houseRules = Object.entries(state.config.rules.houseRules)
     .filter(([, value]) => value !== undefined && value !== null && value !== false)
-    .map(([key]) => HOUSE_RULE_NAMES[key] ?? key);
+    .map(([key]) => key)
+    .sort((a, b) => HOUSE_RULE_ORDER.indexOf(a) - HOUSE_RULE_ORDER.indexOf(b))
+    .map((key) => HOUSE_RULE_NAMES[key] ?? key);
 
   return (
     <section className="rounded-2xl bg-purple-900/60 p-5 shadow-lg backdrop-blur">
@@ -747,7 +754,8 @@ function SyncView({
 
   const call = round && "call" in round ? round.call : undefined;
   const slots = call ? slotCount(call) : 0;
-  const isCzar = Boolean(myUid && round?.czar === myUid);
+  const noHobo = game?.rules.houseRules.noHobo !== undefined;
+  const isCzar = Boolean(!noHobo && myUid && round?.czar === myUid);
   const inRound = Boolean(myUid && round?.players.includes(myUid));
   const hasSubmitted = Boolean(
     myUid && (submittedIds.length > 0 || (round?.stage === "Playing" && round.played.includes(myUid))),
@@ -997,6 +1005,13 @@ function SyncView({
   };
 
   const likePlay = (playId: string) => {
+    // #NoHobo voting: one like, movable until voting closes.
+    if (noHobo && round?.stage === "Judging") {
+      if (likedIds.includes(playId)) return;
+      setLikedIds([playId]);
+      send({ action: "Like", play: playId });
+      return;
+    }
     if (likedIds.includes(playId) || sync.likeDetail?.liked.includes(playId)) return;
     setLikedIds((ids) => [...ids, playId]);
     send({ action: "Like", play: playId });
@@ -1026,9 +1041,12 @@ function SyncView({
       case "Revealing":
         return isCzar ? "Tap each play to reveal it." : `${nameOf(round.czar)} is revealing the plays.`;
       case "Judging":
+        if (noHobo) return "Vote with your like — the most-liked play wins the Boner Point. A tie means nobody scores.";
         return isCzar ? "Pick the winner and award the Boner Point." : `${nameOf(round.czar)} is choosing the winner.`;
       case "Complete":
-        return `${nameOf(round.winner)} wins the round. Next round starts automatically.`;
+        return round.winner
+          ? `${nameOf(round.winner)} wins the round. Next round starts automatically.`
+          : "Tie — no Boner Point awarded. Next round starts automatically.";
     }
   })();
 
@@ -1142,13 +1160,17 @@ function SyncView({
                   Round {Number(round.id) + 1} · {round.stage}
                 </p>
                 <h2 className="text-xl font-black">
-                  {isCzar ? "★ You are the Head Hobo" : `${nameOf(round.czar)} is the Head Hobo`}
+                  {noHobo
+                    ? "#NoHobo — likes decide"
+                    : isCzar
+                      ? "★ You are the Head Hobo"
+                      : `${nameOf(round.czar)} is the Head Hobo`}
                 </h2>
               </div>
               <StageTimer round={round} stages={game.rules.stages} serverNow={serverNow} dark={isCzar} />
             </div>
             <p className="mt-2 font-bold">{stageInstruction}</p>
-            {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" && (isCzar || privileged) ? (
+            {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" && me?.role === "Player" && me?.control === "Human" ? (
               <button
                 type="button"
                 onClick={() => send({ action: "EnforceTimeLimit", round: round.id, stage: round.stage })}
@@ -1238,8 +1260,12 @@ function SyncView({
                         : round.stage === "Revealing"
                           ? "Revealing plays"
                           : round.stage === "Judging"
-                            ? "Judging plays"
-                            : `${nameOf(round.winner)} takes the Boner Point`}
+                            ? noHobo
+                              ? "Voting"
+                              : "Judging plays"
+                            : round.winner
+                              ? `${nameOf(round.winner)} takes the Boner Point`
+                              : "Tie — no Boner Point"}
                     </p>
                   </div>
                 )}
@@ -1352,11 +1378,19 @@ function SyncView({
                       {play.play ? (
                         <button
                           type="button"
-                          disabled={Boolean(liked || ownPlay)}
+                          disabled={Boolean(ownPlay || (liked && !(noHobo && round.stage === "Judging")))}
                           onClick={() => likePlay(play.id)}
                           className="w-full rounded-xl border border-pink-400/60 px-3 py-2 text-sm font-black text-pink-200 hover:bg-pink-950 disabled:opacity-50"
                         >
-                          {ownPlay ? "Your play" : liked ? "♥ Liked" : "♡ Like"}
+                          {ownPlay
+                            ? "Your play"
+                            : noHobo && round.stage === "Judging"
+                              ? liked
+                                ? "♥ Your vote"
+                                : "♡ Vote"
+                              : liked
+                                ? "♥ Liked"
+                                : "♡ Like"}
                         </button>
                       ) : null}
                     </div>
@@ -1540,7 +1574,14 @@ function SyncView({
               <ul className="mt-3 flex flex-col gap-2">
                 {game.history.map((past) => (
                   <li key={past.id} className="rounded-xl bg-purple-900/60 px-3 py-2">
-                    Round {Number(past.id) + 1} — won by <strong className="text-yellow-300">{nameOf(past.winner)}</strong>
+                    Round {Number(past.id) + 1} —{" "}
+                    {past.winner ? (
+                      <>
+                        won by <strong className="text-yellow-300">{nameOf(past.winner)}</strong>
+                      </>
+                    ) : (
+                      <strong className="text-yellow-300">tie, no Boner Point</strong>
+                    )}
                   </li>
                 ))}
               </ul>

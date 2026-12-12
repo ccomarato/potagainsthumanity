@@ -51,6 +51,7 @@ export interface DraftConfig {
   handSize: number;
   scoreLimit: number | null;
   winnersPick: boolean;
+  noHobo: boolean;
   rando: number;
   packingHeat: boolean;
   reboot: number | null;
@@ -104,6 +105,7 @@ export function draftFromConfig(config: PublicConfig): DraftConfig {
     handSize: config.rules.handSize,
     scoreLimit: config.rules.scoreLimit ?? null,
     winnersPick: hr.winnersPick !== undefined,
+    noHobo: hr.noHobo !== undefined,
     rando: num(rando?.number) ?? 0,
     packingHeat: hr.packingHeat !== undefined,
     reboot: num(reboot?.cost),
@@ -269,6 +271,7 @@ export function buildConfigurePatch(
 
   const hr = config.rules.houseRules;
   ruleToggleOp(ops, "/rules/houseRules/winnersPick", hr.winnersPick !== undefined, draft.winnersPick);
+  ruleToggleOp(ops, "/rules/houseRules/noHobo", hr.noHobo !== undefined, draft.noHobo);
   ruleToggleOp(ops, "/rules/houseRules/packingHeat", hr.packingHeat !== undefined, draft.packingHeat);
   ruleToggleOp(ops, "/rules/houseRules/happyEnding", hr.happyEnding !== undefined, draft.happyEnding);
   ruleToggleOp(ops, "/rules/houseRules/neverHaveIEver", hr.neverHaveIEver !== undefined, draft.neverHaveIEver);

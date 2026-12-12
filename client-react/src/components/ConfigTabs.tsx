@@ -382,6 +382,18 @@ export function ConfigTabs({
               />
             </div>
           ) : null}
+          <CheckRow
+            label="#NoHobo"
+            desc="There is no Head Hobo. Everyone plays every round, then the players vote with their likes — the most-liked play wins the Boner Point, and a tie means nobody scores. Can't be combined with Head Hobo's Pick or Head Hobo Choices."
+            checked={draft.noHobo}
+            onChange={(v) =>
+              update(
+                v
+                  ? { noHobo: true, winnersPick: false, czarChoices: null }
+                  : { noHobo: false },
+              )
+            }
+          />
           {/*
             Packing a Blackjack is hidden: no Pick 2 cards in the decks.
             Restore this toggle if multi-blank cards are ever added.
@@ -463,7 +475,14 @@ export function ConfigTabs({
             desc="At the beginning of the round, the Head Hobo draws multiple Black Cards and chooses one of them, and/or has the choice to write their own."
             checked={draft.czarChoices !== null}
             onChange={(v) =>
-              update({ czarChoices: v ? { numberOfChoices: 3, custom: false } : null })
+              update(
+                v
+                  ? {
+                      czarChoices: { numberOfChoices: 3, custom: false },
+                      noHobo: false,
+                    }
+                  : { czarChoices: null },
+              )
             }
           />
           {draft.czarChoices !== null ? (
@@ -497,7 +516,9 @@ export function ConfigTabs({
             label="Head Hobo's Pick"
             desc="The winner of each round becomes the Head Hobo for the next round."
             checked={draft.winnersPick}
-            onChange={(v) => update({ winnersPick: v })}
+            onChange={(v) =>
+              update(v ? { winnersPick: true, noHobo: false } : { winnersPick: false })
+            }
           />
         </div>
       ) : null}

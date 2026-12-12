@@ -1,7 +1,9 @@
 import { dealWithLostPlayer } from "../action/game-action/set-presence.js";
 import * as Event from "../event.js";
 import * as StageTimerDone from "../events/game-event/stage-timer-done.js";
+import * as CloseVoting from "../games/game/close-voting.js";
 import * as Round from "../games/game/round.js";
+import * as AiAct from "./ai-act.js";
 import type { Stages } from "../games/rules.js";
 import type * as Rules from "../games/rules.js";
 import type * as Lobby from "../lobby.js";
@@ -84,6 +86,28 @@ export const handle: Timeout.Handler<RoundStageTimerDone> = (
     gameRound.timedOut
   ) {
     return {};
+  }
+  // #NoHobo: in Hard mode the voting window closing decides the
+  // round; in Soft mode it waits for a live player to enforce.
+  if (
+    gameRound.stage === "Judging" &&
+    game.rules.houseRules.noHobo !== undefined &&
+    stages.timeLimitMode === "Hard"
+  ) {
+    const closed = CloseVoting.closeVoting(lobby, game, gameRound);
+    return {
+      lobby,
+      events: closed.events,
+      timeouts: [
+        ...closed.timeouts,
+        ...AiAct.voteReactions(
+          lobby,
+          game.rules.houseRules.rando.current,
+          gameRound.id,
+          closed.winner,
+        ),
+      ],
+    };
   }
   const waitingFor = gameRound.waitingFor();
   if (waitingFor === null) {

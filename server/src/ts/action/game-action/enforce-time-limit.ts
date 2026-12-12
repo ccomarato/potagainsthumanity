@@ -7,6 +7,8 @@ import * as change from "../../lobby/change.js";
 import * as Actions from "../actions.js";
 import type { GameAction } from "../game-action.js";
 import type * as Handler from "../handler.js";
+import * as CloseVoting from "../../games/game/close-voting.js";
+import * as AiAct from "../../timeout/ai-act.js";
 import { dealWithLostPlayer } from "./set-presence.js";
 
 /**
@@ -51,13 +53,41 @@ class EnforceTimeLimitAction extends Actions.Implementation<
       // We are done.
       return {};
     }
-    if (auth.uid !== gameRound.czar && auth.uid !== lobby.owner) {
+    // Any live player can enforce the time limit.
+    const enforcer = lobby.users[auth.uid];
+    if (
+      enforcer === undefined ||
+      enforcer.role !== "Player" ||
+      enforcer.presence !== "Joined" ||
+      enforcer.control !== "Human"
+    ) {
       throw new InvalidActionError(
-        "Only the Head Hobo or the game owner can enforce the time limit.",
+        "Only a live player can enforce the time limit.",
       );
     }
     if (!gameRound.timedOut) {
       throw new InvalidActionError("Round stage timer not done.");
+    }
+    // #NoHobo: enforcing during voting closes the vote with
+    // whatever likes are in.
+    if (
+      gameRound.stage === "Judging" &&
+      game.rules.houseRules.noHobo !== undefined
+    ) {
+      const closed = CloseVoting.closeVoting(lobby, game, gameRound);
+      return {
+        lobby,
+        events: closed.events,
+        timeouts: [
+          ...closed.timeouts,
+          ...AiAct.voteReactions(
+            lobby,
+            game.rules.houseRules.rando.current,
+            gameRound.id,
+            closed.winner,
+          ),
+        ],
+      };
     }
     if (gameRound.stage === "Playing") {
       // Enforcing during Playing moves straight to judging (or

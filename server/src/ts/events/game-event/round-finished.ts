@@ -8,7 +8,8 @@ import type * as User from "../../user.js";
  */
 export interface RoundFinished {
   event: "RoundFinished";
-  winner: User.Id;
+  /** Undefined when nobody won the round (#NoHobo tie). */
+  winner?: User.Id;
   playDetails: { [id: string]: PublicRound.PlayDetails };
 }
 

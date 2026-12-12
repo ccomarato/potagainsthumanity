@@ -716,6 +716,9 @@ export const Schema = {
         winnersPick: {
           $ref: "#/definitions/WinnersPick",
         },
+        noHobo: {
+          $ref: "#/definitions/NoHobo",
+        },
       },
       type: "object",
     },
@@ -1124,6 +1127,17 @@ export const Schema = {
     Token: {
       description: "A token that contains the encoded claims of a user.",
       type: "string",
+    },
+    NoHobo: {
+      $ref: "#/definitions/NoHobo_1",
+      description:
+        'Configuration for the "#NoHobo" house rule.\nThere is no Head Hobo: players vote with their likes and the most-liked play wins the round.',
+    },
+    NoHobo_1: {
+      additionalProperties: false,
+      description:
+        'Configuration for the "#NoHobo" house rule.\nThere is no Head Hobo: players vote with their likes and the most-liked play wins the round.',
+      type: "object",
     },
     WinnersPick: {
       $ref: "#/definitions/WinnersPick_1",

@@ -1,4 +1,6 @@
 import * as Event from "../../event.js";
+import * as CloseVoting from "../../games/game/close-voting.js";
+import * as AiAct from "../../timeout/ai-act.js";
 import * as PlayLiked from "../../events/game-event/play-liked.js";
 import type * as Play from "../../games/cards/play.js";
 import type * as Round from "../../games/game/round.js";
@@ -36,6 +38,48 @@ class LikeActions extends Actions.Implementation<
     ) {
       const cRound = lobby.game.round;
       const target = cRound.plays.find((p) => p.id === action.play);
+      // #NoHobo: a like during Judging is a vote. One vote per
+      // player who submitted a play, movable until voting closes;
+      // when everyone has voted, the round is decided.
+      if (
+        lobby.game.rules.houseRules.noHobo !== undefined &&
+        cRound.stage === "Judging"
+      ) {
+        if (
+          target === undefined ||
+          target.playedBy === auth.uid ||
+          !CloseVoting.voters(cRound).has(auth.uid)
+        ) {
+          return {};
+        }
+        for (const play of cRound.plays) {
+          play.likes = play.likes.filter((id) => id !== auth.uid);
+        }
+        target.likes.push(auth.uid);
+        if (CloseVoting.allVoted(cRound)) {
+          const closed = CloseVoting.closeVoting(lobby, lobby.game, cRound);
+          return {
+            lobby,
+            events: [
+              Event.targetAll(PlayLiked.of(action.play)),
+              ...closed.events,
+            ],
+            timeouts: [
+              ...closed.timeouts,
+              ...AiAct.voteReactions(
+                lobby,
+                lobby.game.rules.houseRules.rando.current,
+                cRound.id,
+                closed.winner,
+              ),
+            ],
+          };
+        }
+        return {
+          lobby,
+          events: [Event.targetAll(PlayLiked.of(action.play))],
+        };
+      }
       if (
         target !== undefined &&
         target.playedBy !== auth.uid &&

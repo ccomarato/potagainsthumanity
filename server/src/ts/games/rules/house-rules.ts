@@ -6,6 +6,7 @@ import type {
 } from "../rules.js";
 import type * as CzarChoices from "./czar-choices.js";
 import type * as HappyEnding from "./happy-ending.js";
+import type * as NoHobo from "./no-hobo.js";
 import * as Rando from "./rando.js";
 import type * as WinnersPick from "./winners-pick.js";
 
@@ -21,6 +22,7 @@ export interface HouseRules {
   happyEnding?: HappyEnding.HappyEnding;
   czarChoices?: CzarChoices.CzarChoices;
   winnersPick?: WinnersPick.WinnersPick;
+  noHobo?: NoHobo.NoHobo;
 }
 
 /**
@@ -35,6 +37,7 @@ export interface Public {
   happyEnding?: HappyEnding.HappyEnding;
   czarChoices?: CzarChoices.CzarChoices;
   winnersPick?: WinnersPick.WinnersPick;
+  noHobo?: NoHobo.NoHobo;
 }
 
 export const censor = (houseRules: HouseRules): Public => ({

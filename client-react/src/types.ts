@@ -115,7 +115,7 @@ export interface JudgingRound extends RoundBase {
 export interface CompleteRound extends RoundBase {
   stage: "Complete";
   call: CallCard;
-  winner: UserId;
+  winner?: UserId;
   plays: { [id: string]: { play: ResponseCard[]; playedBy: UserId; likes?: number } };
   playOrder: string[];
 }

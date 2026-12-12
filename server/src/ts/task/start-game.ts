@@ -3,6 +3,7 @@ import wu from "wu";
 import type * as Decks from "../games/cards/decks.js";
 import type * as Source from "../games/cards/source.js";
 import { Game } from "../games/game.js";
+import * as AiAct from "../timeout/ai-act.js";
 import type { Lobby } from "../lobby.js";
 import type { Change } from "../lobby/change.js";
 import type { GameCode } from "../lobby/game-code.js";
@@ -75,7 +76,14 @@ export class StartGame extends Task.TaskBase<Decks.Templates[]> {
     return {
       lobby,
       events,
-      timeouts,
+      timeouts: [
+        ...(timeouts ?? []),
+        ...AiAct.soloLiveTimeouts(
+          lobby,
+          rules.houseRules.rando.current,
+          lobbyGame.round.id,
+        ),
+      ],
     };
   }
 

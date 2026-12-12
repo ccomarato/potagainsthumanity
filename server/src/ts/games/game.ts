@@ -215,13 +215,19 @@ export class Game {
         "Game was allowed to start with too few players to have a czar.",
       );
     }
+    const noHobo = rules.houseRules.noHobo !== undefined;
     const playersInRound = new Set(
       wu(playerOrder).filter((id) =>
-        Game.isPlayerInRound(czar, playerMap, id, users[id] as User.User),
+        Game.isPlayerInRound(
+          noHobo ? undefined : czar,
+          playerMap,
+          id,
+          users[id] as User.User,
+        ),
       ),
     );
     let round: Round.Starting | Round.Playing;
-    if (rules.houseRules.czarChoices === undefined) {
+    if (noHobo || rules.houseRules.czarChoices === undefined) {
       const [call] = gameDecks.calls.draw(1);
       round = new Round.Playing(0, czar, playersInRound, call);
     } else {
@@ -327,10 +333,11 @@ export class Game {
 
     // Set up the new round.
     const roundId = round.id + 1;
+    const noHobo = this.rules.houseRules.noHobo !== undefined;
     const playersInRound = new Set(
       wu(this.playerOrder).filter((id) =>
         Game.isPlayerInRound(
-          czar,
+          noHobo ? undefined : czar,
           this.players,
           id,
           lobby.users[id] as User.User,
@@ -346,7 +353,7 @@ export class Game {
       );
     } else {
       const czarChoices = this.rules.houseRules.czarChoices;
-      if (czarChoices === undefined) {
+      if (noHobo || czarChoices === undefined) {
         const [call] = this.decks.calls.draw(1);
         this.round = new Round.Playing(roundId, czar, playersInRound, call);
       } else {
@@ -410,7 +417,7 @@ export class Game {
   }
 
   private static isPlayerInRound(
-    czar: User.Id,
+    czar: User.Id | undefined,
     players: { [id: string]: Player.Player },
     playerId: User.Id,
     user: User.User,

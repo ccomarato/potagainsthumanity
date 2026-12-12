@@ -463,6 +463,29 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
             </p>
             <ul className="flex flex-col gap-3">
               <li>
+                <p className="font-bold text-white">Retard in Boy&apos;s Room</p>
+                <p>
+                  Adds up to three virtual players, drawn at random from a roster of boners
+                  that includes Retard in Boy&apos;s Room himself. They play cards from their
+                  own hand and take their turn as Head Hobo like anyone else — picking the
+                  Black Card, revealing the plays, and judging the winner with absolutely no
+                  taste. A game always needs at least three players, so if live players leave
+                  or go away and the table gets short-handed, a virtual player will join on
+                  their own and announce themselves in the chat. If one of them wins the game,
+                  all live players go home in a state of everlasting shame.
+                </p>
+              </li>
+              <li>
+                <p className="font-bold text-white">#NoHobo</p>
+                <p>
+                  There is no Head Hobo. Everyone plays every round, and once the plays are
+                  revealed the players vote with their likes. The play with the most likes
+                  wins the Boner Point; if there is a tie, nobody scores. #NoHobo can&apos;t
+                  be combined with Head Hobo&apos;s Pick or Head Hobo Choices — turning one
+                  on turns the others off.
+                </p>
+              </li>
+              <li>
                 <p className="font-bold text-white">The Crackdown</p>
                 <p>
                   At any time, players may trade in Boner Points to discard their hand and draw
@@ -478,19 +501,6 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 </p>
               </li>
               */}
-              <li>
-                <p className="font-bold text-white">Retard in Boy&apos;s Room</p>
-                <p>
-                  Adds up to three virtual players, drawn at random from a roster of boners
-                  that includes Retard in Boy&apos;s Room himself. They play cards from their
-                  own hand and take their turn as Head Hobo like anyone else — picking the
-                  Black Card, revealing the plays, and judging the winner with absolutely no
-                  taste. A game always needs at least three players, so if live players leave
-                  or go away and the table gets short-handed, a virtual player will join on
-                  their own and announce themselves in the chat. If one of them wins the game,
-                  all live players go home in a state of everlasting shame.
-                </p>
-              </li>
               {/*
                 Comedy Writer is hidden for now.
               <li>
@@ -514,6 +524,13 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 </p>
               </li>
               */}
+              <li>
+                <p className="font-bold text-white">Head Hobo Choices</p>
+                <p>
+                  At the beginning of the round, the Head Hobo draws multiple Black Cards and
+                  chooses one of them, and/or has the choice to write their own.
+                </p>
+              </li>
               <li>
                 <p className="font-bold text-white">Head Hobo&apos;s Pick</p>
                 <p>The winner of each round becomes the Head Hobo for the next round.</p>

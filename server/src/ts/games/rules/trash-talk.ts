@@ -166,6 +166,13 @@ const loseGame = [
   "I demand a recount of every Boner Point.",
 ];
 
+const tieRound = [
+  "Democracy has failed you all.",
+  "A tie? Nobody gets the Boner Point. Beautiful.",
+  "The people have spoken, and they said nothing.",
+  "Deadlock. Even the likes couldn't decide.",
+];
+
 const join = [
   "Fine, I'll save this game. You're welcome.",
   "Heard you needed a real player.",
@@ -184,7 +191,8 @@ export type Situation =
   | "join"
   | "greet"
   | "winGame"
-  | "loseGame";
+  | "loseGame"
+  | "tieRound";
 
 const pools: { [s in Situation]: string[] } = {
   roundStart,
@@ -198,6 +206,7 @@ const pools: { [s in Situation]: string[] } = {
   greet,
   winGame,
   loseGame,
+  tieRound,
 };
 
 /** Signature lines that only fit specific situations. */

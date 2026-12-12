@@ -4,6 +4,11 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+- **New house rule: #NoHobo.** There is no Head Hobo — everyone plays every round, then the players vote with their likes. The most-liked play wins the Boner Point; a tie means nobody scores. Each player gets one vote and can move it until voting closes, which happens when everyone has voted or the judging time limit runs out. #NoHobo can't be combined with Head Hobo's Pick or Head Hobo Choices: turning one on turns the others off, in both the settings and on the server. Games still need at least three players, since a two-player #NoHobo game would tie every round. The rule is described in the About section, and the house rules are now listed in the same order everywhere — Retard in Boy's Room first, Head Hobo's Pick last.
+- **Any live player can enforce the time limit.** Enforcing used to be limited to the Head Hobo and the game owner. Now any live player can enforce it, both while cards are being played and while the round is being judged (or voted on, under #NoHobo, where enforcing closes the vote with the likes that are in).
+- **Born to walk alone.** When a game starts with only one live player, or departures leave only one live player at the table, a virtual player always says so in the chat.
+
+
 - **Likes no longer count double.** A like given while plays were being revealed or judged was added to the player's heart total twice — once when given and again when the round was judged. Each like now counts exactly once.
 
 

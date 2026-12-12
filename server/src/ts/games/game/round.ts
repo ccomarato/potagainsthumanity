@@ -96,14 +96,15 @@ export class Complete extends Base<"Complete"> {
 
   public readonly call: Card.Call;
   public readonly plays: StoredPlay.Revealed[];
-  public readonly winner: User.Id;
+  /** Undefined when nobody won the round (#NoHobo tie). */
+  public readonly winner: User.Id | undefined;
 
   public constructor(
     id: Id,
     czar: User.Id,
     call: Card.Call,
     plays: StoredPlay.Revealed[],
-    winner: User.Id,
+    winner: User.Id | undefined,
   ) {
     super();
     this.id = id;
@@ -124,7 +125,7 @@ export class Complete extends Base<"Complete"> {
       czar: this.czar,
       players: Array.from(this.players),
       call: this.call,
-      winner: this.winner,
+      ...(this.winner === undefined ? {} : { winner: this.winner }),
       plays: this.playsObj(),
       playOrder: this.plays.map((play) => play.playedBy),
       startedAt: this.startedAt,
@@ -214,7 +215,14 @@ export class Judging extends Base<"Judging"> implements Timed {
         RoundStageTimerDone.ifEnabled(this, rules.stages),
       ) ?? []),
     ];
-    if (rules.houseRules.rando.current.includes(this.czar)) {
+    if (rules.houseRules.noHobo !== undefined) {
+      // #NoHobo: virtual players vote with their like.
+      for (const ai of rules.houseRules.rando.current) {
+        if (this.plays.some((play) => play.playedBy === ai)) {
+          timeouts.push(AiAct.after(ai, this.id, 2000, 6000));
+        }
+      }
+    } else if (rules.houseRules.rando.current.includes(this.czar)) {
       timeouts.push(AiAct.after(this.czar, this.id, 3000, 7000));
       // The virtual Head Hobo talks trash while judging.
       timeouts.push(
@@ -234,7 +242,7 @@ export class Judging extends Base<"Judging"> implements Timed {
     };
   }
 
-  public advance(winner: User.Id): Complete {
+  public advance(winner: User.Id | undefined): Complete {
     return new Complete(this.id, this.czar, this.call, this.plays, winner);
   }
 

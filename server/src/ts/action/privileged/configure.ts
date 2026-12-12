@@ -65,9 +65,16 @@ function applyHouseRules(
     existing.rando,
     updated.rando,
   );
+  // #NoHobo and the Head Hobo rules cannot coexist: if #NoHobo
+  // is on, Head Hobo's Pick and Head Hobo Choices are off.
+  const houseRules = { ...updated };
+  if (houseRules.noHobo !== undefined) {
+    delete houseRules.winnersPick;
+    delete houseRules.czarChoices;
+  }
   return {
     result: {
-      ...updated,
+      ...houseRules,
       rando: result,
       // Preserve internal house-rule state that the public config
       // deliberately does not carry.
@@ -80,7 +87,7 @@ function applyHouseRules(
                 : { inFinalRound: existing.happyEnding.inFinalRound }),
             },
           }),
-      ...(updated.winnersPick === undefined
+      ...(houseRules.winnersPick === undefined
         ? {}
         : {
             winnersPick: {

@@ -6,6 +6,8 @@ import * as PlayRevealed from "../events/game-event/play-revealed.js";
 import * as PlaySubmitted from "../events/game-event/play-submitted.js";
 import * as RoundFinished from "../events/game-event/round-finished.js";
 import * as Card from "../games/cards/card.js";
+import * as CloseVoting from "../games/game/close-voting.js";
+import * as PlayLiked from "../events/game-event/play-liked.js";
 import * as Play from "../games/cards/play.js";
 import type * as Timeout from "../timeout.js";
 import * as Util from "../util.js";
@@ -97,6 +99,68 @@ export const gameEndTimeouts = (
   const bitter = pick(joined);
   const name = lobby.users[bitter]?.name ?? bitter;
   return [sayAfter(bitter, -1, TrashTalk.line(name, "loseGame"), 1500, 4000)];
+};
+
+/** Trash talk after a #NoHobo tie: nobody got the point. */
+export const tieTimeouts = (
+  lobby: Lobby.Lobby,
+  virtuals: string[],
+  round: number,
+): Timeout.After[] => {
+  const joined = virtuals.filter(
+    (id) => lobby.users[id]?.presence === "Joined",
+  );
+  if (joined.length === 0 || !TrashTalk.chance(0.6)) {
+    return [];
+  }
+  const speaker = pick(joined);
+  const name = lobby.users[speaker]?.name ?? speaker;
+  return [
+    sayAfter(speaker, round, TrashTalk.line(name, "tieRound"), 1500, 4000),
+  ];
+};
+
+/** Reactions to a closed #NoHobo vote. */
+export const voteReactions = (
+  lobby: Lobby.Lobby,
+  virtuals: string[],
+  round: number,
+  winner: string | undefined,
+): Timeout.After[] =>
+  winner === undefined
+    ? tieTimeouts(lobby, virtuals, round)
+    : reactionTimeouts(lobby, virtuals, round, winner);
+
+/**
+ * When exactly one live player remains at a table with virtual
+ * players, one of them always says so.
+ */
+export const soloLiveTimeouts = (
+  lobby: Lobby.Lobby,
+  virtuals: string[],
+  round: number,
+): Timeout.After[] => {
+  const live = Object.values(lobby.users).filter(
+    (u) =>
+      u.control === "Human" && u.presence === "Joined" && u.role === "Player",
+  );
+  const joinedVirtuals = virtuals.filter(
+    (id) => lobby.users[id]?.presence === "Joined",
+  );
+  if (live.length !== 1 || joinedVirtuals.length === 0) {
+    return [];
+  }
+  const speaker = pick(joinedVirtuals);
+  const name = (live[0] as { name: string }).name;
+  return [
+    sayAfter(
+      speaker,
+      round,
+      `You're the only live player, ${name}? Like a hobo, you were born to walk alone!`,
+      2000,
+      4000,
+    ),
+  ];
 };
 
 /** Schedule a virtual player to say something in game chat. */
@@ -309,6 +373,63 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
       };
     }
     case "Judging": {
+      if (game.rules.houseRules.noHobo !== undefined) {
+        // #NoHobo: the virtual player votes with its like, using
+        // the same taste weighting as virtual judging.
+        if (
+          removed ||
+          !round.plays.some((play) => play.playedBy === timeout.user) ||
+          CloseVoting.hasVoted(round, timeout.user)
+        ) {
+          return {};
+        }
+        const candidates = round.plays.filter(
+          (play) => play.playedBy !== timeout.user,
+        );
+        if (candidates.length === 0) {
+          return {};
+        }
+        const weights = candidates.map((play) => {
+          const textLength = play.play.reduce(
+            (total, card) => total + card.text.length,
+            0,
+          );
+          return 1 + Math.min(textLength, 80) / 80;
+        });
+        let roll = Math.random() * weights.reduce((a, b) => a + b, 0);
+        let choice = candidates[candidates.length - 1] as (typeof candidates)[number];
+        for (let i = 0; i < candidates.length; i++) {
+          roll -= weights[i] as number;
+          if (roll <= 0) {
+            choice = candidates[i] as (typeof candidates)[number];
+            break;
+          }
+        }
+        choice.likes.push(timeout.user);
+        if (CloseVoting.allVoted(round)) {
+          const closed = CloseVoting.closeVoting(lobby, game, round);
+          return {
+            lobby,
+            events: [
+              Event.targetAll(PlayLiked.of(choice.id)),
+              ...closed.events,
+            ],
+            timeouts: [
+              ...closed.timeouts,
+              ...voteReactions(
+                lobby,
+                game.rules.houseRules.rando.current,
+                round.id,
+                closed.winner,
+              ),
+            ],
+          };
+        }
+        return {
+          lobby,
+          events: [Event.targetAll(PlayLiked.of(choice.id))],
+        };
+      }
       if (round.czar !== timeout.user) {
         return {};
       }

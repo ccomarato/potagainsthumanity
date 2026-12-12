@@ -53,7 +53,8 @@ export interface PlayWithDetails {
 export interface Complete extends Base {
   stage: "Complete";
   call: Card.Call;
-  winner: User.Id;
+  /** Undefined when nobody won the round (#NoHobo tie). */
+  winner?: User.Id;
   plays: { [id: string]: PlayWithDetails };
   playOrder: Play.Id[];
 }

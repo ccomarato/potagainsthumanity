@@ -7,6 +7,7 @@ import type { Change } from "../../lobby/change.js";
 import type { ServerState } from "../../server-state.js";
 import type * as Timeout from "../../timeout.js";
 import * as AbandonedGame from "../../timeout/abandoned-game.js";
+import * as AiAct from "../../timeout/ai-act.js";
 import type * as User from "../../user.js";
 import type * as Handler from "../handler.js";
 import type { Privileged } from "../privileged.js";
@@ -76,6 +77,16 @@ export const removeUser = (
           game.round.players.has(userId)
             ? game.removeFromRound(userId, server)
             : {},
+        );
+      }
+      // Down to one live player: a virtual player always says so.
+      if (user.role === "Player") {
+        allTimeouts.push(
+        ...AiAct.soloLiveTimeouts(
+          lobby,
+          game.rules.houseRules.rando.current,
+            game.round.id,
+          ),
         );
       }
       if (!humans.some((u) => u.connection === "Connected")) {
