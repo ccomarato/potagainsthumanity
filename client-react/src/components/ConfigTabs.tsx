@@ -358,7 +358,7 @@ export function ConfigTabs({
           </div>
           <CheckRow
             label="Retard in Boy's Room"
-            desc="Every round, the first White Card in the deck will be played as an answer. This play belongs to an AI player named Retard in Boy's Room, and if he wins the game, all players go home in a state of everlasting shame."
+            desc="Adds computer players (up to three) who play cards from their own hand and take their turn as Head Hobo like anyone else. If one of them wins the game, all players go home in a state of everlasting shame."
             checked={draft.rando > 0}
             onChange={(v) => update({ rando: v ? 1 : 0 })}
           />
@@ -368,7 +368,7 @@ export function ConfigTabs({
                 label="AI players"
                 value={draft.rando}
                 min={1}
-                max={10}
+                max={3}
                 onCommit={(v) => update({ rando: v ?? 1 })}
               />
             </div>

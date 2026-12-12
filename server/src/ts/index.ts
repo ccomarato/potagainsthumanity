@@ -188,6 +188,7 @@ async function main(): Promise<void> {
           user.presence = "Joined";
           user.connection = "Connected";
           delete user.leaveReason;
+          delete lobby.humansGoneSince;
         }
         const game = lobby.game;
         if (game !== undefined) {

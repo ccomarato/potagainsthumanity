@@ -1,6 +1,7 @@
 import wu from "wu";
 
 import * as Event from "../event.js";
+import * as AbandonedGame from "./abandoned-game.js";
 import * as ConnectionChanged from "../events/lobby-event/connection-changed.js";
 import type * as Timeout from "../timeout.js";
 import type * as User from "../user.js";
@@ -37,9 +38,26 @@ export const handle: Timeout.Handler<UserDisconnect> = (
         userData.presence !== "Left"
           ? [Event.targetAll(ConnectionChanged.disconnected(id))]
           : [];
+      // If that was the last connected human in a running game,
+      // they have a grace period to rejoin before the game is
+      // automatically ended.
+      const timeouts: Timeout.After[] = [];
+      const game = lobby.game;
+      if (game !== undefined && game.winner === undefined) {
+        const humanConnected = Object.values(lobby.users).some(
+          (u) => u.control === "Human" && u.connection === "Connected",
+        );
+        if (!humanConnected) {
+          if (lobby.humansGoneSince === undefined) {
+            lobby.humansGoneSince = Date.now();
+          }
+          timeouts.push(AbandonedGame.after());
+        }
+      }
       return {
         lobby,
         events,
+        timeouts,
       };
     }
   }

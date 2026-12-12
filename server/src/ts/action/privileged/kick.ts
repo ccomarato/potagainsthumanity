@@ -1,10 +1,12 @@
 import { InvalidActionError } from "../../errors/validation.js";
 import * as Event from "../../event.js";
+import * as GameEnded from "../../events/game-event/game-ended.js";
 import * as PresenceChanged from "../../events/lobby-event/presence-changed.js";
 import type * as Lobby from "../../lobby.js";
 import type { Change } from "../../lobby/change.js";
 import type { ServerState } from "../../server-state.js";
 import type * as Timeout from "../../timeout.js";
+import * as AbandonedGame from "../../timeout/abandoned-game.js";
 import type * as User from "../../user.js";
 import type * as Handler from "../handler.js";
 import type { Privileged } from "../privileged.js";
@@ -54,18 +56,36 @@ export const removeUser = (
   };
 
   const game = lobby.game;
-  if (game !== undefined) {
-    const player = game.players[userId];
-    if (player !== undefined) {
-      addResult(
-        game.round.czar === userId ? game.startNewRound(server, lobby) : {},
-      );
+  if (game !== undefined && game.winner === undefined) {
+    const humans = Object.values(lobby.users).filter(
+      (u) => u.control === "Human",
+    );
+    if (!humans.some((u) => u.presence === "Joined")) {
+      // That was the last live player: a game needs at least one,
+      // so end it now with the current leader(s) as winner.
+      const winners = game.end();
+      allEvents.push(Event.targetAll(GameEnded.of(...winners)));
+    } else {
+      const player = game.players[userId];
+      if (player !== undefined) {
+        addResult(
+          game.round.czar === userId ? game.startNewRound(server, lobby) : {},
+        );
 
-      addResult(
-        game.round.players.has(userId)
-          ? game.removeFromRound(userId, server)
-          : {},
-      );
+        addResult(
+          game.round.players.has(userId)
+            ? game.removeFromRound(userId, server)
+            : {},
+        );
+      }
+      if (!humans.some((u) => u.connection === "Connected")) {
+        // Live players remain but none are connected: start the
+        // grace period before the game is automatically ended.
+        if (lobby.humansGoneSince === undefined) {
+          lobby.humansGoneSince = Date.now();
+        }
+        allTimeouts.push(AbandonedGame.after());
+      }
     }
   }
 

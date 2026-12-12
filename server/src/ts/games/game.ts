@@ -236,6 +236,25 @@ export class Game {
     };
   }
 
+  /**
+   * End the game now, declaring the current leader(s) the winner.
+   */
+  public end(): User.Id[] {
+    let max = 0;
+    const winners: User.Id[] = [];
+    for (const [id, player] of Object.entries(this.players)) {
+      if (player.score > max) {
+        max = player.score;
+        winners.length = 0;
+      }
+      if (player.score === max) {
+        winners.push(id);
+      }
+    }
+    this.winner = winners;
+    return winners;
+  }
+
   public public(): Public {
     return {
       round: this.round.public(),

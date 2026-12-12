@@ -212,6 +212,7 @@ export class SocketManager {
               const user = lobby.users[uid] as User.User;
               const wasDisconnected = user.connection === "Disconnected";
               user.connection = "Connected";
+              delete lobby.humansGoneSince;
               return {
                 lobby,
                 events: [

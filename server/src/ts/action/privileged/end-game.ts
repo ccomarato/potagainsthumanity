@@ -30,18 +30,7 @@ class EndGameActions extends Actions.Implementation<
       // just forget it.
       return {};
     }
-    let max = 0;
-    const winners = [];
-    for (const [id, player] of Object.entries(lobby.game.players)) {
-      if (player.score > max) {
-        max = player.score;
-        winners.length = 0;
-      }
-      if (player.score === max) {
-        winners.push(id);
-      }
-    }
-    lobby.game.winner = winners;
+    const winners = lobby.game.end();
     return {
       lobby,
       events: [Event.targetAll(GameEnded.of(...winners))],

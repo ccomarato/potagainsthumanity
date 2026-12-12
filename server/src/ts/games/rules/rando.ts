@@ -8,7 +8,7 @@ import * as Util from "../../util.js";
 /**
  * The maximum number of AI players allowed in a single game.
  */
-const max = 10;
+export const max = 3;
 
 /**
  * The default name for an AI.
@@ -56,7 +56,7 @@ export interface Public {
    * The number of AI players to add to the game.
    * @TJS-type integer
    * @minimum 1
-   * @maximum 10
+   * @maximum 3
    */
   number: number;
 }
@@ -140,7 +140,7 @@ export function* change(
   config: Rando,
   changeTo?: Public,
 ): Iterable<Event.Distributor> {
-  const want = changeTo !== undefined ? changeTo.number : 0;
+  const want = Math.min(changeTo !== undefined ? changeTo.number : 0, max);
   const have = config.current.length;
   if (want === have) {
     return null;

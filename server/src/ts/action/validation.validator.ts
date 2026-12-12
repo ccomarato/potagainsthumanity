@@ -729,7 +729,7 @@ export const Schema = {
       properties: {
         number: {
           description: "The number of AI players to add to the game.",
-          maximum: 10,
+          maximum: 3,
           minimum: 1,
           type: "number",
         },

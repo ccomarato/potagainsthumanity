@@ -22,6 +22,12 @@ export interface Lobby {
   owner: User.Id;
   config: Config.Config;
   game?: Game.Game;
+  /**
+   * When the last connected human disconnected during a game.
+   * If nobody rejoins within the grace period, the game is
+   * automatically ended. Internal; not shown to clients.
+   */
+  humansGoneSince?: number;
   errors: Errors.Details[];
   chat?: ChatMessage[];
 }
