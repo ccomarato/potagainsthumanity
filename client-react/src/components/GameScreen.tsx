@@ -242,6 +242,9 @@ export function GameScreen({
     onLeave();
   };
 
+  const headerMe = myUid ? sync?.state.users[myUid] : undefined;
+  const headerMyPlayer = myUid ? sync?.state.game?.players[myUid] : undefined;
+  const headerPrivileged = headerMe?.privilege === "Privileged";
   const gameActive = Boolean(sync?.state.game && !sync.state.game.winner);
   const effectiveShowSettings = showSettings ?? !gameActive;
 
@@ -314,6 +317,59 @@ export function GameScreen({
             </button>
           </div>
         </div>
+        {headerMe ? (
+          <div className="flex flex-wrap gap-2">
+            {headerMyPlayer ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const nextPresence = headerMyPlayer.presence === "Away" ? "Active" : "Away";
+                  if (
+                    nextPresence === "Away" &&
+                    !window.confirm("Mark yourself away? The game will continue without you this round.")
+                  ) {
+                    return;
+                  }
+                  send({ action: "SetPresence", presence: nextPresence });
+                }}
+                className="rounded-lg border border-purple-500 px-2.5 py-1 text-xs font-bold text-purple-100 hover:bg-purple-800"
+              >
+                {headerMyPlayer.presence === "Away" ? "I'm back" : "Mark me away"}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              disabled={Boolean(sync?.state.config.audienceMode && !headerPrivileged)}
+              onClick={() => {
+                const nextRole = headerMe.role === "Player" ? "Spectator" : "Player";
+                if (
+                  nextRole === "Spectator" &&
+                  sync?.state.game &&
+                  !window.confirm("Spectate instead? You will leave the current game and lose your hand and score.")
+                ) {
+                  return;
+                }
+                send({ action: "SetUserRole", role: nextRole });
+              }}
+              className="rounded-lg border border-purple-500 px-2.5 py-1 text-xs font-bold text-purple-100 hover:bg-purple-800 disabled:opacity-50"
+            >
+              {headerMe.role === "Player" ? "Spectate" : "Join as player"}
+            </button>
+            {headerPrivileged ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm("End the game now? The current score leader will be declared the winner.")) {
+                    send({ action: "EndGame" });
+                  }
+                }}
+                className="rounded-lg border border-red-400/60 px-2.5 py-1 text-xs font-bold text-red-200 hover:bg-red-950"
+              >
+                End game
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </header>
 
       {sync ? (
@@ -1522,50 +1578,6 @@ function SyncView({
               ) : null}
             </div>
           ) : null}
-
-          <div className="flex flex-wrap gap-2">
-            {myPlayer ? (
-              <button
-                type="button"
-                onClick={() => {
-                  const nextPresence = myPlayer.presence === "Away" ? "Active" : "Away";
-                  if (
-                    nextPresence === "Away" &&
-                    !window.confirm("Mark yourself away? The game will continue without you this round.")
-                  ) {
-                    return;
-                  }
-                  send({ action: "SetPresence", presence: nextPresence });
-                }}
-                className="rounded-xl border border-purple-500 px-4 py-2 text-sm font-bold text-purple-100 hover:bg-purple-800"
-              >
-                {myPlayer.presence === "Away" ? "I'm back" : "Mark me away"}
-              </button>
-            ) : null}
-            {me ? (
-              <button
-                type="button"
-                disabled={Boolean(state.config.audienceMode && !privileged)}
-                onClick={toggleRole}
-                className="rounded-xl border border-purple-500 px-4 py-2 text-sm font-bold text-purple-100 hover:bg-purple-800 disabled:opacity-50"
-              >
-                {me.role === "Player" ? "Spectate" : "Join as player"}
-              </button>
-            ) : null}
-            {privileged ? (
-              <button
-                type="button"
-                onClick={() => {
-                  if (window.confirm("End the game now? The current score leader will be declared the winner.")) {
-                    send({ action: "EndGame" });
-                  }
-                }}
-                className="rounded-xl border border-red-400/60 px-4 py-2 text-sm font-bold text-red-200 hover:bg-red-950"
-              >
-                End game
-              </button>
-            ) : null}
-          </div>
 
           {game.history.length > 0 ? (
             <details className="rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200">
