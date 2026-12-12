@@ -433,6 +433,8 @@ const PREDEFINED_NAMES = [
   "Water Pie",
   "Barbecued Lemonade",
   "Creamix Horns",
+  "Heathens & Racists",
+  "Sinners & Fuckers",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */
