@@ -521,6 +521,30 @@ export function useGameSocket(
     return () => window.clearInterval(timer);
   }, []);
 
+  // Returning to the app after switching away: the socket may
+  // have died while backgrounded without the client noticing, so
+  // the screen shows a stale game. Force a fresh connection (and
+  // Sync) whenever we come back to the foreground stale.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      const socket = socketRef.current;
+      if (
+        !socket ||
+        socket.readyState !== WebSocket.OPEN ||
+        Date.now() - lastInboundRef.current > 20000
+      ) {
+        resync();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [resync]);
+
   useEffect(() => {
     if (!gameCode || !token) {
       setStatus("closed");
