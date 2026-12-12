@@ -146,6 +146,12 @@ const loseRound = [
   "Fine. Even a broken clock wins a round sometimes.",
 ];
 
+/** Rare losing lines, kept special by showing up seldom. */
+const rareLoseRound = [
+  "That's some Jones Brothers Bullshit!",
+  "That's the very definition of JBBS.",
+];
+
 const reply = [
   "Big talk from someone losing to a computer.",
   "Say that again when you're winning.",
@@ -242,6 +248,9 @@ const signatureBySituation: {
  * they stay special instead of wearing out.
  */
 export const line = (name: string, situation: Situation): string => {
+  if (situation === "loseRound" && chance(0.08)) {
+    return pick(rareLoseRound);
+  }
   const own = [
     ...(signature[name] ?? []),
     ...(signatureBySituation[name]?.[situation] ?? []),

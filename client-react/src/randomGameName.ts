@@ -276,6 +276,7 @@ const NOUNS = [
   "Idiots",
   "Imposters",
   "Insults",
+  "JBBS",
   "Jackasses",
   "Jagoffs",
   "Japanese",
