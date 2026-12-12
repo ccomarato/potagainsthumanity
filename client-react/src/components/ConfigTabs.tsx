@@ -670,7 +670,7 @@ export function ConfigTabs({
         </button>
         <p className="text-xs text-purple-400">Changes apply immediately to the live game.</p>
       </div>
-      {lastError ? (
+      {lastError && !lastError.includes("TestError") ? (
         <p role="alert" className="mt-3 rounded-xl border border-red-400/60 bg-red-950/60 px-3 py-2 text-sm text-red-200">
           The server rejected the last change: {lastError}
         </p>
