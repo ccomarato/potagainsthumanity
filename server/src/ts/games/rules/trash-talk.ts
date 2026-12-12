@@ -172,10 +172,16 @@ const pools: { [s in Situation]: string[] } = {
 
 /**
  * Pick a trash-talk line for a virtual player in a situation.
- * Signature lines for their name are mixed into the pool.
+ * Signature lines for their name show up only occasionally, so
+ * they stay special instead of wearing out.
  */
-export const line = (name: string, situation: Situation): string =>
-  pick([...pools[situation], ...(signature[name] ?? [])]);
+export const line = (name: string, situation: Situation): string => {
+  const own = signature[name] ?? [];
+  if (own.length > 0 && chance(0.15)) {
+    return pick(own);
+  }
+  return pick(pools[situation]);
+};
 
 /** Roll a probability, e.g. chance(0.35) is true 35% of the time. */
 export const chance = (probability: number): boolean =>
