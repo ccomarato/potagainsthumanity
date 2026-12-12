@@ -17,7 +17,7 @@ configuration:
     username: whiplashpntz
     passwordSecretRef: dockerio-password
 template:
-  revisionSuffix: v0-5-0-21
+  revisionSuffix: v0-5-0-22
   containers:
   - name: server
     image: whiplashpntz/potagainsthumanity:server-0.5.0

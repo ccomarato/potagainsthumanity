@@ -308,17 +308,8 @@ export function GameScreen({
             >
               {effectiveShowSettings ? "Hide settings" : "Settings"}
             </button>
-            <button
-              type="button"
-              onClick={handleLeave}
-              className="rounded-lg border border-red-400/60 px-2.5 py-1 text-xs font-bold text-red-200 hover:bg-red-950"
-            >
-              Leave
-            </button>
-          </div>
-        </div>
-        {headerMe ? (
-          <div className="flex flex-wrap gap-2">
+            {headerMe ? (
+              <>
             {headerMyPlayer ? (
               <button
                 type="button"
@@ -355,6 +346,13 @@ export function GameScreen({
             >
               {headerMe.role === "Player" ? "Spectate" : "Join as player"}
             </button>
+            <button
+              type="button"
+              onClick={handleLeave}
+              className="rounded-lg border border-red-400/60 px-2.5 py-1 text-xs font-bold text-red-200 hover:bg-red-950"
+            >
+              Leave game
+            </button>
             {headerPrivileged ? (
               <button
                 type="button"
@@ -368,8 +366,10 @@ export function GameScreen({
                 End game
               </button>
             ) : null}
+              </>
+            ) : null}
           </div>
-        ) : null}
+        </div>
       </header>
 
       {sync ? (
