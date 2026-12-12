@@ -427,6 +427,28 @@ export function GameScreen({
         <ChatPanel messages={chatMessages} myUid={myUid} send={send} />
       ) : null}
 
+        {(sync?.state.game?.history ?? []).length > 0 ? (
+          <details className="rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200">
+            <summary className="cursor-pointer font-black text-purple-100">
+              Round history ({(sync?.state.game?.history ?? []).length})
+            </summary>
+            <ul className="mt-3 flex flex-col gap-2">
+              {(sync?.state.game?.history ?? []).map((past) => (
+                <li key={past.id} className="rounded-xl bg-purple-900/60 px-3 py-2">
+                  Round {Number(past.id) + 1} —{" "}
+                  {past.winner ? (
+                    <>
+                      won by <strong className="text-yellow-300">{(sync?.state.users[past.winner]?.name ?? past.winner)}</strong>
+                    </>
+                  ) : (
+                    <strong className="text-yellow-300">tie, no Boner Point</strong>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+
       {isOwner ? (
         <details className="rounded-2xl bg-purple-950/60 p-4 text-xs text-purple-300">
           <summary className="cursor-pointer font-bold text-purple-200">Connection details</summary>
@@ -1214,7 +1236,7 @@ function SyncView({
           )}
         </section>
       ) : round ? (
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-2">
           <div
             className={`rounded-2xl p-4 shadow-xl backdrop-blur ${
               isCzar ? "bg-yellow-300 text-purple-950" : "bg-[#290062]/85 text-white"
@@ -1589,27 +1611,6 @@ function SyncView({
             </div>
           ) : null}
 
-          {game.history.length > 0 ? (
-            <details className="rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200">
-              <summary className="cursor-pointer font-black text-purple-100">
-                Round history ({game.history.length})
-              </summary>
-              <ul className="mt-3 flex flex-col gap-2">
-                {game.history.map((past) => (
-                  <li key={past.id} className="rounded-xl bg-purple-900/60 px-3 py-2">
-                    Round {Number(past.id) + 1} —{" "}
-                    {past.winner ? (
-                      <>
-                        won by <strong className="text-yellow-300">{nameOf(past.winner)}</strong>
-                      </>
-                    ) : (
-                      <strong className="text-yellow-300">tie, no Boner Point</strong>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
         </section>
       ) : null}
 
