@@ -8,6 +8,11 @@ under a version heading when that version is tagged.
 
 - **Season 2 deck response reworded.** "like a drunk, horny Gandhi" (Episode 461) now reads "behaving like a drunk, horny Gandhi".
 
+- **Stage timer is readable on the yellow Head Hobo banner.** The timer used pale yellow text on the yellow banner, so the countdown could not be read. It now uses deep purple on the yellow banner (and keeps its old colors on the purple banner).
+- **Long words no longer run off White Cards.** A long unbroken word such as a domain name now wraps inside the card instead of overflowing its edge.
+- **Played answers now honor the Capitalize transform.** The game ignored the transform on a call's blank when showing played cards, so an answer played into a Capitalize blank stayed lowercase. The played card now shows the answer capitalized (or uppercased, for UpperCase blanks) wherever a play is shown.
+- **The Played and Selected pills no longer crowd the deck and episode labels.** The card footer now lets the labels keep their full width, with the pills pinned clear to the side.
+
 ## v0.3.1 — 2026-12-11
 
 ### Added

@@ -26,21 +26,28 @@ export function StageTimer({
   round,
   stages,
   serverNow,
+  dark = false,
 }: {
   round: PublicRound;
   stages: Stages;
   serverNow: number | null;
+  /**
+   * Dark text on a light background (the yellow Head Hobo banner).
+   * The default light text is unreadable there.
+   */
+  dark?: boolean;
 }) {
   const duration = stageDurationSeconds(round.stage, stages);
 
+  const softText = dark ? "text-purple-900" : "text-purple-200";
   if (round.stage === "Complete") {
-    return <span className="text-sm text-purple-200">Round over</span>;
+    return <span className={`text-sm ${softText}`}>Round over</span>;
   }
   if (duration === undefined) {
-    return <span className="text-sm text-purple-200">No time limit</span>;
+    return <span className={`text-sm ${softText}`}>No time limit</span>;
   }
   if (serverNow === null) {
-    return <span className="text-sm text-purple-200">Waiting for clock…</span>;
+    return <span className={`text-sm ${softText}`}>Waiting for clock…</span>;
   }
 
   const totalMs = duration * 1000;
@@ -51,16 +58,20 @@ export function StageTimer({
 
   return (
     <div className="flex items-center gap-2">
-      <div className="h-2 w-24 overflow-hidden rounded-full bg-purple-900">
+      <div
+        className={`h-2 w-24 overflow-hidden rounded-full ${dark ? "bg-purple-950/25" : "bg-purple-900"}`}
+      >
         <div
-          className={`h-full rounded-full ${overtime ? "bg-red-400" : "bg-yellow-300"}`}
+          className={`h-full rounded-full ${overtime ? "bg-red-600" : dark ? "bg-purple-950" : "bg-yellow-300"}`}
           style={{ width: `${fraction * 100}%` }}
         />
       </div>
-      <span className={`font-mono text-sm font-bold ${overtime ? "text-red-300" : "text-yellow-200"}`}>
+      <span
+        className={`font-mono text-sm font-bold ${overtime ? (dark ? "text-red-700" : "text-red-300") : dark ? "text-purple-950" : "text-yellow-200"}`}
+      >
         {overtime ? "Time up" : formatRemaining(remainingMs)}
       </span>
-      {round.timedOut ? <span className="text-xs text-purple-300">(timed out)</span> : null}
+      {round.timedOut ? <span className={`text-xs ${dark ? "text-purple-900" : "text-purple-300"}`}>(timed out)</span> : null}
     </div>
   );
 }

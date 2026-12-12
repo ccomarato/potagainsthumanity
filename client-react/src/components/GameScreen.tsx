@@ -52,6 +52,26 @@ const HOUSE_RULE_NAMES: { [key: string]: string } = {
   neverHaveIEver: "Never Have I Ever",
 };
 
+/** The transform on each slot of a call, in slot order. */
+function slotTransforms(call: CallCard): ("UpperCase" | "Capitalize" | undefined)[] {
+  const transforms: ("UpperCase" | "Capitalize" | undefined)[] = [];
+  for (const line of call.parts) {
+    for (const part of line) {
+      if (typeof part === "object" && !("text" in part)) {
+        transforms.push(part.transform);
+      }
+    }
+  }
+  return transforms;
+}
+
+/** Apply a slot's transform to the response played into it. */
+function applySlotTransform(text: string, transform: "UpperCase" | "Capitalize" | undefined): string {
+  if (transform === "UpperCase") return text.toUpperCase();
+  if (transform === "Capitalize") return text.charAt(0).toUpperCase() + text.slice(1);
+  return text;
+}
+
 function sourceLabel(card: ResponseCard): string {
   const source = card.source as { source?: unknown; id?: unknown };
   if (source.source === "Custom") return "Comedy Writer";
@@ -617,16 +637,16 @@ function ResponseCardView({
 }) {
   const content = (
     <>
-      <span className={`block text-left font-black leading-snug text-purple-950 ${compact ? "min-h-16 text-sm" : "min-h-20 text-base"}`}>
+      <span className={`block break-words text-left font-black leading-snug text-purple-950 ${compact ? "min-h-16 text-sm" : "min-h-20 text-base"}`}>
         {card.text || <span className="italic text-purple-500">Blank card — write your own</span>}
       </span>
-      <span className="mt-3 flex items-start justify-between gap-2 text-[10px] font-bold uppercase tracking-wide text-purple-500">
-        <span className="flex flex-col leading-tight">
-          <span>{sourceLabel(card)}</span>
-          {card.episode !== undefined ? <span className="italic">Episode {card.episode}</span> : null}
+      <span className="mt-3 flex flex-wrap items-start justify-between gap-x-2 gap-y-1 text-[10px] font-bold uppercase tracking-wide text-purple-500">
+        <span className="flex min-w-0 flex-1 flex-col leading-tight">
+          <span className="whitespace-nowrap">{sourceLabel(card)}</span>
+          {card.episode !== undefined ? <span className="whitespace-nowrap italic">Episode {card.episode}</span> : null}
         </span>
-        {submitted ? <span className="rounded-full bg-green-600 px-2 py-0.5 text-white">Played</span> : null}
-        {selected ? <span className="rounded-full bg-yellow-300 px-2 py-0.5 text-purple-950">Selected</span> : null}
+        {submitted ? <span className="shrink-0 rounded-full bg-green-600 px-2 py-0.5 text-white">Played</span> : null}
+        {selected ? <span className="shrink-0 rounded-full bg-yellow-300 px-2 py-0.5 text-purple-950">Selected</span> : null}
       </span>
     </>
   );
@@ -941,7 +961,7 @@ function SyncView({
                   {isCzar ? "★ You are the Head Hobo" : `${nameOf(round.czar)} is the Head Hobo`}
                 </h2>
               </div>
-              <StageTimer round={round} stages={game.rules.stages} serverNow={serverNow} />
+              <StageTimer round={round} stages={game.rules.stages} serverNow={serverNow} dark={isCzar} />
             </div>
             <p className="mt-2 font-bold">{stageInstruction}</p>
             {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" && (isCzar || privileged) ? (
@@ -1007,7 +1027,14 @@ function SyncView({
                     const card = hasSubmitted ? submittedCards[index] : selectedCards[index];
                     return card ? (
                       <div key={card.id} className="flex-1">
-                        <ResponseCardView card={card} selected={!hasSubmitted} submitted={hasSubmitted} />
+                        <ResponseCardView
+                          card={{
+                            ...card,
+                            text: applySlotTransform(card.text, call ? slotTransforms(call)[index] : undefined),
+                          }}
+                          selected={!hasSubmitted}
+                          submitted={hasSubmitted}
+                        />
                       </div>
                     ) : (
                       <div
@@ -1102,8 +1129,15 @@ function SyncView({
                   <article key={play.id} className="min-w-0 rounded-3xl bg-purple-900/60 p-2 shadow-xl backdrop-blur sm:p-3">
                     {play.play ? (
                       <div className="flex flex-col gap-2">
-                        {play.play.map((card) => (
-                          <ResponseCardView key={card.id} card={card} compact />
+                        {play.play.map((card, cardIndex) => (
+                          <ResponseCardView
+                            key={card.id}
+                            card={{
+                              ...card,
+                              text: applySlotTransform(card.text, call ? slotTransforms(call)[cardIndex] : undefined),
+                            }}
+                            compact
+                          />
                         ))}
                       </div>
                     ) : (
@@ -1160,8 +1194,15 @@ function SyncView({
                     className={`min-w-0 rounded-3xl p-2 shadow-xl sm:p-3 ${winning ? "bg-yellow-300 ring-4 ring-yellow-100" : "bg-purple-900/60"}`}
                   >
                     <div className="flex flex-col gap-2">
-                      {details.play.map((card) => (
-                        <ResponseCardView key={card.id} card={card} compact />
+                      {details.play.map((card, cardIndex) => (
+                        <ResponseCardView
+                          key={card.id}
+                          card={{
+                            ...card,
+                            text: applySlotTransform(card.text, call ? slotTransforms(call)[cardIndex] : undefined),
+                          }}
+                          compact
+                        />
                       ))}
                     </div>
                     <p className={`mt-3 font-black ${winning ? "text-purple-950" : "text-white"}`}>
