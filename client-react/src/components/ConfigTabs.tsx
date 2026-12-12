@@ -374,7 +374,7 @@ export function ConfigTabs({
           {draft.rando > 0 ? (
             <div className="pl-6">
               <NumberField
-                label="AI players"
+                label="Virtual players"
                 value={draft.rando}
                 min={1}
                 max={3}
