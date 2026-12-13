@@ -96,6 +96,7 @@ const ADJECTIVES = [
   "Menacing",
   "Miserable",
   "Moist",
+  "Montezuma's",
   "Muddy",
   "Musical",
   "Naked",
@@ -254,7 +255,6 @@ const NOUNS = [
   "Feathers",
   "Ferrets",
   "Flamingos",
-  "French",
   "Gibbons",
   "Gobblers",
   "Goblins",
@@ -435,6 +435,7 @@ const PREDEFINED_NAMES = [
   "Creamix Horns",
   "Heathens & Racists",
   "Sinners & Fuckers",
+  "Throat Donuts",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */
