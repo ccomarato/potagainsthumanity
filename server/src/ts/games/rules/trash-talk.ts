@@ -273,6 +273,9 @@ const signatureBySituation: {
       "Simplicity is the key to success.",
     ],
   },
+  "The Big Thropper": {
+    winRound: ["I can have it!"],
+  },
 };
 
 /**
