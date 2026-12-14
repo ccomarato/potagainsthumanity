@@ -373,7 +373,7 @@ export const line = (
       ...(signatureBySituation[name]?.[situation] ?? []),
     ];
     chosen =
-      own.length > 0 && chance(name === "Pope Leo XIV" ? 0.4 : 0.15)
+      own.length > 0 && chance(name === "Pope Leo XIV" || name === "Dave Mustaine" ? 0.4 : 0.15)
         ? pickFresh(own)
         : pickFresh(pools[situation]);
   }
@@ -392,7 +392,11 @@ export const line = (
  */
 export const chanceFor = (name: string, probability: number): boolean =>
   chance(
-    name === "Pope Leo XIV" ? Math.min(0.9, probability * 2.5) : probability,
+    name === "Pope Leo XIV"
+      ? Math.min(0.9, probability * 2.5)
+      : name === "Dave Mustaine"
+        ? Math.min(0.9, probability * 2)
+        : probability,
   );
 
 /** Roll a probability, e.g. chance(0.35) is true 35% of the time. */
