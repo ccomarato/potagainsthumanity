@@ -213,7 +213,7 @@
       ["How did the Allies defeat the Nazis in WWII? ", {transform: "Capitalize"}, "."],
     ],
     [
-      ["The lame stream media doesn't want you to know about ", {}, " but it's REAL!"],
+      ["The lame stream media doesn't want you to know about ", {}, " but it's real!"],
     ],
     [
       ["With a VIP wristband you get to see the concert, plus you are entitled to ", {}, "."],
@@ -228,7 +228,7 @@
       ["", {transform: "Capitalize"}, " and driving don't mix."],
     ],
     [
-      ["What WOULDN'T Jesus do? ", {transform: "Capitalize"}, "."],
+      ["What ", {text: "wouldn’t", style: "Em"}, " Jesus do? ", {transform: "Capitalize"}, "."],
     ],
     [
       ["In my family, Dad did the cooking, and Mom took care of ", {}, "."],

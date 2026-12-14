@@ -168,7 +168,12 @@ export const soloLiveTimeouts = (
   const others = joinedVirtuals.filter((id) => id !== speaker);
   if (others.length > 0) {
     const speakerName = (lobby.users[speaker] as { name: string }).name;
-    const firstName = speakerName.split(" ")[0];
+    // Address the speaker by name; "Diminutive" is a descriptor,
+    // not Andrew's first name.
+    const firstName =
+      speakerName === "Diminutive Andrew"
+        ? "Andrew"
+        : speakerName.split(" ")[0];
     timeouts.push(
       sayAfter(
         pick(others),

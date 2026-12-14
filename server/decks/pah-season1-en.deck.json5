@@ -210,7 +210,7 @@
       ["It’s a pity that kids these days are all getting involved with ", {}, "."],
     ],
     [
-      ["It's MY sleepover and I say we all have to try ", {}, "."],
+      ["It's my sleepover and I say we all have to try ", {}, "."],
     ],
     [
       ["I told my mom I'd take care of ", {}, " at Christmas this year."],
@@ -267,10 +267,10 @@
       ["When I said I want to take our relationship to the next level, I meant that I want our relationship to include ", {}, "."],
     ],
     [
-      ["Are you SURE I was responsible for ", {}, "? I don't remember that at all!"],
+      ["Are you sure I was responsible for ", {}, "? I don't remember that at all!"],
     ],
     [
-      ["Skip the jewelry next Valentine's Day! She'll appreciate ", {}, " SO much more."],
+      ["Skip the jewelry next Valentine's Day! She'll appreciate ", {}, " ", {text: "so", style: "Em"}, " much more."],
     ],
     [
       ["The Constitution doesn't say anything about ", {}, "."],
@@ -402,7 +402,7 @@
       ["You definitely won't be able to get ", {}, " through airport security."],
     ],
     [
-      ["My first kiss was EXACTLY like ", {}, "."],
+      ["My first kiss was exactly like ", {}, "."],
     ],
     [
       ["While you were going to parties, I was studying ", {}, "."],
@@ -1096,7 +1096,7 @@
     "the “Puckered Balloon Knot” room of Throat Donut Studios",
     "a monogrammed blackjack",
     "a churro-flavored .357 magnum",
-    "“Just A Boy”: the Sandusky theme",
+    "“Just A Boy”, the Sandusky theme",
     "drinking NyQuil straight out of the bottle",
     "Richard Petty sandwiched between Hank Aaron and Jackie Robinson",
     "sweating, standing over the pot, with your arm rapidly moving",

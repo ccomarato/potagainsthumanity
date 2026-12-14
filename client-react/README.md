@@ -2,10 +2,10 @@
 
 A modern, mobile-first web client for the existing PoT Against Humanity
 game server. Vite + React + TypeScript + Tailwind CSS. No Elm, no
-Webpack, no Polymer, no Chromecast. English only.
+Webpack, no Polymer. English only.
 
 The client implements the full playable loop: create/join/find games,
-waiting room, owner settings, Start Game, Head Hobo call choices,
+waiting room, owner settings, Start Game, Chris Brown Rule prompt choices,
 White Card selection and submission, Take Back, Reveal, Judge, likes,
 scores, timers, round history, game end, and Play Again. It also
 supports the server's house-rule actions for Comedy Writer blanks,
@@ -74,4 +74,4 @@ is bundled into the client.
 - Phase 3: PWA manifest/service worker, install prompt, offline shell,
   and a real-phone layout/playtest pass.
 - Optional later work: custom decks, deck editor, additional
-  languages, and Chromecast if wanted.
+  languages.

@@ -77,7 +77,7 @@ const HOUSE_RULE_NAMES: { [key: string]: string } = {
   comedyWriter: "Comedy Writer",
   neverHaveIEver: "Bushwick",
   happyEnding: "Happy Ending",
-  czarChoices: "Head Hobo Choices",
+  czarChoices: "Chris Brown Rule",
   winnersPick: "Head Hobo's Pick",
 };
 const HOUSE_RULE_ORDER = Object.keys(HOUSE_RULE_NAMES);

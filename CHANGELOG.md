@@ -6,7 +6,11 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+- **Edits to cards in the Season 1 deck.**
+- **Edits to cards in the Season 2 deck.**
 - **Edits to cards in the Season 3 deck.**
+- **Head Hobo Choices is now the Chris Brown Rule.** The Head Hobo always draws three Black Cards and chooses one of them, or has the choice to write their own prompt; the number of choices is no longer adjustable.
+- **The README has been brought up to date** with the current game, decks, house rules, and deployment.
 
 - **Fixed a false "game no longer exists" message after changing a #NoHobo vote.** Every vote forced the client to reconnect for a fresh copy of the game state, and rapid vote changes could race that reconnect into an authentication failure that looked like a dead game. Votes now update in place, and a transient authentication failure on reconnect retries instead of declaring the game gone.
 - **Additional random game names were added.**

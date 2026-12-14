@@ -4,6 +4,15 @@
 [![Build Status](https://img.shields.io/github/workflow/status/ccomarato/potagainsthumanity/Build)](https://github.com/ccomarato/potagainsthumanity/actions)
 [![License](https://img.shields.io/github/license/ccomarato/potagainsthumanity)](LICENSE)
 
+PoT Against Humanity is a party game based on [Cards Against Humanity][cah],
+themed around the Pod of Thunder podcast.
+Play with boners and hobos alike!
+
+The judge is the **Head Hobo**, prompts are **Black Cards**, answers are
+**White Cards**, and points are **Boner Points**.
+
+[cah]: https://cardsagainsthumanity.com/
+
 ## About this fork
 
 PoT Against Humanity is a fork of MassiveDecks, originally developed
@@ -14,76 +23,94 @@ is licensed under the GNU Affero General Public License v3 — see
 This fork is maintained by Webswerve, separately in this repository.
 It is not the upstream MassiveDecks project, and it is not maintained
 by Reread Games. No link in this fork points at the upstream author's
-account. Changes made
-in this fork include rebranding to PoT Against Humanity and the addition of
-the PoT Season 1 deck (see `server/decks/pah-season1-en.deck.json5`).
+account.
+
+Changes made in this fork include:
+
+- Rebranding to PoT Against Humanity, with a new mobile-first React web
+  client (`client-react/`) replacing the original Elm client.
+- Three built-in Pod of Thunder decks — Season 1, Season 2, and Season 3 —
+  with 200 prompts each. White Cards are tagged with the podcast episode
+  they came from. The original Cards Against Humanity base deck is not
+  included.
+- Virtual players with personalities who play as full participants and
+  talk in the game chat, including a well developed Pope Leo XIV.
+- House rules including #NoHobo (no Head Hobo; everyone plays and votes
+  with likes), The Crackdown, Bushwick, the Chris Brown Rule, and
+  Head Hobo's Pick.
+- Game chat, spectators, sound effects, and installable PWA support.
+- Prompts repeat less: the game remembers recently drawn prompts and
+  pushes them to the back of the deck for new games.
+
 If you run a modified version of this game over a network, you must offer
 its users the corresponding source code, as required by AGPLv3 section 13.
 
-PoT Against Humanity is a party game based on [Cards against Humanity][cah].
-Play with boners and hobos alike!
-
-[cah]: https://cardsagainsthumanity.com/
-
 ## Features
 
-- Play together in the same room or online.
-- Use any device (Phone, PC, Chromecast, anything with a web browser).
-- You can set up a central screen, but you don't need to (no need to stream anything for other players online).
-- Custom decks (via ManyDecks deck sources, configured in `server/config.json5`).
-- Customise the rules:
-  - Custom cards.
-  - House rules.
-  - AI players.
-  - Custom time limits if you want them.
-- Spectators.
-- Keeps your game private by default, you can also set a game password if needed.
-- Community translations.
+- Play together in the same room or online, on any device with a web
+  browser. The client is designed mobile-first and can be installed as
+  a PWA.
+- New games are public by default; the owner can make a game private in
+  Settings, and can set a join password.
+- Join with a four-character game code or an invite link.
+- Customise the rules: house rules, virtual players, custom cards, and
+  time limits if you want them.
+- Spectators can watch and chat; in #NoHobo games they can also vote.
+- In-game chat with the other players.
 
-## About
+## How it works
 
-The game is open source software available under [the AGPLv3 license](LICENSE).
+The back-end is written in [TypeScript][typescript] (`server/`) and is
+authoritative for game state. The web client is written in
+[React][react] with [Vite][vite] and [Tailwind CSS][tailwind]
+(`client-react/`), and is served by nginx in production.
 
-The web client for the game is written in [Elm][elm], while the back-end is written in [Typescript][typescript].
+Game state is held in memory: restarting or redeploying the server ends
+any games in progress.
 
-[elm]: https://elm-lang.org/
 [typescript]: https://www.typescriptlang.org/
+[react]: https://react.dev/
+[vite]: https://vite.dev/
+[tailwind]: https://tailwindcss.com/
 
 ## Deploying
 
-If you would like to run a production instance of PoT Against Humanity, there are a couple of options.
+Build the images from this repository — see the Dockerfiles in `server/`
+and `client-react/`. Do not use the upstream MassiveDecks images; they
+are a different project.
 
-It is suggested you read the [deployment guide on the wiki][deployment-guide].
+There are example deployments in [the deployment folder](deployment),
+including an Azure Container Apps ARM template
+(`deployment/containerapp.json`) and Docker Compose files.
 
-[deployment-guide]: https://github.com/ccomarato/potagainsthumanity/wiki/Deploying
+## Development
 
-### Docker
+You will need Node.js and npm. Install dependencies in both packages:
 
-Build the images from this repository — see the Dockerfiles in `server/` and `client/`.
-Do not use the upstream MassiveDecks images; they are a different project.
+```sh
+cd server && npm install
+cd ../client-react && npm install
+```
 
-There are example docker deployments in [the deployment folder](deployment).
+Run the server (builds first, then starts):
 
-### Heroku
+```sh
+cd server && npm start
+```
 
-You can deploy to Heroku with the button below:
+Run the client in development mode:
 
-[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/ccomarato/potagainsthumanity)
+```sh
+cd client-react && npm run dev
+```
 
-If you want to customise the deployment further, you can deploy through heroku from your own fork of the project with
-modification (note the button above is hard-coded to this repository).
+The decks live in `server/decks/` as JSON5 files, one per season.
+Card changes are build-driven: edit the deck file and ship a new build.
+Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
-## Contributing
-
-If you have any problems with the game, please [raise an issue][issue]. If you would like to help develop the game,
-check [the wiki's contribution guide][contributing] for how to get started.
-
-The game has a system for translation, and if you would like to provide translation to a new language, please see
-[the guide on the wiki][translation].
+If you have any problems with the game, please [raise an issue][issue].
 
 [issue]: https://github.com/ccomarato/potagainsthumanity/issues/new
-[contributing]: https://github.com/ccomarato/potagainsthumanity/wiki/Contributing
-[translation]: https://github.com/ccomarato/potagainsthumanity/wiki/Translation
 
 ## Credits
 
@@ -94,30 +121,16 @@ Copyright in the original code is held by its respective contributors.
 This fork does not claim authorship of the original MassiveDecks code.
 The fork itself is maintained by Webswerve.
 
-### Contributors to this fork
-
-PoT Against Humanity is open source, and would not be possible without the time and work of
-[the community members][github-contributors] who have contributed code and localizations,
-both to upstream MassiveDecks and to this fork.
-
-[github-contributors]: https://github.com/ccomarato/potagainsthumanity/graphs/contributors
-
-### Maintainers
-
-Reread Games maintains upstream MassiveDecks. This PoT Against Humanity fork is
-maintained separately, by Webswerve, in this repository.
-
 ### Inspiration
 
-The 'Cards Against Humanity' game concept is used under a [Creative Commons BY-NC-SA 2.0 license][cah-license] granted
-by [Cards against Humanity][cah].
+The 'Cards Against Humanity' game concept is used under a
+[Creative Commons BY-NC-SA 2.0 license][cah-license] granted
+by [Cards Against Humanity][cah].
 
 [cah-license]: https://creativecommons.org/licenses/by-nc-sa/2.0/
 
 PoT Against Humanity is also inspired by:
 
-- [CardCast][cardcast] - an app that allowed you to play on a Chromecast, now dead.
 - [Pretend You're Xyzzy][xyzzy] - another web implementation.
 
-[cardcast]: https://www.cardcastgame.com/
-[xyzzy]: http://pretendyoure.xyz/zy/
+[xyzzy]: https://pretendyoure.xyz/zy/

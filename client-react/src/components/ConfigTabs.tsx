@@ -402,7 +402,7 @@ export function ConfigTabs({
           ) : null}
           <CheckRow
             label="#NoHobo"
-            desc="There is no Head Hobo. Everyone plays every round, then the players and spectators vote with their likes — the most-liked play wins the Boner Point, and a tie means nobody scores. Can't be combined with Head Hobo's Pick or Head Hobo Choices."
+            desc="There is no Head Hobo. Everyone plays every round, then the players and spectators vote with their likes — the most-liked play wins the Boner Point, and a tie means nobody scores. Can't be combined with Head Hobo's Pick or the Chris Brown Rule."
             checked={draft.noHobo}
             onChange={(v) =>
               update(
@@ -489,8 +489,8 @@ export function ConfigTabs({
           />
           */}
           <CheckRow
-            label="Head Hobo Choices"
-            desc="At the beginning of the round, the Head Hobo draws multiple Black Cards and chooses one of them, and/or has the choice to write their own."
+            label="Chris Brown Rule"
+            desc="At the beginning of the round, the Head Hobo draws three Black Cards and chooses one of them, or has the choice to write their own."
             checked={draft.czarChoices !== null}
             onChange={(v) =>
               update(
@@ -505,29 +505,14 @@ export function ConfigTabs({
           />
           {draft.czarChoices !== null ? (
             <div className="flex flex-col gap-3 pl-6">
-              <NumberField
-                label="Choices for the Head Hobo"
-                value={draft.czarChoices.numberOfChoices}
-                min={1}
-                max={10}
-                onCommit={(v) =>
-                  update({
-                    czarChoices: {
-                      ...draft.czarChoices!,
-                      numberOfChoices: v ?? 3,
-                    },
-                  })
-                }
-              />
               <CheckRow
-                label="Allow a custom call"
-                desc="The Head Hobo can write their own call instead of picking one."
+                label="Allow a custom prompt"
+                desc="The Head Hobo can write their own prompt instead of picking one."
                 checked={draft.czarChoices.custom}
                 onChange={(v) =>
-                  update({ czarChoices: { ...draft.czarChoices!, custom: v } })
+                  update({ czarChoices: { numberOfChoices: 3, custom: v } })
                 }
               />
-              <p className="text-xs text-purple-400">See also: Time Limit.</p>
             </div>
           ) : null}
           <CheckRow
@@ -557,11 +542,11 @@ export function ConfigTabs({
             </select>
           </label>
           <NumberField
-            label="Starting — time for the Head Hobo to pick a call (seconds)"
+            label="Starting — time for the Head Hobo to pick a prompt (seconds)"
             value={draft.starting}
             min={0}
             max={900}
-            hint="Only matters with the Head Hobo Choices rule. Blank = no limit."
+            hint="Only matters with the Chris Brown Rule. Blank = no limit."
             onCommit={(v) => update({ starting: v })}
           />
           <StageFields

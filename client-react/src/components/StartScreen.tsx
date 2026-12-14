@@ -508,7 +508,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                   There is no Head Hobo. Everyone plays every round, and once the plays are
                   revealed the players and spectators vote with their likes. The play with the most likes
                   wins the Boner Point; if there is a tie, nobody scores. #NoHobo can&apos;t
-                  be combined with Head Hobo&apos;s Pick or Head Hobo Choices — turning one
+                  be combined with Head Hobo&apos;s Pick or the Chris Brown Rule — turning one
                   on turns the others off.
                 </p>
               </li>
@@ -551,10 +551,10 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               </li>
               */}
               <li>
-                <p className="font-bold text-white">Head Hobo Choices</p>
+                <p className="font-bold text-white">Chris Brown Rule</p>
                 <p>
-                  At the beginning of the round, the Head Hobo draws multiple Black Cards and
-                  chooses one of them, and/or has the choice to write their own.
+                  At the beginning of the round, the Head Hobo draws three Black Cards and
+                  chooses one of them, or has the choice to write their own.
                 </p>
               </li>
               <li>
