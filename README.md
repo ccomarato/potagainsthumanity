@@ -5,8 +5,7 @@
 [![License](https://img.shields.io/github/license/ccomarato/potagainsthumanity)](LICENSE)
 
 PoT Against Humanity is a party game based on [Cards Against Humanity][cah],
-themed around the Pod of Thunder podcast.
-Play with boners and hobos alike!
+themed around the Pod of Thunder podcast. Play with boners and hobos alike!
 
 The judge is the **Head Hobo**, prompts are **Black Cards**, answers are
 **White Cards**, and points are **Boner Points**.

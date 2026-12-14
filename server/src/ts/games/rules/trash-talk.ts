@@ -130,12 +130,11 @@ const signature: { [name: string]: string[] } = {
 };
 
 const roundStart = [
-  "Let's see what you degenerates brought.",
+  "Let's see what you boners brought.",
   "Another round, another chance for you all to embarrass yourselves.",
-  "I didn't come here to lose to meat.",
+  "I didn't come here to lose to some hobo.",
   "Shuffle up. Daddy needs a Boner Point.",
   "Who's ready to lose with dignity? Nobody? Fine, lose ugly.",
-  "I've seen better hands on a clock.",
   "This round is mine. The rest of you are playing for pride.",
   "Hope you stretched. You're about to reach for excuses.",
 ];
@@ -161,7 +160,7 @@ const czarPick = [
 const czarJudge = [
   "One of you is about to be very proud of something stupid.",
   "Judging you all. Harshly.",
-  "The winner gets a Boner Point. The rest get character development.",
+  "The winner gets a Boner Point. You can have it!",
   "Let me consult my complete lack of taste.",
 ];
 
@@ -203,11 +202,10 @@ const reply = [
   "Cool story. Play a card.",
   "The chat won't save your score.",
   "Bold words. Shame about the hand.",
-  "I'm rubber, you're glue, and I'm winning.",
 ];
 
 const greet = [
-  "Oh good, fresh meat.",
+  "Oh good, another boner.",
   "Welcome to the table. Losing starts shortly.",
   "Another live one. The Boner Points are mine, but enjoy.",
   "Pull up a chair. I've been keeping your seat warm and your score low.",
@@ -282,6 +280,7 @@ const signatureBySituation: {
   Tooj: {
     winRound: ["Alright, Hammo!"],
     loseRound: ["Go fuck your ass."],
+    loseGame: ["Go fuck your ass."],
   },
   "Barry White": {
     winRound: ["Shit, yeah."],
@@ -327,6 +326,10 @@ const signatureBySituation: {
       "Total waste of skin and life.",
       "First mistake. Last mistake.",
       "Next mistake. No more mistakes.",
+      "You guys deserve way better than this jerkoff did tonight, I'm sorry.",
+    ],
+    loseGame: [
+      "You guys deserve way better than this jerkoff did tonight, I'm sorry.",
     ],
   },
 };
@@ -389,9 +392,7 @@ export const line = (
  */
 export const chanceFor = (name: string, probability: number): boolean =>
   chance(
-    name === "Pope Leo XIV"
-      ? Math.min(0.9, probability * 2.5)
-      : probability,
+    name === "Pope Leo XIV" ? Math.min(0.9, probability * 2.5) : probability,
   );
 
 /** Roll a probability, e.g. chance(0.35) is true 35% of the time. */
