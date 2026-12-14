@@ -8,7 +8,7 @@ import type * as GameAction from "../game-action.js";
 import type * as Handler from "../handler.js";
 
 /**
- * A player plays a white card into a round.
+ * A player plays a White Card into a round.
  */
 export interface Redraw {
   action: "Redraw";

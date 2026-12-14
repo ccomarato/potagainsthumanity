@@ -401,12 +401,12 @@ export const Schema = {
     HappyEnding: {
       $ref: "#/definitions/HappyEnding_1",
       description:
-        "Configuration for the \"Happy Ending\" house rule.\nWhen the game ends, the final round is a 'Make a Haiku' black card.",
+        "Configuration for the \"Happy Ending\" house rule.\nWhen the game ends, the final round is a 'Make a Haiku' Black Card.",
     },
     HappyEnding_1: {
       additionalProperties: false,
       description:
-        "Configuration for the \"Happy Ending\" house rule.\nWhen the game ends, the final round is a 'Make a Haiku' black card.",
+        "Configuration for the \"Happy Ending\" house rule.\nWhen the game ends, the final round is a 'Make a Haiku' Black Card.",
       properties: {
         inFinalRound: {
           type: "boolean",
@@ -762,7 +762,7 @@ export const Schema = {
     },
     Redraw: {
       additionalProperties: false,
-      description: "A player plays a white card into a round.",
+      description: "A player plays a White Card into a round.",
       properties: {
         action: {
           enum: ["Redraw"],
@@ -1081,7 +1081,7 @@ export const Schema = {
     },
     TakeBack: {
       additionalProperties: false,
-      description: "A player plays a white card into a round.",
+      description: "A player plays a White Card into a round.",
       properties: {
         action: {
           enum: ["TakeBack"],

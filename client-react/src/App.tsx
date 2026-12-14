@@ -65,7 +65,7 @@ function Splash() {
             The recognized symbol of excellence in online gaming.
           </p>
         </div>
-        {/* Spacer so the absolutely positioned white card has room. */}
+        {/* Spacer so the absolutely positioned White Card has room. */}
         <div className="h-[16vw] max-h-16" />
       </div>
       <p className="absolute bottom-14 text-xl font-bold text-white">

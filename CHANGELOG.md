@@ -17,7 +17,7 @@ under a version heading when that version is tagged.
 - **Marco Mendoza has retired as a virtual player.**
 - **New games are public by default.** They appear in the Find list unless the owner unchecks the public box in Settings to make the game private.
 - **Ending a game tears it down.** When the owner explicitly ends a game, it now leaves the public games list immediately and takes no new joins, instead of lingering in Find until it timed out. A game that ends naturally at the score limit is unaffected: players may hang out on the final page and read the winner.
-- **Bushwick is on by default in new games**, and its rule description now reads: "At any time, a player may discard a white card from their hand and draw a new card. When they do this, the discarded card is shown publicly."
+- **Bushwick is on by default in new games**, and its rule description now reads: "At any time, a player may discard a White Card from their hand and draw a new card. When they do this, the discarded card is shown publicly."
 
 ## v0.5.2 — 2026-12-13
 
@@ -143,7 +143,7 @@ under a version heading when that version is tagged.
 - **Duplicate Season 1 deck response removed.** "Jamaican daggering"
   appeared twice in the Season 1 deck; it is now in the deck once,
   with that capitalization.
-- **White cards now show the Pod of Thunder episode they come from.** Under the deck name in the lower left of each white card, a second line reads "Episode 341" (or whichever episode the card is from), in the same style as the deck name but in italics. The episode numbers come from the master workbook and travel with the card: each deck file now carries a matching episode number for every response, the server attaches it to the card, and the game shows it. Cards with no episode, like Comedy Writer blanks, show just the deck name as before.
+- **White Cards now show the Pod of Thunder episode they come from.** Under the deck name in the lower left of each White Card, a second line reads "Episode 341" (or whichever episode the card is from), in the same style as the deck name but in italics. The episode numbers come from the master workbook and travel with the card: each deck file now carries a matching episode number for every response, the server attaches it to the card, and the game shows it. Cards with no episode, like Comedy Writer blanks, show just the deck name as before.
 - **CAH base deck deleted from the repo.** The `cah-base-en.deck.json5` file is gone; the game now ships only PoT decks.
 - **Season 2 and Season 3 decks are now playable, and the CAH base deck is gone.** New games now start with all three PoT decks selected — Season 1, Season 2, and Season 3. The English CAH base deck no longer appears in the game at all. The game owner can still remove any deck from a game, or add back any deck the server offers, from the Decks tab in game settings.
 - **Season 2 and Season 3 decks added.** Two new decks, `pah-season2-en.deck.json5` and `pah-season3-en.deck.json5`, built the same way as the Season 1 deck. Season 2 has 200 calls picked at random from the prompts not yet assigned to a deck, and all 500 responses assigned to Season 2 in the master workbook. Season 3 has 200 calls picked at random from the remaining unassigned prompts, and all 213 responses assigned to Season 3. Prompts carrying the "Transform on blank: Capitalize" note capitalize the answer played into the blank. Neither deck is wired into the game yet.

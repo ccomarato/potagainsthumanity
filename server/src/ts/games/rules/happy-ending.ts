@@ -2,7 +2,7 @@ import * as Card from "../cards/card.js";
 
 /**
  * Configuration for the "Happy Ending" house rule.
- * When the game ends, the final round is a 'Make a Haiku' black card.
+ * When the game ends, the final round is a 'Make a Haiku' Black Card.
  */
 export interface HappyEnding {
   inFinalRound?: boolean;

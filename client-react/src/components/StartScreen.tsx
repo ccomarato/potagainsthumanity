@@ -538,7 +538,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               <li>
                 <p className="font-bold text-white">Bushwick</p>
                 <p>
-                  At any time, a player may discard a white card from their hand and draw a new card. When they do this, the discarded card is shown publicly.
+                  At any time, a player may discard a White Card from their hand and draw a new card. When they do this, the discarded card is shown publicly.
                 </p>
               </li>
               {/*

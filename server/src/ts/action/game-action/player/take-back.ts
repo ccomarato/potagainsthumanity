@@ -8,7 +8,7 @@ import type * as Handler from "../../handler.js";
 import type { Player } from "../player.js";
 
 /**
- * A player plays a white card into a round.
+ * A player plays a White Card into a round.
  */
 export interface TakeBack {
   action: "TakeBack";
