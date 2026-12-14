@@ -274,6 +274,9 @@ const signatureBySituation: {
   "The Big Thropper": {
     winRound: ["I can have it!"],
   },
+  "Tom Jones": {
+    winRound: ["That's what you call a SEXBOMB! \u{1F4A3}"],
+  },
 };
 
 /**
