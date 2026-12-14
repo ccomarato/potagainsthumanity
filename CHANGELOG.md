@@ -4,7 +4,7 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
-## Unreleased
+## v0.5.3 — 2026-12-14
 
 - **Edits to cards in the Season 1 deck.**
 - **Edits to cards in the Season 2 deck.**
