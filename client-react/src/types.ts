@@ -64,7 +64,8 @@ export interface CallCard {
 export interface ResponseCard {
   id: CardId;
   source: CardSource;
-  text: string;
+  /** Plain text, or styled segments (e.g. an italicized title). */
+  text: string | (string | StyledText)[];
   /** The Pod of Thunder episode this card comes from, when known. */
   episode?: number;
 }

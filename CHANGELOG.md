@@ -6,6 +6,8 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+- **Fixed a black screen when a White Card with italic text was in your hand.** Cards with an italicized title inside the line were sent to the client in a form it could not render, crashing the game screen for whoever held one. They now render with the italics intact.
+
 - **Virtual players do not repeat themselves.** A virtual player no longer uses the same chat line more than once in a game, and a general line used by one virtual player will not be used by another in that game.
 - **Virtual players talk less.** Chat from virtual players is roughly half as frequent as before, so it lands as occasional color rather than running commentary. Pope Leo XIV remains chattier than the rest, since he has scripture and pope facts to get through.
 - **Edits to cards in the Season 1 deck.**

@@ -29,8 +29,11 @@ export interface Call extends BaseCard {
  * A response (some text) played into slots.
  */
 export interface Response extends BaseCard {
-  /** The text on the response. */
-  text: string;
+  /**
+   * The text on the response: plain text, or styled segments
+   * (for example an italicized title inside the line).
+   */
+  text: string | (string | Styled)[];
   /** The Pod of Thunder episode this response comes from, when known. */
   episode?: number;
 }
@@ -92,6 +95,14 @@ export const isCall = (card: Card): card is Call =>
  */
 export const isResponse = (card: Card): card is Response =>
   (card as Response).text !== undefined;
+
+/** The plain text of a response, with styling stripped. */
+export const responseText = (response: Response): string =>
+  typeof response.text === "string"
+    ? response.text
+    : response.text
+        .map((segment) => (typeof segment === "string" ? segment : segment.text))
+        .join("");
 
 /**
  * The number of slots the given call.

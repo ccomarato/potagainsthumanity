@@ -95,11 +95,51 @@ function slotTransforms(call: CallCard): ("UpperCase" | "Capitalize" | undefined
   return transforms;
 }
 
+/** The plain text of a response card, with styling stripped. */
+function plainCardText(text: ResponseCard["text"]): string {
+  return typeof text === "string"
+    ? text
+    : text.map((segment) => (typeof segment === "string" ? segment : segment.text)).join("");
+}
+
+/** Render a response card's text, honoring styled segments. */
+function renderCardText(text: ResponseCard["text"]) {
+  if (typeof text === "string") return text;
+  return text.map((segment, index) =>
+    typeof segment === "string" ? (
+      <span key={index}>{segment}</span>
+    ) : segment.style === "Em" ? (
+      <em key={index}>{segment.text}</em>
+    ) : segment.style === "Strong" ? (
+      <strong key={index}>{segment.text}</strong>
+    ) : (
+      <span key={index}>{segment.text}</span>
+    ),
+  );
+}
+
 /** Apply a slot's transform to the response played into it. */
-function applySlotTransform(text: string, transform: "UpperCase" | "Capitalize" | undefined): string {
-  if (transform === "UpperCase") return text.toUpperCase();
-  if (transform === "Capitalize") return text.charAt(0).toUpperCase() + text.slice(1);
-  return text;
+function applySlotTransform(
+  text: ResponseCard["text"],
+  transform: "UpperCase" | "Capitalize" | undefined,
+): ResponseCard["text"] {
+  if (transform === undefined) return text;
+  const segments = typeof text === "string" ? [text] : text;
+  if (transform === "UpperCase") {
+    return segments.map((segment) =>
+      typeof segment === "string" ? segment.toUpperCase() : { ...segment, text: segment.text.toUpperCase() },
+    );
+  }
+  // Capitalize: uppercase the first character of the first segment.
+  let done = false;
+  return segments.map((segment) => {
+    if (done) return segment;
+    const value = typeof segment === "string" ? segment : segment.text;
+    if (value.length === 0) return segment;
+    done = true;
+    const capitalized = value.charAt(0).toUpperCase() + value.slice(1);
+    return typeof segment === "string" ? capitalized : { ...segment, text: capitalized };
+  });
 }
 
 function sourceLabel(card: ResponseCard): string {
@@ -778,7 +818,7 @@ function ResponseCardView({
   const content = (
     <>
       <span className={`block break-words text-left font-black leading-snug text-purple-950 ${compact ? "min-h-16 text-sm" : "min-h-20 text-base"}`}>
-        {card.text || <span className="italic text-purple-500">Blank card — write your own</span>}
+        {plainCardText(card.text) ? renderCardText(card.text) : <span className="italic text-purple-500">Blank card — write your own</span>}
       </span>
       <span className="mt-3 flex flex-wrap items-start justify-between gap-x-2 gap-y-1 text-[10px] font-bold uppercase tracking-wide text-purple-500">
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
@@ -1058,7 +1098,7 @@ function SyncView({
     if (cards.length !== slots) return false;
     for (const card of cards) {
       if (isCustomCard(card)) {
-        const text = (customText[card.id] ?? card.text).trim();
+        const text = (customText[card.id] ?? plainCardText(card.text)).trim();
         if (!text) return false;
         send({ action: "Fill", card: card.id, text });
       }
@@ -1071,7 +1111,7 @@ function SyncView({
 
   const handleCardTap = (card: ResponseCard) => {
     if (discardMode) {
-      if (!window.confirm(`Discard “${card.text || "blank card"}” publicly and draw a replacement?`)) return;
+      if (!window.confirm(`Discard “${plainCardText(card.text) || "blank card"}” publicly and draw a replacement?`)) return;
       send({ action: "Discard", card: card.id });
       setSelectedIds((ids) => ids.filter((id) => id !== card.id));
       setDiscardMode(false);
@@ -1532,7 +1572,7 @@ function SyncView({
                   return (
                     <div key={card.id} className="w-[43%] min-w-[150px] max-w-[190px] shrink-0 snap-start sm:w-48">
                       <ResponseCardView
-                        card={{ ...card, text: customText[card.id] ?? card.text }}
+                        card={{ ...card, text: customText[card.id] ?? plainCardText(card.text) }}
                         selected={selected}
                         submitted={submitted}
                         disabled={submitted || (!canPlay && !discardMode)}
@@ -1541,7 +1581,7 @@ function SyncView({
                       {isCustomCard(card) && canPlay ? (
                         <>
                           <input
-                            value={customText[card.id] ?? card.text}
+                            value={customText[card.id] ?? plainCardText(card.text)}
                             onChange={(event) =>
                               setCustomText((values) => ({ ...values, [card.id]: event.target.value }))
                             }
@@ -1554,7 +1594,7 @@ function SyncView({
                           {selected && selectedIds.length === slots ? (
                             <button
                               type="button"
-                              disabled={!(customText[card.id] ?? card.text).trim()}
+                              disabled={!(customText[card.id] ?? plainCardText(card.text)).trim()}
                               onClick={submitPlay}
                               className="mt-2 w-full rounded-xl bg-red-600 px-3 py-2 text-sm font-black text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40"
                             >
@@ -1600,7 +1640,7 @@ function SyncView({
               ) : canPlay ? (
                 selectedIds.length === slots &&
                 selectedCards.some(
-                  (card) => isCustomCard(card) && !(customText[card.id] ?? card.text).trim(),
+                  (card) => isCustomCard(card) && !(customText[card.id] ?? plainCardText(card.text)).trim(),
                 ) ? (
                   <p className="px-1 py-2 text-sm font-bold text-purple-200">
                     Write your answer on the blank card, then tap Play written card.

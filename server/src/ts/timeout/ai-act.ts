@@ -410,7 +410,7 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
         }
         const weights = candidates.map((play) => {
           const textLength = play.play.reduce(
-            (total, card) => total + card.text.length,
+            (total, card) => total + Card.responseText(card).length,
             0,
           );
           return 1 + Math.min(textLength, 80) / 80;
@@ -464,7 +464,7 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
       // a small edge. Still random enough to keep everyone honest.
       const weights = round.plays.map((play) => {
         const textLength = play.play.reduce(
-          (total, card) => total + card.text.length,
+          (total, card) => total + Card.responseText(card).length,
           0,
         );
         return 1 + play.likes.length * 2 + Math.min(textLength, 80) / 80;

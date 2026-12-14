@@ -130,7 +130,7 @@ export class Resolver extends Source.Resolver<BuiltIn> {
     source: this.source,
   });
 
-  private response = (response: string, index: number): Card.Response => {
+  private response = (response: string | (string | Card.Styled)[], index: number): Card.Response => {
     const episode = this.storedDeck?.responseEpisodes?.[index];
     return {
       id: Card.id(),
