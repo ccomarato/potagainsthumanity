@@ -6,6 +6,8 @@
  * mark, as suitable.
  */
 
+import { popeFacts } from "./pope-facts.js";
+
 const pick = (lines: readonly string[]): string =>
   lines[Math.floor(Math.random() * lines.length)] as string;
 
@@ -340,7 +342,9 @@ const lastLine: { [name: string]: string } = {};
 
 export const line = (name: string, situation: Situation): string => {
   let chosen: string;
-  if (chance(0.03)) {
+  if (name === "Pope Leo XIV" && chance(0.12)) {
+    chosen = pick(popeFacts);
+  } else if (chance(0.03)) {
     chosen = anytimeLine;
   } else if (situation === "loseRound" && chance(0.08)) {
     chosen = pick(rareLoseRound);
