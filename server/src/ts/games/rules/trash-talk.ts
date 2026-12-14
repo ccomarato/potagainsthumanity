@@ -92,7 +92,10 @@ const signature: { [name: string]: string[] } = {
   "Herb Bread": ["I'm the best thing since sliced me."],
   "Jack Noseworthy": ["Noseworthy? More like win-worthy."],
   "Mr. Rake Da Leaves": ["Time to rake in the Boner Points."],
-  Tooj: ["I'm not even real and I'm beating you."],
+  Tooj: [
+    "I'm not even real and I'm beating you.",
+    "RIP, Lee Majors, or as I like to call him, \u201cthe man who stuck his tongue in Farrah Fawcett's ass\u201d.",
+  ],
   "Diminutive Andrew": [
     "I could really go for some titty sauce yams right about now.",
     "Mmmmm... Tastes like titty sauce!",
