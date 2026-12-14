@@ -108,7 +108,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
     () => EXAMPLE_NAMES[Math.floor(Math.random() * EXAMPLE_NAMES.length)],
   );
   const [createPlayerName, setCreatePlayerName] = useState("");
-  const [createPublic, setCreatePublic] = useState(false);
+  const [createPublic, setCreatePublic] = useState(true);
   const [joinCode, setJoinCode] = useState(inviteCode ?? "");
   const [joinPlayerName, setJoinPlayerName] = useState("");
   const [joinPassword, setJoinPassword] = useState("");
@@ -287,7 +287,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               <span>
                 List as a public game
                 <span className="block text-xs text-purple-400">
-                  Anyone can find and join it. Leave off to keep it private — only people with
+                  Anyone can find and join it. Uncheck to keep it private — only people with
                   the game code can join.
                 </span>
               </span>
@@ -394,8 +394,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
             <p className="text-sm text-red-300">{gamesError}</p>
           ) : games.length === 0 ? (
             <p className="text-sm text-purple-300">
-              No public games right now — create one on the New tab. (Most games are private by
-              default, so they never appear here.)
+              No public games right now — create one on the New tab.
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
