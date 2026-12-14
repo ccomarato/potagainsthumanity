@@ -248,6 +248,9 @@ const signatureBySituation: {
   "Retard In Boy's Room": {
     winRound: ["Easy as it seems!"],
   },
+  "Herb Bread": {
+    loseRound: ["I haven't felt this dejected since Caribbean Cove."],
+  },
 };
 
 /**
