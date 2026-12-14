@@ -474,7 +474,7 @@ export function ConfigTabs({
           */}
           <CheckRow
             label="Bushwick"
-            desc="At any time, a player may discard cards that they don't understand; however, they must confess their ignorance, and the card is shared publicly."
+            desc="At any time, a player may discard a white card from their hand and draw a new card. When they do this, the discarded card is shown publicly."
             checked={draft.neverHaveIEver}
             onChange={(v) => update({ neverHaveIEver: v })}
           />

@@ -1561,7 +1561,7 @@ function SyncView({
 
               {discardMode ? (
                 <p className="mb-2 rounded-xl bg-red-950/80 px-3 py-2 text-sm font-bold text-red-100">
-                  Discard mode: tap a card to publicly confess you do not understand it and draw a replacement.
+                  Discard mode: tap a white card to discard it publicly and draw a new card.
                 </p>
               ) : null}
 
