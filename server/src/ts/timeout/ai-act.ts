@@ -173,7 +173,9 @@ export const soloLiveTimeouts = (
     const firstName =
       speakerName === "Diminutive Andrew"
         ? "Andrew"
-        : speakerName.split(" ")[0];
+        : speakerName === "The Big Thropper"
+          ? "Throp"
+          : speakerName.split(" ")[0];
     timeouts.push(
       sayAfter(
         pick(others),
