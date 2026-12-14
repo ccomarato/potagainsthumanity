@@ -52,7 +52,6 @@ const signature: { [name: string]: string[] } = {
   "Herb Bread": ["I'm the best thing since sliced me."],
   "Jack Noseworthy": ["Noseworthy? More like win-worthy."],
   "Marco Mendoza": ["Marco. Polo. Boner Point."],
-  Raymundo: ["Raymundo does not lose. Raymundo allows others to win."],
   "Mr. Rake Da Leaves": ["Time to rake in the Boner Points."],
   "Virtual Tooj": [
     "Virtual Tooj, real Boner Points.",

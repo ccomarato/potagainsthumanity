@@ -124,6 +124,7 @@ const ADJECTIVES = [
   "Rambunctious",
   "Rampant",
   "Ramshackle",
+  "Raymundo's",
   "Reasonable",
   "Relentless",
   "Retarded",

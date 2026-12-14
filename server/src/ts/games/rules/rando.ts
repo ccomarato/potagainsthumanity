@@ -33,7 +33,6 @@ export const aiNames = new Set([
   "Paul Anka",
   "Pitbull",
   "George Michael",
-  "Raymundo",
   "Virtual Tooj",
   "Diminutive Andrew",
   "Nicardo Joñez",
