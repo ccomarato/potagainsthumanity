@@ -9,6 +9,7 @@ under a version heading when that version is tagged.
 - **Fixed a false "game no longer exists" message after changing a #NoHobo vote.** Every vote forced the client to reconnect for a fresh copy of the game state, and rapid vote changes could race that reconnect into an authentication failure that looked like a dead game. Votes now update in place, and a transient authentication failure on reconnect retries instead of declaring the game gone.
 - **Additional random game names were added.**
 - **Marco Mendoza has retired as a virtual player.**
+- **New games are public by default.** They appear in the Find list unless the owner unchecks the public box in Settings to make the game private.
 - **Ending a game tears it down.** When the owner explicitly ends a game, it now leaves the public games list immediately and takes no new joins, instead of lingering in Find until it timed out. A game that ends naturally at the score limit is unaffected: players may hang out on the final page and read the winner.
 - **Bushwick is on by default in new games**, and its rule description now reads: "At any time, a player may discard a white card from their hand and draw a new card. When they do this, the discarded card is shown publicly."
 

@@ -86,7 +86,7 @@
         },
       },
     },
-    public: false,
+    public: true,
     audienceMode: false,
     decks: [
       {
