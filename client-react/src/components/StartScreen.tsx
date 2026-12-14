@@ -39,6 +39,7 @@ const EXAMPLE_NAMES = [
   "The Big Thropper",
   "Verdine White",
   "Barry White",
+  "Dave Mustaine",
 ] as const;
 
 const START_TABS: { id: StartTab; label: string }[] = [

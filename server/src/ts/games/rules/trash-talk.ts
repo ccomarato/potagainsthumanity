@@ -83,6 +83,11 @@ const signature: { [name: string]: string[] } = {
     "The groove is in the heart, and the Boner Point is in my column.",
     "There's a whole lotta blue talk going on in this chat.",
   ],
+  "Dave Mustaine": [
+    "I should be in Hawaii luauing this fat pig's ass instead of playing this game.",
+    "If there's a new way, I'll be the first in line.",
+    "Who's to say what's for me to say?",
+  ],
 };
 
 const roundStart = [
@@ -276,6 +281,14 @@ const signatureBySituation: {
   },
   "Tom Jones": {
     winRound: ["That's what you call a SEXBOMB! \u{1F4A3}"],
+  },
+  "Dave Mustaine": {
+    loseRound: [
+      "Total fucking dewclaw.",
+      "Total waste of skin and life.",
+      "First mistake. Last mistake.",
+      "Next mistake. No more mistakes.",
+    ],
   },
 };
 
