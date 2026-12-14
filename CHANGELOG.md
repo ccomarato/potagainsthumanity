@@ -4,6 +4,11 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## Unreleased
+
+- **Fixed a false "game no longer exists" message after changing a #NoHobo vote.** Every vote forced the client to reconnect for a fresh copy of the game state, and rapid vote changes could race that reconnect into an authentication failure that looked like a dead game. Votes now update in place, and a transient authentication failure on reconnect retries instead of declaring the game gone.
+- **Additional random game names were added.**
+
 ## v0.5.2 — 2026-12-13
 
 - **Fixed a black screen when a White Card with italic text was in your hand.** Cards with an italicized title inside the line were sent to the client in a form it could not render, crashing the game screen for whoever held one. They now render with the italics intact.

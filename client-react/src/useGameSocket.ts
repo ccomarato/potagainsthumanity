@@ -115,6 +115,13 @@ function applyEvent(sync: Sync, event: EventPayload, myUid: string | null): Sync
       return next;
     }
     case "PlayLiked": {
+      // During Revealing/Judging a like is anonymous and the count
+      // is not shown, so there is nothing to update. Returning the
+      // state unchanged avoids a resync (close + reconnect) on
+      // every vote, which raced with rapid vote changes.
+      if (round && (round.stage === "Revealing" || round.stage === "Judging")) {
+        return next;
+      }
       if (!round || round.stage !== "Complete") return null;
       const details = round.plays[String(event.id)];
       if (!details) return null;
@@ -199,6 +206,7 @@ export function useGameSocket(
   const backoffRef = useRef(BACKOFF_START_MS);
   const reconnectTimerRef = useRef<number | null>(null);
   const resyncPendingRef = useRef(false);
+  const authFailureRetriesRef = useRef(0);
   const resyncCloseRef = useRef(false);
   const intentionalCloseRef = useRef(false);
   const preserveErrorOnSyncRef = useRef(false);
@@ -298,6 +306,7 @@ export function useGameSocket(
           setLastError(null);
         }
         optimisticPlayRef.current = false;
+        authFailureRetriesRef.current = 0;
         backoffRef.current = BACKOFF_START_MS;
         setStatus("connected");
         // Flush actions taken while reconnecting (e.g. tapping
@@ -331,9 +340,16 @@ export function useGameSocket(
         setLastEvent("Error");
         setEventLog((log) => ["Error", ...log].slice(0, MAX_EVENT_LOG));
         if (errorField === "AuthenticationFailure") {
-          // Retrying will never fix a bad/foreign token (e.g. a
-          // session saved from the live site used against a local
-          // server). Stop instead of looping forever.
+          // A token that already authenticated in this session can
+          // hit a transient failure when reconnects race (rapid
+          // resyncs). Retry a few times before declaring the game
+          // gone; only a token that never worked is hopeless.
+          if (syncRef.current && authFailureRetriesRef.current < 3) {
+            authFailureRetriesRef.current += 1;
+            socket.close();
+            scheduleReconnect(1000 * authFailureRetriesRef.current);
+            return;
+          }
           intentionalCloseRef.current = true;
           clearReconnectTimer();
           setStatus("closed");
