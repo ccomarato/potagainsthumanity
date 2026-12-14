@@ -1538,7 +1538,7 @@ function SyncView({
                         discardMode ? "bg-red-600 text-white" : "border border-purple-500 text-purple-100 hover:bg-purple-800"
                       } disabled:opacity-40`}
                     >
-                      {discardMode ? "Tap a card to discard" : "Bushwick"}
+                      {discardMode ? "Tap a card to discard" : "Bushwick a card"}
                     </button>
                   ) : null}
                   {reboot && typeof reboot.cost === "number" ? (
