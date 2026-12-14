@@ -837,7 +837,7 @@
     "being balls deep in Diana Ross with a t-shirt on",
     "leg fat actually squeezing out of the cutouts of your leather trousers",
     "Rags, a sailor’s only daughter… and lover of water sports",
-    "the abortion sequence in “Fast Times at Ridgemont High”",
+    ["the abortion sequence in ", {text: "Fast Times at Ridgemont High", style: "Em"}],
     "that scene from Rambo II where he gets dipped in the mud pool of leeches",
     "slit wipes",
     "herb bread",
