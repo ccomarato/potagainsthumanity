@@ -35,7 +35,10 @@ const signature: { [name: string]: string[] } = {
     "\u201cI do not permit a woman to teach or to have authority over a man. She must be quiet.\u201d (1 Timothy 2:12).",
     "\u201cWives, be subordinate to your husbands, as is proper in the Lord.\u201d (Colossians 3:18).",
   ],
-  Pitbull: ["Mr. Worldwide is about to be Mr. Winner."],
+  Pitbull: [
+    "Mr. Worldwide is about to be Mr. Winner.",
+    "Where my big booty Latinas at?",
+  ],
   "George Michael": [
     "Do you think PoT Against Humanity could run on the Sports Machine? 🤔",
     "I gotta have faith that you'll all choke.",
@@ -259,6 +262,17 @@ const signatureBySituation: {
   },
   "Dickie Poncho": {
     winRound: ["How's that for a delivery?"],
+  },
+  Pitbull: {
+    loseRound: [
+      "I don't understand the word 'lose', I only understand the word 'learn'.",
+      "There's no success without failure and no winning without losing.",
+    ],
+    winRound: [
+      "I'm just here to open up doors for all these other cats out here that are trying to do the same thing really.",
+      "Patience, passion and perseverance equals success.",
+      "Simplicity is the key to success.",
+    ],
   },
 };
 
