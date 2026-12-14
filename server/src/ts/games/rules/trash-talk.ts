@@ -35,7 +35,7 @@ const signature: { [name: string]: string[] } = {
     "\u201cI do not permit a woman to teach or to have authority over a man. She must be quiet.\u201d (1 Timothy 2:12).",
     "\u201cWives, be subordinate to your husbands, as is proper in the Lord.\u201d (Colossians 3:18).",
   ],
-  Pitbull: ["Dale.", "Mr. Worldwide is about to be Mr. Winner."],
+  Pitbull: ["Mr. Worldwide is about to be Mr. Winner."],
   "George Michael": [
     "Do you think PoT Against Humanity could run on the Sports Machine? 🤔",
     "I gotta have faith that you'll all choke.",
