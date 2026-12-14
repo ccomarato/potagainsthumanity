@@ -337,34 +337,63 @@ const signatureBySituation: {
  * Signature lines for their name show up only occasionally, so
  * they stay special instead of wearing out.
  */
-/** Last line each virtual player said, so nobody repeats themselves. */
-const lastLine: { [name: string]: string } = {};
+/**
+ * Lines already used in each game (keyed by the lobby object), so
+ * no virtual player repeats a line in a game, and a general line
+ * used by one virtual player is not used by another in that game.
+ */
+const usedByGame = new WeakMap<object, Set<string>>();
 
-export const line = (name: string, situation: Situation): string => {
+export const line = (
+  name: string,
+  situation: Situation,
+  scope?: object,
+): string => {
+  const used = scope === undefined ? undefined : usedByGame.get(scope);
+  const fresh = (lines: readonly string[]): string[] =>
+    used === undefined ? [...lines] : lines.filter((l) => !used.has(l));
+  const pickFresh = (lines: readonly string[]): string => {
+    const available = fresh(lines);
+    return pick(available.length > 0 ? available : lines);
+  };
   let chosen: string;
-  if (name === "Pope Leo XIV" && chance(0.12)) {
-    chosen = pick(popeFacts);
-  } else if (chance(0.03)) {
+  if (name === "Pope Leo XIV" && chance(0.2)) {
+    chosen = pickFresh(popeFacts);
+  } else if (chance(0.03) && fresh([anytimeLine]).length > 0) {
     chosen = anytimeLine;
   } else if (situation === "loseRound" && chance(0.08)) {
-    chosen = pick(rareLoseRound);
+    chosen = pickFresh(rareLoseRound);
   } else if (situation === "winRound" && chance(0.08)) {
-    chosen = pick(rareWinRound);
+    chosen = pickFresh(rareWinRound);
   } else {
     const own = [
       ...(signature[name] ?? []),
       ...(signatureBySituation[name]?.[situation] ?? []),
     ];
     chosen =
-      own.length > 0 && chance(0.15) ? pick(own) : pick(pools[situation]);
+      own.length > 0 && chance(name === "Pope Leo XIV" ? 0.4 : 0.15)
+        ? pickFresh(own)
+        : pickFresh(pools[situation]);
   }
-  // Never the same comment back to back from the same player.
-  for (let i = 0; i < 5 && chosen === lastLine[name]; i++) {
-    chosen = pick(pools[situation]);
+  if (scope !== undefined) {
+    const set = used ?? new Set<string>();
+    set.add(chosen);
+    usedByGame.set(scope, set);
   }
-  lastLine[name] = chosen;
   return chosen;
 };
+
+/**
+ * Roll a probability for a named virtual player. Pope Leo XIV is
+ * chattier than the rest - he has all of scripture and two hundred
+ * pope facts to get through.
+ */
+export const chanceFor = (name: string, probability: number): boolean =>
+  chance(
+    name === "Pope Leo XIV"
+      ? Math.min(0.9, probability * 2.5)
+      : probability,
+  );
 
 /** Roll a probability, e.g. chance(0.35) is true 35% of the time. */
 export const chance = (probability: number): boolean =>

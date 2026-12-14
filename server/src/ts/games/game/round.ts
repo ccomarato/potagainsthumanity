@@ -225,7 +225,7 @@ export class Judging extends Base<"Judging"> implements Timed {
     } else if (rules.houseRules.rando.current.includes(this.czar)) {
       timeouts.push(AiAct.after(this.czar, this.id, 3000, 7000));
       // The virtual Head Hobo talks trash while judging, sometimes.
-      if (Math.random() < 0.3) {
+      if (Math.random() < 0.15) {
         timeouts.push(
           AiAct.saySituationAfter(this.czar, this.id, "czarJudge", 1000, 3000),
         );

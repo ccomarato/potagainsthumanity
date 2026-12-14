@@ -4,6 +4,13 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## Unreleased
+
+- **Virtual players do not repeat themselves.** A virtual player no longer uses the same chat line more than once in a game, and a general line used by one virtual player will not be used by another in that game.
+- **Virtual players talk less.** Chat from virtual players is roughly half as frequent as before, so it lands as occasional color rather than running commentary. Pope Leo XIV remains chattier than the rest, since he has scripture and pope facts to get through.
+- **Edits to cards in the Season 1 deck.**
+- **Edits to cards in the Season 2 deck.**
+
 ## v0.5.1 — 2026-12-13
 
 - **New virtual players: Barry White and Dave Mustaine.** Both join the roster of virtual players who can fill out a game, each with their own chat lines. Velvet Insane and Raymundo have retired from the roster, and Virtual Tooj is now simply Tooj.

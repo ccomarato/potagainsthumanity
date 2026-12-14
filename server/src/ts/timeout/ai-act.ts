@@ -85,20 +85,20 @@ export const gameEndTimeouts = (
   );
   const virtualWinner = joined.find((id) => winners.includes(id));
   if (virtualWinner !== undefined) {
-    if (!TrashTalk.chance(0.85)) {
+    if (!TrashTalk.chance(0.6)) {
       return [];
     }
     const name = lobby.users[virtualWinner]?.name ?? virtualWinner;
     return [
-      sayAfter(virtualWinner, -1, TrashTalk.line(name, "winGame"), 1500, 4000),
+      sayAfter(virtualWinner, -1, TrashTalk.line(name, "winGame", lobby), 1500, 4000),
     ];
   }
-  if (joined.length === 0 || !TrashTalk.chance(0.55)) {
+  if (joined.length === 0 || !TrashTalk.chance(0.35)) {
     return [];
   }
   const bitter = pick(joined);
   const name = lobby.users[bitter]?.name ?? bitter;
-  return [sayAfter(bitter, -1, TrashTalk.line(name, "loseGame"), 1500, 4000)];
+  return [sayAfter(bitter, -1, TrashTalk.line(name, "loseGame", lobby), 1500, 4000)];
 };
 
 /** Trash talk after a #NoHobo tie: nobody got the point. */
@@ -110,13 +110,16 @@ export const tieTimeouts = (
   const joined = virtuals.filter(
     (id) => lobby.users[id]?.presence === "Joined",
   );
-  if (joined.length === 0 || !TrashTalk.chance(0.4)) {
+  if (joined.length === 0) {
     return [];
   }
   const speaker = pick(joined);
   const name = lobby.users[speaker]?.name ?? speaker;
+  if (!TrashTalk.chanceFor(name, 0.25)) {
+    return [];
+  }
   return [
-    sayAfter(speaker, round, TrashTalk.line(name, "tieRound"), 1500, 4000),
+    sayAfter(speaker, round, TrashTalk.line(name, "tieRound", lobby), 1500, 4000),
   ];
 };
 
@@ -208,21 +211,21 @@ export const reactionTimeouts = (
     return [];
   }
   if (joined.includes(winner)) {
-    if (!TrashTalk.chance(0.35)) {
+    const name = lobby.users[winner]?.name ?? winner;
+    if (!TrashTalk.chanceFor(name, 0.2)) {
       return [];
     }
-    const name = lobby.users[winner]?.name ?? winner;
     return [
-      sayAfter(winner, round, TrashTalk.line(name, "winRound"), 1500, 4000),
+      sayAfter(winner, round, TrashTalk.line(name, "winRound", lobby), 1500, 4000),
     ];
-  }
-  if (!TrashTalk.chance(0.25)) {
-    return [];
   }
   const complainer = pick(joined);
   const name = lobby.users[complainer]?.name ?? complainer;
+  if (!TrashTalk.chanceFor(name, 0.15)) {
+    return [];
+  }
   return [
-    sayAfter(complainer, round, TrashTalk.line(name, "loseRound"), 1500, 4000),
+    sayAfter(complainer, round, TrashTalk.line(name, "loseRound", lobby), 1500, 4000),
   ];
 };
 
@@ -250,7 +253,7 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
     }
     const text =
       timeout.say ??
-      TrashTalk.line(speaker.name, timeout.saySituation as TrashTalk.Situation);
+      TrashTalk.line(speaker.name, timeout.saySituation as TrashTalk.Situation, lobby);
     const message = ChatMessage.of(timeout.user, speaker.name, text);
     lobby.chat = [...(lobby.chat ?? []), message].slice(-100);
     return { lobby, events: [Event.targetAll(message)] };
@@ -312,12 +315,12 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
           FinishedPlaying.ifNeeded(game.rules, round),
         ) ?? []),
       ];
-      if (TrashTalk.chance(0.07)) {
+      if (TrashTalk.chanceFor(user.name, 0.04)) {
         timeouts.push(
           sayAfter(
             timeout.user,
             round.id,
-            TrashTalk.line(user.name, "submit"),
+            TrashTalk.line(user.name, "submit", lobby),
             500,
             2000,
           ),
@@ -352,12 +355,12 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
         events,
         timeouts: [
           ...(timeouts ?? []),
-          ...(TrashTalk.chance(0.2)
+          ...(TrashTalk.chanceFor(user.name, 0.1)
             ? [
                 sayAfter(
                   timeout.user,
                   round.id,
-                  TrashTalk.line(user.name, "czarPick"),
+                  TrashTalk.line(user.name, "czarPick", lobby),
                   500,
                   1500,
                 ),

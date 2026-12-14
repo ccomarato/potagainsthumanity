@@ -468,7 +468,7 @@
       ["What's my biggest fear? ", {transform: "Capitalize"}, "."],
     ],
     [
-      ["Hello class, and welcome to ", {}, " 101. I hope everyone brought their rubber gloves."],
+      ["Hello class, and welcome to ", {transform: "Capitalize"}, " 101. I hope everyone brought their rubber gloves."],
     ],
     [
       ["", {transform: "Capitalize"}, " is a sign of respect in most Western cultures."],
@@ -882,7 +882,7 @@
     "the happiest cockpuncher in podcasting",
     "a human mullet",
     "the facial expression of the E.T. cinnamon roll",
-    "candlelight, cold wine, soft music on the radio",
+    "candlelight, cold wine, and soft music on the radio",
     "referring to your home as The Address",
     "blowing your kid’s college fund at the OTB",
     "a cowgirl baseball cap at a truck stop",
@@ -909,7 +909,7 @@
     "the birth of Carl Weathers",
     "Wolfthorn: the scent of a Polish guy with an onion in a headlock",
     "playing shit games on a skeeball track",
-    "“Weekend Homo”",
+    [{text: "Weekend Homo", style: "Em"}],
     "keeping a length of chain or a “piece of bed frame” in your car in case shit gets real",
     "defecating in the shower, and then looking down at the drain laughing at what you’ve just done",
     "sexual skullduggery",

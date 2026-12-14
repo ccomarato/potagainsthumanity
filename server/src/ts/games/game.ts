@@ -374,12 +374,14 @@ export class Game {
     const virtuals = this.rules.houseRules.rando.current.filter(
       (id) => lobby.users[id]?.presence === "Joined",
     );
-    if (virtuals.length > 0 && TrashTalk.chance(0.15)) {
+    if (virtuals.length > 0) {
       const speaker =
         virtuals[Math.floor(Math.random() * virtuals.length)] as string;
-      timeouts.push(
-        AiAct.saySituationAfter(speaker, roundId, "roundStart", 1000, 3000),
-      );
+      if (TrashTalk.chanceFor(lobby.users[speaker]?.name ?? "", 0.08)) {
+        timeouts.push(
+          AiAct.saySituationAfter(speaker, roundId, "roundStart", 1000, 3000),
+        );
+      }
     }
     return {
       events: [

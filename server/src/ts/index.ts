@@ -211,7 +211,7 @@ async function main(): Promise<void> {
             : {};
         // Virtual players greet a newly joined live player.
         const greeting = [];
-        if (existing === undefined && TrashTalk.chance(0.5)) {
+        if (existing === undefined && TrashTalk.chance(0.3)) {
           const virtuals = Object.entries(lobby.users).filter(
             ([, u]) => u.control === "Computer" && u.presence === "Joined",
           );
@@ -223,7 +223,7 @@ async function main(): Promise<void> {
               AiAct.sayAfter(
                 virtualId,
                 game?.round.id ?? -1,
-                TrashTalk.line(virtual.name, "greet"),
+                TrashTalk.line(virtual.name, "greet", lobby),
                 1500,
                 4000,
               ),

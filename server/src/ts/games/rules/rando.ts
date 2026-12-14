@@ -291,8 +291,8 @@ export function* topUp(
     );
     inLobby.chat = [...(inLobby.chat ?? []), message].slice(-100);
     yield Event.targetAll(message);
-    if (TrashTalk.chance(0.7)) {
-      const trash = ChatMessage.of(ai, name, TrashTalk.line(name, "join"));
+    if (TrashTalk.chanceFor(name, 0.4)) {
+      const trash = ChatMessage.of(ai, name, TrashTalk.line(name, "join", inLobby));
       inLobby.chat = [...(inLobby.chat ?? []), trash].slice(-100);
       yield Event.targetAll(trash);
     }

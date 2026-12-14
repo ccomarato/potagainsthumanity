@@ -49,7 +49,7 @@ class SendChatActions extends Actions.Implementation<
     lobby.chat = [...(lobby.chat ?? []), message].slice(-MAX_CHAT_HISTORY);
     // Virtual players talk back sometimes.
     const timeouts = [];
-    if (user.control === "Human" && TrashTalk.chance(0.1)) {
+    if (user.control === "Human") {
       const virtuals = Object.entries(lobby.users).filter(
         ([, u]) => u.control === "Computer" && u.presence === "Joined",
       );
@@ -59,15 +59,17 @@ class SendChatActions extends Actions.Implementation<
             string,
             (typeof virtuals)[number][1],
           ];
-        timeouts.push(
+        if (TrashTalk.chanceFor(virtual.name, 0.06)) {
+          timeouts.push(
           AiAct.sayAfter(
             id,
             lobby.game?.round.id ?? -1,
-            TrashTalk.line(virtual.name, "reply"),
+            TrashTalk.line(virtual.name, "reply", lobby),
             2000,
-            5000,
-          ),
-        );
+              5000,
+            ),
+          );
+        }
       }
     }
     return {
