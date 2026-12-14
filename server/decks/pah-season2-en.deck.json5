@@ -630,7 +630,7 @@
     "three idiots with no prior history of anything",
     "a Barry Manilow throw blanket",
     "bending over in an L shape to take a piss",
-    "R Kelly starring as Chris L in “Pod of Thunder - the movie”",
+    ["R Kelly starring as Chris L in ", {text: "Pod of Thunder - The Movie", style: "Em"}],
     "black beef",
     "fat bald guys with big fuckin’ beards",
     "being insulted by medical professionals while under anesthesia",
