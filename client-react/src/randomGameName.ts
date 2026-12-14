@@ -351,6 +351,7 @@ const NOUNS = [
   "Rhinestones",
   "Roofies",
   "Rubber Ducks",
+  "Rug Munchers",
   "Ruffians",
   "Sailors",
   "Sandals",
