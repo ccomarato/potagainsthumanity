@@ -66,7 +66,7 @@ export interface Public {
 /**
  * The state of a lobby.
  */
-export type State = "Playing" | "SettingUp";
+export type State = "Playing" | "SettingUp" | "Ended";
 
 /**
  * A summary of a lobby.
@@ -147,7 +147,11 @@ export function create(
  * The state of the given lobby.
  */
 export const state = (lobby: Lobby): State =>
-  lobby.game == null ? "SettingUp" : "Playing";
+  lobby.game == null
+    ? "SettingUp"
+    : lobby.game.winner !== undefined
+      ? "Ended"
+      : "Playing";
 
 /**
  * Get a summary of the given lobby.
