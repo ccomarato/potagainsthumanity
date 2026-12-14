@@ -48,7 +48,6 @@ const signature: { [name: string]: string[] } = {
   Gerardo: ["Rico Suave has entered the chat.", "Suave. Very suave."],
   "Herb Bread": ["I'm the best thing since sliced me."],
   "Jack Noseworthy": ["Noseworthy? More like win-worthy."],
-  "Dickie Poncho": ["Dickie Poncho rides again."],
   "Marco Mendoza": ["Marco. Polo. Boner Point."],
   Raymundo: ["Raymundo does not lose. Raymundo allows others to win."],
   "Mr. Rake Da Leaves": ["Time to rake in the Boner Points."],
@@ -257,6 +256,9 @@ const signatureBySituation: {
       "You cheat and lie and wonder why you can't sleep at night.",
     ],
     winRound: ["I am a fighter who just loves to win."],
+  },
+  "Dickie Poncho": {
+    winRound: ["How's that for a delivery?"],
   },
 };
 
