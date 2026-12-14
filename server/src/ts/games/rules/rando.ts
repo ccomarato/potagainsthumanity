@@ -116,7 +116,20 @@ function* add(
   const usable = config.unused.filter(
     (ai) => isId(ai) || !taken.has(ai.name.trim().toLowerCase()),
   );
-  const chosen = usable.slice(0, number);
+  const chosen: typeof usable = [];
+  for (const ai of usable) {
+    if (chosen.length >= number) {
+      break;
+    }
+    const name = isId(ai) ? inLobby.users[ai]?.name : ai.name;
+    const duplicate = chosen.some(
+      (other) =>
+        (isId(other) ? inLobby.users[other]?.name : other.name) === name,
+    );
+    if (!duplicate) {
+      chosen.push(ai);
+    }
+  }
   config.unused = config.unused.filter((ai) => !chosen.includes(ai));
   const added = chosen.map((ai) => createIfNeeded(inLobby, ai));
   for (const { user, events } of added) {
@@ -148,7 +161,14 @@ export const empty: () => Rando = () => ({
   // The whole pool stays available, shuffled, so names are drawn
   // at random and a name taken by a live player can be skipped
   // without running dry. The cap is enforced when adding.
-  unused: Util.shuffled([aiName, ...aiNames]).map((name) => ({ name })),
+  // Pope Leo XIV is a well-developed virtual player, so he gets
+  // extra entries in the pool and joins games more often.
+  unused: Util.shuffled([
+    aiName,
+    ...aiNames,
+    "Pope Leo XIV",
+    "Pope Leo XIV",
+  ]).map((name) => ({ name })),
 });
 
 /**
