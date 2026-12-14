@@ -53,10 +53,7 @@ const signature: { [name: string]: string[] } = {
   "Jack Noseworthy": ["Noseworthy? More like win-worthy."],
   "Marco Mendoza": ["Marco. Polo. Boner Point."],
   "Mr. Rake Da Leaves": ["Time to rake in the Boner Points."],
-  "Virtual Tooj": [
-    "Virtual Tooj, real Boner Points.",
-    "I'm not even real and I'm beating you.",
-  ],
+  Tooj: ["I'm not even real and I'm beating you."],
   "Diminutive Andrew": [
     "I could really go for some titty sauce yams right about now.",
     "Mmmmm... Tastes like titty sauce!",
@@ -237,7 +234,7 @@ const signatureBySituation: {
     loseRound: ["I gotta have FAITH!"],
     loseGame: ["I gotta have FAITH!"],
   },
-  "Virtual Tooj": {
+  Tooj: {
     winRound: ["Alright, Hammo!"],
     loseRound: ["Go fuck your ass."],
   },

@@ -33,7 +33,7 @@ const EXAMPLE_NAMES = [
   "Paul Anka",
   "Pitbull",
   "George Michael",
-  "Virtual Tooj",
+  "Tooj",
   "Diminutive Andrew",
   "Nicardo Joñez",
   "The Big Thropper",
