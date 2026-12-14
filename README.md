@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/github/license/ccomarato/potagainsthumanity)](LICENSE)
 
 PoT Against Humanity is a party game based on [Cards Against Humanity][cah],
-themed around the Pod of Thunder podcast. Play with boners and hobos alike!
+themed around the [Pod of Thunder](https://podofthunder.com) podcast. Play with boners and hobos alike!
 
 The judge is the **Head Hobo**, prompts are **Black Cards**, answers are
 **White Cards**, and points are **Boner Points**.
@@ -28,7 +28,7 @@ Changes made in this fork include:
 
 - Rebranding to PoT Against Humanity, with a new mobile-first React web
   client (`client-react/`) replacing the original Elm client.
-- Three built-in Pod of Thunder decks — Season 1, Season 2, and Season 3 —
+- Three built-in [Pod of Thunder](https://podofthunder.com) decks — Season 1, Season 2, and Season 3 —
   with 200 prompts each. White Cards are tagged with the podcast episode
   they came from. The original Cards Against Humanity base deck is not
   included.

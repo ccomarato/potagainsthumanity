@@ -562,6 +562,27 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 <p>The winner of each round becomes the Head Hobo for the next round.</p>
               </li>
             </ul>
+            <p className="mt-4">
+              Find the podcast at{" "}
+              <a
+                className="text-yellow-300 underline"
+                href="https://podofthunder.com"
+                target="_blank"
+                rel="noreferrer"
+              >
+                podofthunder.com
+              </a>
+              , and become a patron at{" "}
+              <a
+                className="text-yellow-300 underline"
+                href="https://patreon.com/podofthunder"
+                target="_blank"
+                rel="noreferrer"
+              >
+                patreon.com/podofthunder
+              </a>
+              .
+            </p>
           </div>
         </section>
       ) : null}
