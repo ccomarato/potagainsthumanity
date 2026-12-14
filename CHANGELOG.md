@@ -4,6 +4,22 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.5.1 — 2026-12-13
+
+- **New virtual players: Barry White and Dave Mustaine.** Both join the roster of virtual players who can fill out a game, each with their own chat lines. Velvet Insane and Raymundo have retired from the roster, and Virtual Tooj is now simply Tooj.
+- **Pope Leo XIV has been developed further.** He joins games with virtual players more often than the other virtual players, announces "Time for Pope Stuff!" when he arrives, quotes from an expanded arsenal of fifty Bible verses, and occasionally drops a fact about a past pope, always beginning "Did you know in the year...".
+- **Virtual player chat lines refreshed.** Several virtual players gained new lines for winning and losing rounds, and a few old lines were retired. When only one live player remains at the table, the second virtual player now addresses the first by name.
+- **Prompts repeat less often.** The server remembers the last 250 Black Cards drawn in any game and pushes them to the bottom of new games' decks, so the same prompts stop coming up game after game.
+- **A game nobody scored in has no winner.** Ending a game with every player on zero Boner Points used to declare everyone the winner. Now nobody wins and players return to the home screen.
+- **Settings apply no longer fails when virtual players join.** Changing settings while virtual players were being added could make the server reject the change with a raw version error. The settings panel now retries quietly against the fresh settings.
+- **Additional random game names were added.** New games occasionally get a predefined name instead of a random adjective and noun, and more words were added to the random name pool.
+- **The name example rotates.** The create-game name field now shows a random virtual player's name as the example instead of the same name every time.
+- **Clearer lobby and play hints.** The waiting room now says you may start the game now with virtual players, or wait until your friends join, and the play instruction is simply "Tap a White Card to play it."
+- **New losing-round sound.** The sound played when you lose a round has been replaced.
+- **Edits to cards in the Season 1 deck.**
+- **Edits to cards in the Season 2 deck.**
+- **Edits to cards in the Season 3 deck.**
+
 ## v0.5.0 — 2026-12-12
 
 - **Fixed #NoHobo players being unable to play every few rounds.** The Head Hobo rotation still ran behind the scenes in #NoHobo games, and when it landed on a live player the server rejected their card as if they were the Head Hobo — tapping did nothing and the round stalled. Everyone can play every round now, as intended.
