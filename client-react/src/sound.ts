@@ -11,7 +11,7 @@ export type SoundName =
   | "doorbell"
   | "ThatsNiceForDaddy"
   | "HellYes"
-  | "fail"
+  | "PierreFalls"
   | "PeteWeber"
   | "boo"
   | "click";
@@ -73,7 +73,7 @@ function primeSounds() {
     "doorbell",
     "ThatsNiceForDaddy",
     "HellYes",
-    "fail",
+    "PierreFalls",
     "PeteWeber",
     "boo",
     "click",

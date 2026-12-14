@@ -377,7 +377,7 @@ export function useGameSocket(
           } else if (round.czar === myUid) {
             playSound("ThatsNiceForDaddy");
           } else if (round.players.includes(myUid)) {
-            playSound("fail");
+            playSound("PierreFalls");
           }
         }
       }
