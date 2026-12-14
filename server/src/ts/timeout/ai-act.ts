@@ -164,11 +164,13 @@ export const soloLiveTimeouts = (
   // A second virtual player always answers the first.
   const others = joinedVirtuals.filter((id) => id !== speaker);
   if (others.length > 0) {
+    const speakerName = (lobby.users[speaker] as { name: string }).name;
+    const firstName = speakerName.split(" ")[0];
     timeouts.push(
       sayAfter(
         pick(others),
         round,
-        "Bitch, don't you know that hobos congregate?",
+        `${firstName}, don't you know that hobos congregate?`,
         4500,
         7000,
       ),
