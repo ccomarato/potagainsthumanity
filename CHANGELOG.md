@@ -4,7 +4,7 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
-## Unreleased
+## v0.5.2 — 2026-12-13
 
 - **Fixed a black screen when a White Card with italic text was in your hand.** Cards with an italicized title inside the line were sent to the client in a form it could not render, crashing the game screen for whoever held one. They now render with the italics intact.
 
