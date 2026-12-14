@@ -436,6 +436,7 @@ const PREDEFINED_NAMES = [
   "Heathens & Racists",
   "Sinners & Fuckers",
   "Throat Donuts",
+  "Velvet Insane",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */

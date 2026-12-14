@@ -29,7 +29,6 @@ export const aiNames = new Set([
   "Lou Rawls",
   "Tom Jones",
   "Marco Mendoza",
-  "Velvet Insane",
   "Pope Leo XIV",
   "Paul Anka",
   "Pitbull",

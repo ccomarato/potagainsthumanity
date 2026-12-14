@@ -50,7 +50,6 @@ const signature: { [name: string]: string[] } = {
   "Jack Noseworthy": ["Noseworthy? More like win-worthy."],
   "Dickie Poncho": ["Dickie Poncho rides again."],
   "Marco Mendoza": ["Marco. Polo. Boner Point."],
-  "Velvet Insane": ["Velvet smooth, insane results."],
   Raymundo: ["Raymundo does not lose. Raymundo allows others to win."],
   "Mr. Rake Da Leaves": ["Time to rake in the Boner Points."],
   "Virtual Tooj": [

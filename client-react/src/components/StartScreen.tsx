@@ -29,7 +29,6 @@ const EXAMPLE_NAMES = [
   "Lou Rawls",
   "Tom Jones",
   "Marco Mendoza",
-  "Velvet Insane",
   "Pope Leo XIV",
   "Paul Anka",
   "Pitbull",
