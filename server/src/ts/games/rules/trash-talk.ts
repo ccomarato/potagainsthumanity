@@ -81,6 +81,7 @@ const signature: { [name: string]: string[] } = {
     "Fantasy? No. This win is real.",
     "Keep your head to the sky and your score below mine.",
     "The groove is in the heart, and the Boner Point is in my column.",
+    "There's a whole lotta blue talk going on in this chat.",
   ],
 };
 
