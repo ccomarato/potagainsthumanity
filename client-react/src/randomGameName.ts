@@ -257,6 +257,7 @@ const NOUNS = [
   "Ferrets",
   "Flamingos",
   "Gibbons",
+  "Glansies",
   "Gobblers",
   "Goblins",
   "Gooseberries",
