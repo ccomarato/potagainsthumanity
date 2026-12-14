@@ -69,9 +69,4 @@ is bundled into the client.
 
 ## Remaining work
 
-- Phase 2 polish: spectator/presence refinement, richer history, and
-  disconnect/reconnect presentation.
-- Phase 3: PWA manifest/service worker, install prompt, offline shell,
-  and a real-phone layout/playtest pass.
-- Optional later work: custom decks, deck editor, additional
-  languages.
+- Deck editor.
