@@ -89,6 +89,7 @@ const ADJECTIVES = [
   "Majestic",
   "Malodorous",
   "Mangled",
+  "Marco Mendoza's",
   "Mashed",
   "Massive",
   "Meaty",

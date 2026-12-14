@@ -28,7 +28,6 @@ const EXAMPLE_NAMES = [
   "Dickie Poncho",
   "Lou Rawls",
   "Tom Jones",
-  "Marco Mendoza",
   "Pope Leo XIV",
   "Paul Anka",
   "Pitbull",

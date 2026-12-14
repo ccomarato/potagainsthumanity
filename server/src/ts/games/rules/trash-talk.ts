@@ -91,7 +91,6 @@ const signature: { [name: string]: string[] } = {
   Gerardo: ["Rico Suave has entered the chat.", "Suave. Very suave."],
   "Herb Bread": ["I'm the best thing since sliced me."],
   "Jack Noseworthy": ["Noseworthy? More like win-worthy."],
-  "Marco Mendoza": ["Marco. Polo. Boner Point."],
   "Mr. Rake Da Leaves": ["Time to rake in the Boner Points."],
   Tooj: ["I'm not even real and I'm beating you."],
   "Diminutive Andrew": [
