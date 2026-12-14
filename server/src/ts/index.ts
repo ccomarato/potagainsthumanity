@@ -20,6 +20,7 @@ import * as ServerConfig from "./config.js";
 import { MassiveDecksError } from "./errors.js";
 import { InvalidLobbyPasswordError } from "./errors/authentication.js";
 import { UsernameAlreadyInUseError } from "./errors/registration.js";
+import { LobbyDoesNotExistError } from "./errors/lobby.js";
 import * as Event from "./event.js";
 import * as PresenceChanged from "./events/lobby-event/presence-changed.js";
 import * as Player from "./games/player.js";
@@ -143,6 +144,9 @@ async function main(): Promise<void> {
       state,
       gameCode,
       (lobby) => {
+        if (lobby.tornDown === true) {
+          throw new LobbyDoesNotExistError(gameCode);
+        }
         if (lobby.config.password !== registration.password) {
           throw new InvalidLobbyPasswordError();
         }

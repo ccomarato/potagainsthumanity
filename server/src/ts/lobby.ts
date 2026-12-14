@@ -28,6 +28,13 @@ export interface Lobby {
    * automatically ended. Internal; not shown to clients.
    */
   humansGoneSince?: number;
+  /**
+   * Set when the owner explicitly ends the game: the lobby is torn
+   * down (removed from the public list, no new joins), unlike a
+   * game that ends naturally at the score limit, where players
+   * may hang out on the final page. Internal; not shown to clients.
+   */
+  tornDown?: boolean;
   errors: Errors.Details[];
   chat?: ChatMessage[];
 }

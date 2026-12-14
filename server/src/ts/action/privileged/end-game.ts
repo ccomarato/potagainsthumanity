@@ -25,10 +25,13 @@ class EndGameActions extends Actions.Implementation<
     lobby,
     _action,
   ) => {
+    // The owner explicitly ending the game tears the lobby down:
+    // it leaves the public list and takes no new joins. This is
+    // distinct from a game ending naturally at the score limit,
+    // where players may hang out on the final page.
+    lobby.tornDown = true;
     if (lobby.game === undefined || lobby.game.winner !== undefined) {
-      // If we are asked to end a game that isn't started or is already ended,
-      // just forget it.
-      return {};
+      return { lobby };
     }
     const winners = lobby.game.end();
     return {

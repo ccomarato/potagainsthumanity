@@ -57,8 +57,7 @@ export class InMemoryStore extends Store {
   public async *lobbySummaries(): AsyncIterableIterator<Lobby.Summary> {
     const publicSummaries = wu(this.lobbies.entries())
       .filter(
-        ([_, { lobby }]) =>
-          lobby.config.public && Lobby.state(lobby) !== "Ended",
+        ([_, { lobby }]) => lobby.config.public && lobby.tornDown !== true,
       )
       .map(([gameCode, { lobby }]) => Lobby.summary(gameCode, lobby));
     for (const summary of publicSummaries) {
