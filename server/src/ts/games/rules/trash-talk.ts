@@ -48,7 +48,6 @@ const signature: { [name: string]: string[] } = {
   Gerardo: ["Rico Suave has entered the chat.", "Suave. Very suave."],
   "Herb Bread": ["I'm the best thing since sliced me."],
   "Jack Noseworthy": ["Noseworthy? More like win-worthy."],
-  "Tito Blackwell": ["Tito's about to blackwell all over this round."],
   "Dickie Poncho": ["Dickie Poncho rides again."],
   "Marco Mendoza": ["Marco. Polo. Boner Point."],
   "Velvet Insane": ["Velvet smooth, insane results."],
@@ -250,6 +249,15 @@ const signatureBySituation: {
   },
   "Herb Bread": {
     loseRound: ["I haven't felt this dejected since Caribbean Cove."],
+  },
+  "Tito Blackwell": {
+    loseRound: [
+      "Clearly, I'm not well.",
+      "Why don't you go to hell?",
+      "You're all so weak, you know it makes me ill.",
+      "You cheat and lie and wonder why you can't sleep at night.",
+    ],
+    winRound: ["I am a fighter who just loves to win."],
   },
 };
 
