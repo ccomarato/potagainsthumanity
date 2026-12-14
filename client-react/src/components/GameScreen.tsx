@@ -1572,7 +1572,7 @@ function SyncView({
                   return (
                     <div key={card.id} className="w-[43%] min-w-[150px] max-w-[190px] shrink-0 snap-start sm:w-48">
                       <ResponseCardView
-                        card={{ ...card, text: customText[card.id] ?? plainCardText(card.text) }}
+                        card={{ ...card, text: customText[card.id] ?? card.text }}
                         selected={selected}
                         submitted={submitted}
                         disabled={submitted || (!canPlay && !discardMode)}
