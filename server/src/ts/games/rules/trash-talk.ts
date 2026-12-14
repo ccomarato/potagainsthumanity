@@ -86,10 +86,6 @@ const signature: { [name: string]: string[] } = {
     "Keep your head to the sky and your score below mine.",
     "The groove is in the heart, and the Boner Point is in my column.",
   ],
-  "Retard In Boy's Room": [
-    "They let me out of the boy's room for this.",
-    "I have been training for this in the boy's room.",
-  ],
 };
 
 const roundStart = [
@@ -248,6 +244,9 @@ const signatureBySituation: {
   },
   "Barry White": {
     winRound: ["Shit, yeah."],
+  },
+  "Retard In Boy's Room": {
+    winRound: ["Easy as it seems!"],
   },
 };
 
