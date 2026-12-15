@@ -28,8 +28,8 @@ import type { PublicConfig } from "../types";
 type Tab = "decks" | "rules" | "stages" | "privacy";
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "decks", label: "Decks" },
   { id: "rules", label: "Rules" },
+  { id: "decks", label: "Decks" },
   { id: "stages", label: "Time limits" },
   { id: "privacy", label: "Privacy" },
 ];
@@ -182,7 +182,7 @@ export function ConfigTabs({
   /** Reports unsaved edits (and how to apply them) to the parent. */
   onDirtyChange?: (dirty: boolean, apply: () => void) => void;
 }) {
-  const [tab, setTab] = useState<Tab>("decks");
+  const [tab, setTab] = useState<Tab>("rules");
   const [draft, setDraft] = useState<DraftConfig>(() => draftFromConfig(config));
   const [dirty, setDirty] = useState(false);
   const [baseVersion, setBaseVersion] = useState(config.version);
