@@ -23,6 +23,7 @@ export const dealWithLostPlayer = (
   server: ServerState,
   lobby: Lobby.WithActiveGame,
   playerId: User.Id,
+  markAway = true,
 ): ConstrainedChange<Lobby.WithActiveGame> => {
   const game = lobby.game;
 
@@ -30,7 +31,12 @@ export const dealWithLostPlayer = (
   if (player === undefined) {
     throw new InvalidActionError("Must be a player.");
   }
-  player.presence = "Away";
+  // An enforced time limit only removes the player from this
+  // round; it does not mark them away, so they can play again
+  // as soon as the next round starts.
+  if (markAway) {
+    player.presence = "Away";
+  }
 
   const invalidateRoundResult =
     game.round.czar === playerId ? game.startNewRound(server, lobby) : {};
@@ -42,7 +48,9 @@ export const dealWithLostPlayer = (
   return {
     lobby,
     events: [
-      Event.targetAll(PlayerPresenceChanged.away(playerId)),
+      ...(markAway
+        ? [Event.targetAll(PlayerPresenceChanged.away(playerId))]
+        : []),
       ...(invalidateRoundResult.events !== undefined
         ? invalidateRoundResult.events
         : []),

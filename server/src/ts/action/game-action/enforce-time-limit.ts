@@ -1,6 +1,4 @@
 import { InvalidActionError } from "../../errors/validation.js";
-import * as Event from "../../event.js";
-import * as PlayerPresenceChanged from "../../events/game-event/player-presence-changed.js";
 import * as round from "../../games/game/round.js";
 import type * as Lobby from "../../lobby.js";
 import * as change from "../../lobby/change.js";
@@ -92,15 +90,11 @@ class EnforceTimeLimitAction extends Actions.Implementation<
     if (gameRound.stage === "Playing") {
       // Enforcing during Playing moves straight to judging (or
       // revealing, if enabled) with whatever was submitted — no
-      // grace-period wait. Players who did not submit are marked
-      // away and removed from this round.
-      const events = [];
+      // grace-period wait. Players who did not submit are removed
+      // from this round only — not marked away — so they can play
+      // again as soon as the next round starts.
+      const events: never[] = [];
       for (const playerId of waitingFor) {
-        const player = game.players[playerId];
-        if (player !== undefined) {
-          player.presence = "Away";
-          events.push(Event.targetAll(PlayerPresenceChanged.away(playerId)));
-        }
         gameRound.players.delete(playerId);
       }
       const continuation =
@@ -124,7 +118,7 @@ class EnforceTimeLimitAction extends Actions.Implementation<
       };
     }
     return change.reduce(waitingFor, lobby as Lobby.WithActiveGame, (l, p) =>
-      dealWithLostPlayer(server, l, p),
+      dealWithLostPlayer(server, l, p, false),
     );
   };
 }

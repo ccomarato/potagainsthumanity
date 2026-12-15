@@ -4,6 +4,13 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.5.4 — 2026-12-15
+
+- **Josh Todd joins the virtual players.** Two lines that any virtual player could say are his alone now.
+- **An enforced time limit no longer marks anyone away.** A player who runs out of time is removed from that round only and can play again as soon as the next round starts.
+- **With the Chris Brown Rule, the deck Black Cards come first.** The write-your-own option is listed third, as "...or write your own Black Card".
+- **Removed the note promising custom decks and ManyDecks sources** from the deck settings.
+
 ## v0.5.3 — 2026-12-14
 
 - **Edits to cards in the Season 1 deck.**

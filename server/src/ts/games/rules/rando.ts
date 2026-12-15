@@ -39,6 +39,7 @@ export const aiNames = new Set([
   "Verdine White",
   "Barry White",
   "Dave Mustaine",
+  "Josh Todd",
 ]);
 
 /**

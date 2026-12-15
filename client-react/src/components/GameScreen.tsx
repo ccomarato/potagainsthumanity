@@ -1328,11 +1328,13 @@ function SyncView({
           {round.stage === "Starting" ? (
             isCzar && sync.calls ? (
               <div className="flex flex-col gap-3">
-                {sync.calls.map((choice) =>
+                {[...sync.calls]
+                  .sort((a, b) => Number(isCustomCard(a)) - Number(isCustomCard(b)))
+                  .map((choice) =>
                   isCustomCard(choice) ? (
                     <div key={choice.id} className="rounded-2xl bg-purple-900/70 p-4 shadow-xl">
                       <label className="block">
-                        <span className="mb-2 block font-black text-white">Write your own Black Card</span>
+                        <span className="mb-2 block font-black text-white">...or write your own Black Card</span>
                         <textarea
                           value={customCallText}
                           onChange={(event) => setCustomCallText(event.target.value)}

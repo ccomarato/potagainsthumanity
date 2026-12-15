@@ -357,10 +357,6 @@ export function ConfigTabs({
           ) : (
             <p className="text-sm text-purple-300">All available decks are already in.</p>
           )}
-          <p className="text-xs text-purple-400">
-            Custom decks and ManyDecks sources arrive in a later phase — built-in decks only
-            for now.
-          </p>
         </div>
       ) : null}
 

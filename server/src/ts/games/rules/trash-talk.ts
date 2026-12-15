@@ -192,9 +192,9 @@ const rareLoseRound = [
   "Well, that was a humiliating kick in the crotch.",
 ];
 
-const rareWinRound = ["Mmmm... Shit!", "The precise elixir!"];
+const rareWinRound = ["The precise elixir!"];
 
-/** Asked out of nowhere, very occasionally. */
+/** Josh Todd asks this out of nowhere, very occasionally. */
 const anytimeLine = "Are you sexy, Baby Girl?";
 
 const reply = [
@@ -288,6 +288,9 @@ const signatureBySituation: {
   "Barry White": {
     winRound: ["Shit, yeah."],
   },
+  "Josh Todd": {
+    winRound: ["Mmmm Shit!"],
+  },
   "Retard In Boy's Room": {
     winRound: ["Easy as it seems!"],
   },
@@ -364,7 +367,7 @@ export const line = (
   let chosen: string;
   if (name === "Pope Leo XIV" && chance(0.2)) {
     chosen = pickFresh(popeFacts);
-  } else if (chance(0.03) && fresh([anytimeLine]).length > 0) {
+  } else if (name === "Josh Todd" && chance(0.03) && fresh([anytimeLine]).length > 0) {
     chosen = anytimeLine;
   } else if (situation === "loseRound" && chance(0.08)) {
     chosen = pickFresh(rareLoseRound);
