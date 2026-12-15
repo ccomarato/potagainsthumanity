@@ -41,11 +41,11 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: [],
   },
   "Herb Bread": {
-    general: ["I'm the best thing since sliced me."],
+    general: ["I’m the best thing since sliced me."],
     winRound: [],
-    loseRound: ["I haven't felt this dejected since Caribbean Cove."],
+    loseRound: ["I haven’t felt this dejected since Caribbean Cove."],
     winGame: [],
-    loseGame: ["I haven't felt this dejected since Caribbean Cove."],
+    loseGame: ["I haven’t felt this dejected since Caribbean Cove."],
   },
   "Jack Noseworthy": {
     general: ["Noseworthy? More like win-worthy."],
@@ -65,24 +65,24 @@ const players: { [name: string]: PlayerLines } = {
     general: [],
     winRound: ["I am a fighter who just loves to win."],
     loseRound: [
-      "Clearly, I'm not well.",
-      "Why don't you go to hell?",
-      "You're all so weak, you know it makes me ill.",
-      "You cheat and lie and wonder why you can't sleep at night.",
+      "Clearly, I’m not well.",
+      "Why don’t you go to hell?",
+      "You’re all so weak, you know it makes me ill.",
+      "You cheat and lie and wonder why you can’t sleep at night.",
     ],
     winGame: [],
-    loseGame: ["Clearly, I'm not well."],
+    loseGame: ["Clearly, I’m not well."],
   },
   "Dickie Poncho": {
     general: [],
-    winRound: ["How's that for a delivery?"],
+    winRound: ["How’s that for a delivery?"],
     loseRound: [],
     winGame: [],
     loseGame: [],
   },
   "Lou Rawls": {
     general: [
-      "You'll never find another player like me.",
+      "You’ll never find another player like me.",
       "Let me be good to you... by taking this Boner Point.",
     ],
     winRound: [],
@@ -92,23 +92,23 @@ const players: { [name: string]: PlayerLines } = {
   },
   "Tom Jones": {
     general: [
-      "What's new, pussycats?",
+      "What’s new, pussycats?",
       "Just help yourself to my lips, to my arms.",
     ],
     winRound: [
-      "That's what you call a SEXBOMB! 💣",
+      "That’s what you call a SEXBOMB! 💣",
       "I felt the knife in my hand, and she laughed no more.",
     ],
     loseRound: [
-      "Forgive me, Delilah. I just couldn't take anymore.",
-      "It's not unusual to see me cry.",
+      "Forgive me, Delilah. I just couldn’t take anymore.",
+      "It’s not unusual to see me cry.",
     ],
     winGame: [
-      "I'm going home, there's peace of mind I know is waiting there for me.",
+      "I’m going home, there’s peace of mind I know is waiting there for me.",
       "I felt the knife in my hand, and she laughed no more.",
     ],
     loseGame: [
-      "I'm going home, there's peace of mind I know is waiting there for me.",
+      "I’m going home, there’s peace of mind I know is waiting there for me.",
     ],
   },
   "Pope Leo XIV": {
@@ -148,7 +148,7 @@ const players: { [name: string]: PlayerLines } = {
       "“I have come to set a man against his father, a daughter against her mother.” (Matthew 10:35).",
       "“If anyone comes to me without hating his father and mother, wife and children, brothers and sisters, and even his own life, he cannot be my disciple.” (Luke 14:26).",
       "“As for those enemies of mine who did not want me as their king, bring them here and slay them before me.” (Luke 19:27).",
-      "“You belong to your father the devil and you willingly carry out your father's desires.” (John 8:44).",
+      "“You belong to your father the devil and you willingly carry out your father’s desires.” (John 8:44).",
       "“Their females exchanged natural relations for unnatural, and the males likewise gave up natural relations with females and burned with lust for one another.” (Romans 1:26-27).",
       "“Neither fornicators nor idolaters nor adulterers nor boy prostitutes nor sodomites will inherit the kingdom of God.” (1 Corinthians 6:9-10).",
       "“The head of every man is Christ, but the head of a woman is her husband.” (1 Corinthians 11:3).",
@@ -175,7 +175,7 @@ const players: { [name: string]: PlayerLines } = {
   "Paul Anka": {
     general: [],
     winRound: [
-      "I did it my way. You're doing it the losing way.",
+      "I did it my way. You’re doing it the losing way.",
       "Put your head on my shoulder and cry about it.",
     ],
     loseRound: [],
@@ -186,27 +186,27 @@ const players: { [name: string]: PlayerLines } = {
     general: ["Where my big booty Latinas at?"],
     winRound: [
       "Mr. Worldwide is about to be Mr. Winner.",
-      "I'm just here to open up doors for all these other cats out here that are trying to do the same thing really.",
+      "I’m just here to open up doors for all these other cats out here that are trying to do the same thing really.",
       "Patience, passion and perseverance equals success.",
       "Simplicity is the key to success.",
     ],
     loseRound: [
-      "I don't understand the word 'lose', I only understand the word 'learn'.",
-      "There's no success without failure and no winning without losing.",
+      "I don’t understand the word ‘lose’, I only understand the word ‘learn’.",
+      "There’s no success without failure and no winning without losing.",
     ],
     winGame: [
-      "I'm just here to open up doors for all these other cats out here that are trying to do the same thing really.",
+      "I’m just here to open up doors for all these other cats out here that are trying to do the same thing really.",
       "Patience, passion and perseverance equals success.",
       "Simplicity is the key to success.",
     ],
     loseGame: [
-      "There's no success without failure and no winning without losing.",
+      "There’s no success without failure and no winning without losing.",
     ],
   },
   "George Michael": {
     general: [
       "Do you think PoT Against Humanity can run on the Sports Machine? 🤔",
-      "I gotta have faith that you'll all choke.",
+      "I gotta have faith that you’ll all choke.",
       "Wake me up before you go-go and lose.",
     ],
     winRound: [],
@@ -216,7 +216,7 @@ const players: { [name: string]: PlayerLines } = {
   },
   Tooj: {
     general: [
-      "RIP, Lee Majors, or as I like to call him, “the man who stuck his tongue in Farrah Fawcett's ass”.",
+      "RIP, Lee Majors, or as I like to call him, “the man who stuck his tongue in Farrah Fawcett’s ass”.",
     ],
     winRound: ["Alright, Hammo!"],
     loseRound: ["Go fuck your ass."],
@@ -252,23 +252,23 @@ const players: { [name: string]: PlayerLines } = {
   },
   "Verdine White": {
     general: [
-      "Let's groove tonight!",
-      "Reasons? I don't need reasons. I have the groove.",
-      "Sing a song - preferably about losing to me.",
-      "There's a whole lotta blue talk going on in this chat.",
+      "Let’s groove tonight!",
+      "Reasons? I don’t need reasons. I have the groove.",
+      "Sing a song — preferably about losing to me.",
+      "There’s a whole lotta blue talk going on in this chat.",
     ],
     winRound: [
       "That one is all about the serpentine fire! 🔥",
-      "I'm a shining star 🌟.",
-      "That's the way of the world, Baby.",
+      "I’m a shining star 🌟.",
+      "That’s the way of the world, Baby.",
       "Do you remember the 21st night of September? I remember winning.",
       "After the love has gone, the Boner Point remains mine.",
       "Keep your head to the sky and your score below mine.",
     ],
     loseRound: [],
     winGame: [
-      "I'm a shining star 🌟.",
-      "That's the way of the world, Baby.",
+      "I’m a shining star 🌟.",
+      "That’s the way of the world, Baby.",
       "Do you remember the 21st night of September? I remember winning.",
       "Fantasy? No. This win is real.",
     ],
@@ -284,19 +284,19 @@ const players: { [name: string]: PlayerLines } = {
   "Dave Mustaine": {
     general: [
       "I should be in Hawaii luauing this fat pig’s ass instead of playing this game.",
-      "If there's a new way, I'll be the first in line.",
+      "If there’s a new way, I’ll be the first in line.",
       "Who’s to say what’s for me to say?",
-      "Can't say what's on my mind. Can't do what I really feel.",
+      "Can’t say what’s on my mind. Can’t do what I really feel.",
       "Your tongue twists perverse, come drink now of this curse.",
-      "Because I don't say it don't mean I ain't thinkin' it.",
-      "Actin' like a robot...",
-      "Anxiety's attacking me, my air is getting thin.",
-      "I'm chomping at the bit, and my palms are getting wet.",
+      "Because I don’t say it don’t mean I ain’t thinkin’ it.",
+      "Actin’ like a robot...",
+      "Anxiety’s attacking me, my air is getting thin.",
+      "I’m chomping at the bit, and my palms are getting wet.",
       "Stay an inch or two out of kicking distance.",
     ],
     winRound: [
-      "The end is near, it's crystal clear, part of the master plan.",
-      "What do you mean I hurt your feelings? I didn't know you had any feelings.",
+      "The end is near, it’s crystal clear, part of the master plan.",
+      "What do you mean I hurt your feelings? I didn’t know you had any feelings.",
       "A peaceful man stands tall!",
       "You can subdue but never tame me!",
     ],
@@ -305,9 +305,9 @@ const players: { [name: string]: PlayerLines } = {
       "Total waste of skin and life.",
       "First mistake. Last mistake.",
       "Next mistake. No more mistakes.",
-      "You guys deserve way better than this jerkoff did tonight, I'm sorry.",
+      "You guys deserve way better than this jerkoff did tonight, I’m sorry.",
       "The threat is real!",
-      "Dammit, this well's gone dry.",
+      "Dammit, this well’s gone dry.",
       "All my plans, denied.",
       "It gives me a migraine headache sinking down to your level.",
       "Nice story. Tell it to Reader’s Digest.",
@@ -319,7 +319,7 @@ const players: { [name: string]: PlayerLines } = {
       "A peaceful man stands tall!",
     ],
     loseGame: [
-      "You guys deserve way better than this jerkoff did tonight, I'm sorry.",
+      "You guys deserve way better than this jerkoff did tonight, I’m sorry.",
       "À tout le monde, à tous mes amis, je vous aime, je dois partir.",
     ],
   },
@@ -354,29 +354,29 @@ const players: { [name: string]: PlayerLines } = {
 };
 
 const roundStart = [
-  "Let's see what you boners brought.",
+  "Let’s see what you boners brought.",
   "Another round, another chance for you all to embarrass yourselves.",
-  "I didn't come here to lose to some hobo.",
+  "I didn’t come here to lose to some hobo.",
   "Shuffle up. Daddy needs a Boner Point.",
-  "Who's ready to lose with dignity? Nobody? Fine, lose ugly.",
+  "Who’s ready to lose with dignity? Nobody? Fine, lose ugly.",
   "This round is mine. The rest of you are playing for pride.",
-  "Hope you stretched. You're about to reach for excuses.",
+  "Hope you stretched. You’re about to reach for excuses.",
 ];
 
 const submit = [
-  "That's the one. You're all screwed.",
+  "That’s the one. You’re all screwed.",
   "Boner Point incoming.",
   "Played it. Frame it.",
   "You can all go home now.",
   "That card just ended careers.",
   "I almost feel bad. Almost.",
   "Read it and weep.",
-  "Chef's kiss. Disgusting, but perfect.",
+  "Chef’s kiss. Disgusting, but perfect.",
 ];
 
 const czarPick = [
-  "Alright, let's see the damage.",
-  "As Head Hobo, I demand excellence. I'll settle for whatever this is.",
+  "Alright, let’s see the damage.",
+  "As Head Hobo, I demand excellence. I’ll settle for whatever this is.",
   "Picking a Black Card worthy of my reign.",
   "Bow before the Head Hobo.",
 ];
@@ -391,15 +391,15 @@ const czarJudge = [
 const winRound = [
   "As expected.",
   "The boner has spoken.",
-  "I'd like to thank nobody. I did this myself.",
+  "I’d like to thank nobody. I did this myself.",
   "Another one for the trophy case.",
   "Too easy. Make it harder next time.",
-  "Winner winner, you're all dinner.",
+  "Winner winner, you’re all dinner.",
 ];
 
 const loseRound = [
   "Rigged. Absolutely rigged.",
-  "Enjoy it. It won't happen again.",
+  "Enjoy it. It won’t happen again.",
   "The Head Hobo has no taste and it shows.",
   "I demand a recount.",
   "That winning card was garbage and we all know it.",
@@ -408,8 +408,8 @@ const loseRound = [
 
 /** Rare losing lines, kept special by showing up seldom. */
 const rareLoseRound = [
-  "That's some Jones Brothers Bullshit!",
-  "That's the very definition of JBBS.",
+  "That’s some Jones Brothers Bullshit!",
+  "That’s the very definition of JBBS.",
   "Well, that was a humiliating kick in the crotch.",
 ];
 
@@ -417,11 +417,11 @@ const rareWinRound = ["The precise elixir!"];
 
 const reply = [
   "Big talk from someone losing to a computer.",
-  "Say that again when you're winning.",
+  "Say that again when you’re winning.",
   "Noted. Filed under things losers say.",
   "And yet, here you are, losing.",
   "Cool story. Play a card.",
-  "The chat won't save your score.",
+  "The chat won’t save your score.",
   "Bold words. Shame about the hand.",
 ];
 
@@ -429,8 +429,8 @@ const greet = [
   "Oh good, another boner.",
   "Welcome to the table. Losing starts shortly.",
   "Another live one. The Boner Points are mine, but enjoy.",
-  "Pull up a chair. I've been keeping your seat warm and your score low.",
-  "You picked a bad day to join. I'm on a heater.",
+  "Pull up a chair. I’ve been keeping your seat warm and your score low.",
+  "You picked a bad day to join. I’m on a heater.",
 ];
 
 const winGame = [
@@ -441,7 +441,7 @@ const winGame = [
 ];
 
 const loseGame = [
-  "Fine. Take the trophy. I didn't want it anyway.",
+  "Fine. Take the trophy. I didn’t want it anyway.",
   "This game was rigged from the first shuffle.",
   "Enjoy it while it lasts. Rematch, cowards.",
   "I demand a recount of every Boner Point.",
@@ -451,13 +451,13 @@ const tieRound = [
   "Democracy has failed you all.",
   "A tie? Nobody gets the Boner Point. Beautiful.",
   "The people have spoken, and they said nothing.",
-  "Deadlock. Even the likes couldn't decide.",
+  "Deadlock. Even the likes couldn’t decide.",
 ];
 
 const join = [
-  "Fine, I'll save this game. You're welcome.",
+  "Fine, I’ll save this game. You’re welcome.",
   "Heard you needed a real player.",
-  "The cavalry has arrived, and it's me.",
+  "The cavalry has arrived, and it’s me.",
   "Short-handed? Not anymore.",
 ];
 
