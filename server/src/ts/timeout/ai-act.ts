@@ -4,6 +4,7 @@ import * as TrashTalk from "../games/rules/trash-talk.js";
 import type * as Lobby from "../lobby.js";
 import * as PlayRevealed from "../events/game-event/play-revealed.js";
 import * as PlaySubmitted from "../events/game-event/play-submitted.js";
+import * as CardDiscarded from "../events/game-event/card-discarded.js";
 import * as RoundFinished from "../events/game-event/round-finished.js";
 import * as Card from "../games/cards/card.js";
 import * as CloseVoting from "../games/game/close-voting.js";
@@ -311,6 +312,29 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
       const player = game.players[timeout.user];
       if (player === undefined) {
         return {};
+      }
+      // Occasionally Bushwick a card before playing, like a human
+      // would: publicly discard a random White Card and draw a
+      // replacement, then come back to submit a moment later.
+      if (
+        game.rules.houseRules.neverHaveIEver !== undefined &&
+        player.hand.length > 0 &&
+        Math.random() < 0.15
+      ) {
+        const card = pick(player.hand);
+        player.hand = player.hand.filter((c) => c.id !== card.id);
+        const [replacement] = game.decks.responses.replace(card);
+        player.hand.push(replacement);
+        return {
+          lobby,
+          events: [
+            Event.playerSpecificAddition(
+              CardDiscarded.of(timeout.user, card),
+              (to) => (timeout.user === to ? { replacement } : {}),
+            ),
+          ],
+          timeouts: [after(timeout.user, round.id, 1500, 3500)],
+        };
       }
       const slotCount = Card.slotCount(round.call);
       const play = Util.shuffled(player.hand).slice(0, slotCount);
