@@ -17,8 +17,8 @@ const signature: { [name: string]: string[] } = {
     "Let me be good to you... by taking this Boner Point.",
   ],
   "Tom Jones": [
-    "It's not unusual to lose to me.",
-    "What's new, pussycats? Losing, that's what.",
+    "What's new, pussycats?",
+    "Just help yourself to my lips, to my arms.",
   ],
   "Pope Leo XIV": [
     "The Vatican has reviewed your plays. Several are sins.",
@@ -324,7 +324,20 @@ const signatureBySituation: {
     winRound: ["I can have it!"],
   },
   "Tom Jones": {
-    winRound: ["That's what you call a SEXBOMB! \u{1F4A3}"],
+    winRound: [
+      "That's what you call a SEXBOMB! \u{1F4A3}",
+      "I felt the knife in my hand, and she laughed no more.",
+    ],
+    loseRound: [
+      "Forgive me, Delilah. I just couldn't take anymore.",
+      "It's not unusual to see me cry.",
+    ],
+    winGame: [
+      "I'm going home, there's peace of mind I know is waiting there for me.",
+    ],
+    loseGame: [
+      "I'm going home, there's peace of mind I know is waiting there for me.",
+    ],
   },
   "Dave Mustaine": {
     loseRound: [
@@ -367,7 +380,11 @@ export const line = (
   let chosen: string;
   if (name === "Pope Leo XIV" && chance(0.2)) {
     chosen = pickFresh(popeFacts);
-  } else if (name === "Josh Todd" && chance(0.03) && fresh([anytimeLine]).length > 0) {
+  } else if (
+    name === "Josh Todd" &&
+    chance(0.03) &&
+    fresh([anytimeLine]).length > 0
+  ) {
     chosen = anytimeLine;
   } else if (situation === "loseRound" && chance(0.08)) {
     chosen = pickFresh(rareLoseRound);
@@ -379,7 +396,8 @@ export const line = (
       ...(signatureBySituation[name]?.[situation] ?? []),
     ];
     chosen =
-      own.length > 0 && chance(name === "Pope Leo XIV" || name === "Dave Mustaine" ? 0.4 : 0.15)
+      own.length > 0 &&
+      chance(name === "Pope Leo XIV" || name === "Dave Mustaine" ? 0.4 : 0.15)
         ? pickFresh(own)
         : pickFresh(pools[situation]);
   }
@@ -401,8 +419,8 @@ export const chanceFor = (name: string, probability: number): boolean =>
     name === "Pope Leo XIV"
       ? Math.min(0.9, probability * 2.5)
       : name === "Dave Mustaine"
-        ? Math.min(0.9, probability * 2)
-        : probability,
+      ? Math.min(0.9, probability * 2)
+      : probability,
   );
 
 /** Roll a probability, e.g. chance(0.35) is true 35% of the time. */

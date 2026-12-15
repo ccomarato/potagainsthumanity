@@ -1,13 +1,13 @@
 import type { RegisterUser } from "../../action/initial/register-user.js";
 import * as Event from "../../event.js";
 import * as ChatMessage from "../../events/lobby-event/chat-message.js";
-import type { Hand } from "../cards/hand.js";
-import * as Player from "../player.js";
-import * as TrashTalk from "./trash-talk.js";
 import * as PresenceChanged from "../../events/lobby-event/presence-changed.js";
 import * as Lobby from "../../lobby.js";
 import type * as User from "../../user.js";
 import * as Util from "../../util.js";
+import type { Hand } from "../cards/hand.js";
+import * as Player from "../player.js";
+import * as TrashTalk from "./trash-talk.js";
 
 /**
  * The maximum number of AI players allowed in a single game.
@@ -292,7 +292,11 @@ export function* topUp(
     inLobby.chat = [...(inLobby.chat ?? []), message].slice(-100);
     yield Event.targetAll(message);
     if (TrashTalk.chanceFor(name, 0.4)) {
-      const trash = ChatMessage.of(ai, name, TrashTalk.line(name, "join", inLobby));
+      const trash = ChatMessage.of(
+        ai,
+        name,
+        TrashTalk.line(name, "join", inLobby),
+      );
       inLobby.chat = [...(inLobby.chat ?? []), trash].slice(-100);
       yield Event.targetAll(trash);
     }
