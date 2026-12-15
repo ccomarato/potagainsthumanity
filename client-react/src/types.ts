@@ -103,6 +103,8 @@ export interface RevealingRound extends RoundBase {
   stage: "Revealing";
   call: CallCard;
   plays: { id: string; play?: ResponseCard[]; likes?: number }[];
+  /** Who has voted (#NoHobo), never what they voted for. */
+  voted?: UserId[];
   timedOut?: boolean;
 }
 
@@ -110,6 +112,8 @@ export interface JudgingRound extends RoundBase {
   stage: "Judging";
   call: CallCard;
   plays: { id: string; play: ResponseCard[]; likes?: number }[];
+  /** Who has voted (#NoHobo), never what they voted for. */
+  voted?: UserId[];
   timedOut?: boolean;
 }
 

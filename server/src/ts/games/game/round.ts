@@ -260,6 +260,7 @@ export class Judging extends Base<"Judging"> implements Timed {
       players: Array.from(this.players),
       call: this.call,
       plays: Array.from(this.revealedPlays()),
+      voted: [...new Set(this.plays.flatMap((play) => play.likes))],
       ...(this.timedOut ? { timedOut: true } : {}),
       startedAt: this.startedAt,
     };
@@ -407,6 +408,7 @@ export class Revealing extends Base<"Revealing"> implements Timed {
       players: Array.from(this.players),
       call: this.call,
       plays: Array.from(this.potentiallyRevealedPlays()),
+      voted: [...new Set(this.plays.flatMap((play) => play.likes))],
       ...(this.timedOut ? { timedOut: true } : {}),
       startedAt: this.startedAt,
     };

@@ -769,7 +769,7 @@
     "the landing strip soul patch: the same hairstyle worn by the 2001 Dallas Cowboys cheerleaders below the waist",
     "the Apple sock",
     "a fly that drops dead at the sight of your penis",
-    "Friends, Train, and Tiny Desk concerts",
+    [{text: "Friends", style: "Em"}, ", Train, and ", {text: "Tiny Desk", style: "Em"}, " concerts"],
     "Ben Affleck handcuffs",
     ["a shot-for-shot reenactment of ", {text: "Hondo", style: "Em"}],
     "seasonal racism",

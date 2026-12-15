@@ -64,7 +64,7 @@ class LikeActions extends Actions.Implementation<
           return {
             lobby,
             events: [
-              Event.targetAll(PlayLiked.of(action.play)),
+              Event.targetAll(PlayLiked.of(action.play, auth.uid)),
               ...closed.events,
             ],
             timeouts: [
@@ -80,7 +80,7 @@ class LikeActions extends Actions.Implementation<
         }
         return {
           lobby,
-          events: [Event.targetAll(PlayLiked.of(action.play))],
+          events: [Event.targetAll(PlayLiked.of(action.play, auth.uid))],
         };
       }
       if (

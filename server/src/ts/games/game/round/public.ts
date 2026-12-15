@@ -36,12 +36,16 @@ export interface Revealing extends Base, Timed {
   stage: "Revealing";
   call: Card.Call;
   plays: Play.PotentiallyRevealed[];
+  /** Who has voted (#NoHobo), never what they voted for. */
+  voted: User.Id[];
 }
 
 export interface Judging extends Base, Timed {
   stage: "Judging";
   call: Card.Call;
   plays: Play.Revealed[];
+  /** Who has voted (#NoHobo), never what they voted for. */
+  voted: User.Id[];
 }
 
 export interface PlayWithDetails {

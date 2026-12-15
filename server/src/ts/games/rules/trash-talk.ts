@@ -369,9 +369,9 @@ const players: { [name: string]: PlayerLines } = {
   },
   "Josh Todd": {
     general: ["Are you sexy, Baby Girl?"],
-    winRound: ["Mmmm Shit!"],
+    winRound: ["Mmmm Shit!", "Hell yes!"],
     loseRound: [],
-    winGame: ["Mmmm Shit!"],
+    winGame: ["Mmmm Shit!", "Hell yes!"],
     loseGame: ["You want me to stay, but I gotta make my way."],
   },
   "Paul Stanley": {

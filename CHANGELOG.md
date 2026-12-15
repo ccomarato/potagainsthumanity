@@ -4,6 +4,18 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.5.5 — 2026-12-15
+
+- **Paul Stanley, Gene Simmons, and Bruce Kulick join the virtual players**, and virtual players have been further developed for more abject idiocy in the game chat. When a virtual player talks, they usually say one of their own lines, and no line repeats in a game.
+- **Install app pill next to Create a game**, so the game can be pinned to the home screen on Android and iOS without digging through the browser menu. The About page explains it too.
+- **Create a game opens to the Rules tab by default**, and the Chris Brown Rule now sits above The Crackdown in the rules list everywhere it appears.
+- **Your hand hides once your play is in**, to cut down on scrolling. Taking your play back shows it again.
+- **#NoHobo voting shows who has voted** and who is still out, without showing what anyone voted for.
+- **Settings no longer unhide themselves on the final page.**
+- **Edits to cards in the Season 2 deck.**
+- **Edits to cards in the Season 3 deck.**
+- **Additional random game names were added.**
+
 ## v0.5.4 — 2026-12-15
 
 - **Josh Todd joins the virtual players.** Two lines that any virtual player could say are his alone now.

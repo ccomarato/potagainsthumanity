@@ -285,7 +285,6 @@ export function GameScreen({
   const headerMe = myUid ? sync?.state.users[myUid] : undefined;
   const headerMyPlayer = myUid ? sync?.state.game?.players[myUid] : undefined;
   const headerPrivileged = headerMe?.privilege === "Privileged";
-  const gameActive = Boolean(sync?.state.game && !sync.state.game.winner);
 
   // A game that ended with nobody scoring just goes home.
   const nobodyWon =
@@ -297,7 +296,9 @@ export function GameScreen({
       onLeave();
     }
   }, [nobodyWon, disconnect, onLeave]);
-  const effectiveShowSettings = showSettings ?? !gameActive;
+  // Settings show by default only in the lobby, before a game
+  // starts — not on the final page after a winner.
+  const effectiveShowSettings = showSettings ?? !sync?.state.game;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-4 sm:px-4 sm:py-6">
@@ -1325,6 +1326,28 @@ function SyncView({
             ) : null}
           </div>
 
+          {noHobo && (round.stage === "Revealing" || round.stage === "Judging") ? (
+            <div className="rounded-2xl bg-[#1f0d4d]/85 p-3 shadow-lg backdrop-blur">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <p className="text-sm font-black text-white">
+                  {round.players.filter((id) => (round.voted ?? []).includes(id)).length} of {round.players.length} voted
+                </p>
+                <p className="text-xs font-bold text-purple-300">
+                  {round.players.map((id, index) => (
+                    <span key={id}>
+                      {index > 0 ? " · " : null}
+                      <span className="inline-block">
+                        {(round.voted ?? []).includes(id) ? "✓" : "…"}
+                        {"\u00A0"}
+                        {nameOf(id)}
+                      </span>
+                    </span>
+                  ))}
+                </p>
+              </div>
+            </div>
+          ) : null}
+
           {round.stage === "Starting" ? (
             isCzar && sync.calls ? (
               <div className="flex flex-col gap-3">
@@ -1524,7 +1547,7 @@ function SyncView({
             </div>
           ) : null}
 
-          {hand.length > 0 && me?.role === "Player" && !isCzar && (round.stage === "Starting" || round.stage === "Playing") ? (
+          {hand.length > 0 && me?.role === "Player" && !isCzar && !hasSubmitted && (round.stage === "Starting" || round.stage === "Playing") ? (
             <section aria-label="Your hand" className="rounded-3xl bg-[#19014d]/85 p-3 shadow-xl backdrop-blur">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
                 <h3 className="font-black text-white">

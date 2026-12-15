@@ -7,9 +7,12 @@ import type * as Play from "../../games/cards/play.js";
 export interface PlayLiked {
   event: "PlayLiked";
   id: Play.Id;
+  /** Who voted (#NoHobo), so the table can see who is still out. */
+  voter?: string;
 }
 
-export const of = (id: Play.Id): PlayLiked => ({
+export const of = (id: Play.Id, voter?: string): PlayLiked => ({
   event: "PlayLiked",
   id,
+  ...(voter === undefined ? {} : { voter }),
 });

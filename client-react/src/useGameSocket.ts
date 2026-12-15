@@ -120,6 +120,11 @@ function applyEvent(sync: Sync, event: EventPayload, myUid: string | null): Sync
       // state unchanged avoids a resync (close + reconnect) on
       // every vote, which raced with rapid vote changes.
       if (round && (round.stage === "Revealing" || round.stage === "Judging")) {
+        // #NoHobo: record who voted (never what for) so the table
+        // can see who is still out.
+        if (typeof event.voter === "string") {
+          round.voted = [...new Set([...(round.voted ?? []), event.voter])];
+        }
         return next;
       }
       if (!round || round.stage !== "Complete") return null;
