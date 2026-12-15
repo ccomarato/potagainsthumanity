@@ -135,16 +135,16 @@ function InstallAppButton() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex shrink-0 flex-col items-end gap-2">
       <button
         type="button"
         onClick={handleInstall}
-        className="rounded-full border border-yellow-300/70 px-4 py-2 text-sm font-bold text-yellow-200 transition hover:bg-yellow-300 hover:text-purple-950"
+        className="rounded-full border border-yellow-300/70 px-3 py-1.5 text-xs font-bold text-yellow-200 transition hover:bg-yellow-300 hover:text-purple-950"
       >
         📲 Install app
       </button>
       {showSteps ? (
-        <p className="max-w-sm text-center text-xs text-purple-300">
+        <p className="max-w-xs text-right text-xs text-purple-300">
           On iPhone or iPad: tap the Share button in Safari, then choose
           “Add to Home Screen”. The game gets its own icon and plays
           full-screen, like a regular app.
@@ -319,11 +319,12 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
         ))}
       </nav>
 
-      <InstallAppButton />
-
       {activeTab === "new" ? (
         <section className="rounded-2xl bg-purple-900/50 p-5 shadow-lg">
-          <h2 className="mb-3 text-lg font-bold text-white">Create a game</h2>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold text-white">Create a game</h2>
+            <InstallAppButton />
+          </div>
           <form onSubmit={handleCreate} className="flex flex-col gap-3">
             <label className="block">
               <span className="mb-1 block text-sm text-purple-200">Game name</span>
