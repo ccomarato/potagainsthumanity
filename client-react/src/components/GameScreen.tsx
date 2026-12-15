@@ -489,19 +489,19 @@ export function GameScreen({
             <summary className="cursor-pointer font-black text-purple-100">
               Bushwicked cards ({sync?.discards?.length ?? 0})
             </summary>
-            <ul className="mt-3 flex flex-col gap-2">
+            <div className="mt-3 flex snap-x gap-3 overflow-x-auto px-1 pb-3 pt-2">
               {[...(sync?.discards ?? [])].reverse().map((discard, index) => (
-                <li key={`${discard.card.id}-${index}`} className="rounded-xl bg-purple-900/60 px-3 py-2">
-                  <strong className="text-yellow-300">
+                <div
+                  key={`${discard.card.id}-${index}`}
+                  className="w-[43%] min-w-[150px] max-w-[190px] shrink-0 snap-start sm:w-48"
+                >
+                  <ResponseCardView card={discard.card} disabled />
+                  <p className="mt-2 text-center text-sm font-black text-yellow-300">
                     {sync?.state.users[discard.player]?.name ?? discard.player}
-                  </strong>{" "}
-                  discarded{" "}
-                  <span className="font-bold text-white">
-                    {plainCardText(discard.card.text) || "a blank card"}
-                  </span>
-                </li>
+                  </p>
+                </div>
               ))}
-            </ul>
+            </div>
           </details>
         ) : null}
 
@@ -902,11 +902,18 @@ function SyncView({
   const [customCallText, setCustomCallText] = useState("");
   const [startPending, setStartPending] = useState(false);
   const [showShortHandedPrompt, setShowShortHandedPrompt] = useState(false);
+  const promptRef = useRef<HTMLDivElement | null>(null);
   const [settingsDirty, setSettingsDirty] = useState(false);
   const applySettingsRef = useRef<(() => void) | null>(null);
   const [showUnappliedPrompt, setShowUnappliedPrompt] = useState(false);
   const [pendingStartVersion, setPendingStartVersion] = useState<string | null>(null);
   const [pendingVirtualTarget, setPendingVirtualTarget] = useState<number | null>(null);
+  // When a start prompt appears below the fold, scroll it into view.
+  useEffect(() => {
+    if (showShortHandedPrompt || showUnappliedPrompt) {
+      promptRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [showShortHandedPrompt, showUnappliedPrompt]);
 
   const hand = useMemo(() => sync.hand ?? [], [sync.hand]);
   const handById = useMemo(() => new Map(hand.map((card) => [card.id, card])), [hand]);
@@ -1010,7 +1017,7 @@ function SyncView({
   }, [pendingStartVersion, state.config.version]);
 
   const unappliedPrompt = showUnappliedPrompt ? (
-    <div className="mx-auto mt-5 max-w-md rounded-2xl bg-purple-950/80 p-4 text-left shadow-xl">
+    <div ref={promptRef} className="mx-auto mt-5 max-w-md rounded-2xl bg-purple-950/80 p-4 text-left shadow-xl">
       <p className="font-bold text-purple-50">
         You changed settings but didn&apos;t apply them. Would you like to start the game
         with your custom settings or without them?
@@ -1068,7 +1075,7 @@ function SyncView({
   }, [pendingVirtualTarget, virtualPlayerCount, send]);
 
   const shortHandedPrompt = showShortHandedPrompt ? (
-    <div className="mx-auto mt-5 max-w-md rounded-2xl bg-purple-950/80 p-4 text-left shadow-xl">
+    <div ref={promptRef} className="mx-auto mt-5 max-w-md rounded-2xl bg-purple-950/80 p-4 text-left shadow-xl">
       <p className="font-bold text-purple-50">
         There aren&apos;t enough live players to start a game. Would you like to add virtual
         players and start the game or wait for more players to join?
