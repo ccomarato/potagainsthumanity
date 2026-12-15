@@ -28,47 +28,34 @@ interface PlayerLines {
 const players: { [name: string]: PlayerLines } = {
   "Retard In Boy’s Room": {
     general: [],
-    winRound: [
-      "Easy as it seems!",
-    ],
+    winRound: ["Easy as it seems!"],
     loseRound: [],
     winGame: [],
     loseGame: [],
   },
   "Mr. Rake Da Leaves": {
-    general: [
-      "Time to rake in the Boner Points.",
-    ],
+    general: ["Time to rake in the Boner Points."],
     winRound: [],
     loseRound: [],
     winGame: [],
     loseGame: [],
   },
   "Herb Bread": {
-    general: [
-      "I'm the best thing since sliced me.",
-    ],
+    general: ["I'm the best thing since sliced me."],
     winRound: [],
-    loseRound: [
-      "I haven't felt this dejected since Caribbean Cove.",
-    ],
+    loseRound: ["I haven't felt this dejected since Caribbean Cove."],
     winGame: [],
-    loseGame: [],
+    loseGame: ["I haven't felt this dejected since Caribbean Cove."],
   },
   "Jack Noseworthy": {
-    general: [
-      "Noseworthy? More like win-worthy.",
-    ],
+    general: ["Noseworthy? More like win-worthy."],
     winRound: [],
     loseRound: [],
     winGame: [],
     loseGame: [],
   },
-  "Gerardo": {
-    general: [
-      "Rico Suave has entered the chat.",
-      "Suave. Very suave.",
-    ],
+  Gerardo: {
+    general: ["Rico Suave has entered the chat.", "Suave. Very suave."],
     winRound: [],
     loseRound: [],
     winGame: [],
@@ -76,9 +63,7 @@ const players: { [name: string]: PlayerLines } = {
   },
   "Tito Blackwell": {
     general: [],
-    winRound: [
-      "I am a fighter who just loves to win.",
-    ],
+    winRound: ["I am a fighter who just loves to win."],
     loseRound: [
       "Clearly, I'm not well.",
       "Why don't you go to hell?",
@@ -86,13 +71,11 @@ const players: { [name: string]: PlayerLines } = {
       "You cheat and lie and wonder why you can't sleep at night.",
     ],
     winGame: [],
-    loseGame: [],
+    loseGame: ["Clearly, I'm not well."],
   },
   "Dickie Poncho": {
     general: [],
-    winRound: [
-      "How's that for a delivery?",
-    ],
+    winRound: ["How's that for a delivery?"],
     loseRound: [],
     winGame: [],
     loseGame: [],
@@ -122,6 +105,7 @@ const players: { [name: string]: PlayerLines } = {
     ],
     winGame: [
       "I'm going home, there's peace of mind I know is waiting there for me.",
+      "I felt the knife in my hand, and she laughed no more.",
     ],
     loseGame: [
       "I'm going home, there's peace of mind I know is waiting there for me.",
@@ -129,8 +113,6 @@ const players: { [name: string]: PlayerLines } = {
   },
   "Pope Leo XIV": {
     general: [
-      "The Vatican has reviewed your plays. Several are sins.",
-      "I absolve myself of this loss in advance.",
       "“No more shall you be called “Forsaken,” nor your land called “Desolate,” but you shall be called “My Delight is in her,” and your land “Espoused.” For the Lord delights in you, and your land shall be espoused.” (Isaiah 62:4).",
       "“She lusted for the lechers of Egypt, whose members are like those of donkeys, whose thrusts are like those of stallions.” (Ezekiel 23:20).",
       "“No one whose testicles have been crushed or whose penis has been cut off may come into the assembly of the Lord.” (Deuteronomy 23:2).",
@@ -183,26 +165,27 @@ const players: { [name: string]: PlayerLines } = {
       "“Do not think that I have come to abolish the law or the prophets. I have come not to abolish but to fulfill.” (Matthew 5:17).",
     ],
     winRound: [],
-    loseRound: [],
+    loseRound: [
+      "The Vatican has reviewed your plays. Several are sins.",
+      "I absolve myself of this loss in advance.",
+    ],
     winGame: [],
-    loseGame: [],
+    loseGame: ["I absolve myself of this loss."],
   },
   "Paul Anka": {
-    general: [
+    general: [],
+    winRound: [
       "I did it my way. You're doing it the losing way.",
       "Put your head on my shoulder and cry about it.",
     ],
-    winRound: [],
     loseRound: [],
     winGame: [],
     loseGame: [],
   },
-  "Pitbull": {
-    general: [
-      "Mr. Worldwide is about to be Mr. Winner.",
-      "Where my big booty Latinas at?",
-    ],
+  Pitbull: {
+    general: ["Where my big booty Latinas at?"],
     winRound: [
+      "Mr. Worldwide is about to be Mr. Winner.",
       "I'm just here to open up doors for all these other cats out here that are trying to do the same thing really.",
       "Patience, passion and perseverance equals success.",
       "Simplicity is the key to success.",
@@ -211,46 +194,39 @@ const players: { [name: string]: PlayerLines } = {
       "I don't understand the word 'lose', I only understand the word 'learn'.",
       "There's no success without failure and no winning without losing.",
     ],
-    winGame: [],
-    loseGame: [],
+    winGame: [
+      "I'm just here to open up doors for all these other cats out here that are trying to do the same thing really.",
+      "Patience, passion and perseverance equals success.",
+      "Simplicity is the key to success.",
+    ],
+    loseGame: [
+      "There's no success without failure and no winning without losing.",
+    ],
   },
   "George Michael": {
     general: [
-      "Do you think PoT Against Humanity could run on the Sports Machine? 🤔",
+      "Do you think PoT Against Humanity can run on the Sports Machine? 🤔",
       "I gotta have faith that you'll all choke.",
       "Wake me up before you go-go and lose.",
     ],
     winRound: [],
-    loseRound: [
-      "I gotta have FAITH!",
-    ],
+    loseRound: ["I gotta have FAITH!"],
     winGame: [],
-    loseGame: [
-      "I gotta have FAITH!",
-    ],
+    loseGame: ["I gotta have FAITH!"],
   },
-  "Tooj": {
+  Tooj: {
     general: [
-      "I'm not even real and I'm beating you.",
       "RIP, Lee Majors, or as I like to call him, “the man who stuck his tongue in Farrah Fawcett's ass”.",
     ],
-    winRound: [
-      "Alright, Hammo!",
-    ],
-    loseRound: [
-      "Go fuck your ass.",
-    ],
+    winRound: ["Alright, Hammo!"],
+    loseRound: ["Go fuck your ass."],
     winGame: [],
-    loseGame: [
-      "Go fuck your ass.",
-    ],
+    loseGame: ["Go fuck your ass."],
   },
   "Diminutive Andrew": {
     general: [
       "I could really go for some titty sauce yams right about now.",
       "Mmmmm... Tastes like titty sauce!",
-      "Small stature, enormous Boner Points.",
-      "Diminutive Andrew, maximal results.",
     ],
     winRound: [],
     loseRound: [],
@@ -258,11 +234,8 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: [],
   },
   "Nicardo Joñez": {
-    general: [
-      "Nicardo Joñez, number one with a bullet.",
-      "Order up: one Boner Point, extra Joñez.",
-    ],
-    winRound: [],
+    general: ["Nicardo Joñez, number one with a bullet."],
+    winRound: ["Order up: one Boner Point, extra Joñez."],
     loseRound: [],
     winGame: [],
     loseGame: [],
@@ -272,69 +245,87 @@ const players: { [name: string]: PlayerLines } = {
       "The Big Thropper has arrived. Act accordingly.",
       "Thropper gonna throp.",
     ],
-    winRound: [
-      "I can have it!",
-    ],
+    winRound: ["I can have it!"],
     loseRound: [],
     winGame: [],
     loseGame: [],
   },
   "Verdine White": {
     general: [
-      "That one is all about the serpentine fire! 🔥",
-      "Let's groove tonight. Share the spice of life, keep the Boner Point for me.",
-      "Do you remember the 21st night of September? I remember winning.",
-      "I'm shining star material. You're all backing vocals.",
-      "That's the way of the world, baby. I win, you learn.",
+      "Let's groove tonight!",
       "Reasons? I don't need reasons. I have the groove.",
-      "Boogie wonderland is wherever I'm sitting.",
-      "After the love has gone, the Boner Point remains. Mine.",
-      "Sing a song. Preferably about losing to me.",
-      "Fantasy? No. This win is real.",
-      "Keep your head to the sky and your score below mine.",
-      "The groove is in the heart, and the Boner Point is in my column.",
+      "Sing a song - preferably about losing to me.",
       "There's a whole lotta blue talk going on in this chat.",
     ],
-    winRound: [],
+    winRound: [
+      "That one is all about the serpentine fire! 🔥",
+      "I'm a shining star 🌟.",
+      "That's the way of the world, Baby.",
+      "Do you remember the 21st night of September? I remember winning.",
+      "After the love has gone, the Boner Point remains mine.",
+      "Keep your head to the sky and your score below mine.",
+    ],
     loseRound: [],
-    winGame: [],
+    winGame: [
+      "I'm a shining star 🌟.",
+      "That's the way of the world, Baby.",
+      "Do you remember the 21st night of September? I remember winning.",
+      "Fantasy? No. This win is real.",
+    ],
     loseGame: [],
   },
   "Barry White": {
     general: [],
-    winRound: [
-      "Shit, yeah.",
-    ],
+    winRound: ["Shit, yeah."],
     loseRound: [],
-    winGame: [],
+    winGame: ["Shit, yeah."],
     loseGame: [],
   },
   "Dave Mustaine": {
     general: [
-      "I should be in Hawaii luauing this fat pig's ass instead of playing this game.",
+      "I should be in Hawaii luauing this fat pig’s ass instead of playing this game.",
       "If there's a new way, I'll be the first in line.",
-      "Who's to say what's for me to say?",
+      "Who’s to say what’s for me to say?",
+      "Can't say what's on my mind. Can't do what I really feel.",
+      "Your tongue twists perverse, come drink now of this curse.",
+      "Because I don't say it don't mean I ain't thinkin' it.",
+      "Actin' like a robot...",
+      "Anxiety's attacking me, my air is getting thin.",
+      "I'm chomping at the bit, and my palms are getting wet.",
+      "Stay an inch or two out of kicking distance.",
     ],
-    winRound: [],
+    winRound: [
+      "The end is near, it's crystal clear, part of the master plan.",
+      "What do you mean I hurt your feelings? I didn't know you had any feelings.",
+      "A peaceful man stands tall!",
+      "You can subdue but never tame me!",
+    ],
     loseRound: [
       "Total fucking dewclaw.",
       "Total waste of skin and life.",
       "First mistake. Last mistake.",
       "Next mistake. No more mistakes.",
       "You guys deserve way better than this jerkoff did tonight, I'm sorry.",
+      "The threat is real!",
+      "Dammit, this well's gone dry.",
+      "All my plans, denied.",
+      "It gives me a migraine headache sinking down to your level.",
+      "Nice story. Tell it to Reader’s Digest.",
     ],
-    winGame: [],
+    winGame: [
+      "I am... a victory!",
+      "Up on my podium as the know it all scholar!",
+      "À tout le monde, à tous mes amis, je vous aime, je dois partir.",
+      "A peaceful man stands tall!",
+    ],
     loseGame: [
       "You guys deserve way better than this jerkoff did tonight, I'm sorry.",
+      "À tout le monde, à tous mes amis, je vous aime, je dois partir.",
     ],
   },
   "Josh Todd": {
-    general: [
-      "Are you sexy, Baby Girl?",
-    ],
-    winRound: [
-      "Mmmm Shit!",
-    ],
+    general: ["Are you sexy, Baby Girl?"],
+    winRound: ["Mmmm Shit!"],
     loseRound: [],
     winGame: [],
     loseGame: [],
@@ -518,7 +509,7 @@ export const line = (
   const ownLines = fresh([
     ...(own?.general ?? []),
     ...((own !== undefined && situation in own
-      ? (own[situation as keyof PlayerLines] ?? [])
+      ? own[situation as keyof PlayerLines] ?? []
       : []) as string[]),
   ]);
   const sharedLines = fresh(pools[situation]);
@@ -574,8 +565,8 @@ export const chanceFor = (name: string, probability: number): boolean =>
     name === "Pope Leo XIV"
       ? Math.min(0.9, probability * 2.5)
       : name === "Dave Mustaine"
-        ? Math.min(0.9, probability * 2)
-        : probability,
+      ? Math.min(0.9, probability * 2)
+      : probability,
   );
 
 /** Roll a probability, e.g. chance(0.35) is true 35% of the time. */
