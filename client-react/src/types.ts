@@ -238,6 +238,8 @@ export interface Sync {
   calls?: CallCard[];
   play?: CardId[];
   likeDetail?: LikeDetail;
+  /** Public Bushwick discards seen this session, oldest first. */
+  discards?: { player: UserId; card: ResponseCard }[];
   gameTime: number;
 }
 

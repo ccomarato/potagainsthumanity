@@ -484,6 +484,27 @@ export function GameScreen({
         <ChatPanel messages={chatMessages} myUid={myUid} send={send} />
       ) : null}
 
+        {(sync?.discards?.length ?? 0) > 0 && !sync?.state.game?.winner ? (
+          <details className="rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200">
+            <summary className="cursor-pointer font-black text-purple-100">
+              Bushwicked cards ({sync?.discards?.length ?? 0})
+            </summary>
+            <ul className="mt-3 flex flex-col gap-2">
+              {[...(sync?.discards ?? [])].reverse().map((discard, index) => (
+                <li key={`${discard.card.id}-${index}`} className="rounded-xl bg-purple-900/60 px-3 py-2">
+                  <strong className="text-yellow-300">
+                    {sync?.state.users[discard.player]?.name ?? discard.player}
+                  </strong>{" "}
+                  discarded{" "}
+                  <span className="font-bold text-white">
+                    {plainCardText(discard.card.text) || "a blank card"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+
         {(sync?.state.game?.history ?? []).length > 0 ? (
           <details className="rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200">
             <summary className="cursor-pointer font-black text-purple-100">

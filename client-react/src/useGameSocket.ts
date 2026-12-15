@@ -136,6 +136,14 @@ function applyEvent(sync: Sync, event: EventPayload, myUid: string | null): Sync
       return next;
     }
     case "CardDiscarded": {
+      // Bushwick discards are public: record who discarded what
+      // so the table can see it.
+      if (typeof event.player === "string" && event.card) {
+        next.discards = [
+          ...(next.discards ?? []),
+          { player: event.player, card: event.card as ResponseCard },
+        ].slice(-20);
+      }
       // Only the discarding player receives the replacement card.
       if (event.player === myUid && event.replacement && next.hand) {
         const discarded = event.card as ResponseCard | undefined;
@@ -224,6 +232,10 @@ export function useGameSocket(
   const myUid = decodeUid(token);
 
   const replaceSync = useCallback((next: Sync | null) => {
+    // Public discards are client-side only; keep them across resyncs.
+    if (next && !next.discards && syncRef.current?.discards) {
+      next = { ...next, discards: syncRef.current.discards };
+    }
     syncRef.current = next;
     setSync(next);
   }, []);
