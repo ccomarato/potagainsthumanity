@@ -72,12 +72,12 @@ function RobotIcon() {
 const HOUSE_RULE_NAMES: { [key: string]: string } = {
   rando: "Retard in Boy's Room",
   noHobo: "#NoHobo",
+  czarChoices: "Chris Brown Rule",
   reboot: "The Crackdown",
   packingHeat: "Packing a Blackjack",
   comedyWriter: "Comedy Writer",
   neverHaveIEver: "Bushwick",
   happyEnding: "Happy Ending",
-  czarChoices: "Chris Brown Rule",
   winnersPick: "Head Hobo's Pick",
 };
 const HOUSE_RULE_ORDER = Object.keys(HOUSE_RULE_NAMES);

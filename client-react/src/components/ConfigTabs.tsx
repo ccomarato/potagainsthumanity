@@ -419,6 +419,33 @@ export function ConfigTabs({
           />
           */}
           <CheckRow
+            label="Chris Brown Rule"
+            desc="At the beginning of the round, the Head Hobo draws three Black Cards and chooses one of them, or has the choice to write their own."
+            checked={draft.czarChoices !== null}
+            onChange={(v) =>
+              update(
+                v
+                  ? {
+                      czarChoices: { numberOfChoices: 3, custom: false },
+                      noHobo: false,
+                    }
+                  : { czarChoices: null },
+              )
+            }
+          />
+          {draft.czarChoices !== null ? (
+            <div className="flex flex-col gap-3 pl-6">
+              <CheckRow
+                label="Allow a custom prompt"
+                desc="The Head Hobo can write their own prompt instead of picking one."
+                checked={draft.czarChoices.custom}
+                onChange={(v) =>
+                  update({ czarChoices: { numberOfChoices: 3, custom: v } })
+                }
+              />
+            </div>
+          ) : null}
+          <CheckRow
             label="The Crackdown"
             desc="At any time, players may trade in Boner Points to discard their hand and draw a new one."
             checked={draft.reboot !== null}
@@ -484,33 +511,6 @@ export function ConfigTabs({
             onChange={(v) => update({ happyEnding: v })}
           />
           */}
-          <CheckRow
-            label="Chris Brown Rule"
-            desc="At the beginning of the round, the Head Hobo draws three Black Cards and chooses one of them, or has the choice to write their own."
-            checked={draft.czarChoices !== null}
-            onChange={(v) =>
-              update(
-                v
-                  ? {
-                      czarChoices: { numberOfChoices: 3, custom: false },
-                      noHobo: false,
-                    }
-                  : { czarChoices: null },
-              )
-            }
-          />
-          {draft.czarChoices !== null ? (
-            <div className="flex flex-col gap-3 pl-6">
-              <CheckRow
-                label="Allow a custom prompt"
-                desc="The Head Hobo can write their own prompt instead of picking one."
-                checked={draft.czarChoices.custom}
-                onChange={(v) =>
-                  update({ czarChoices: { numberOfChoices: 3, custom: v } })
-                }
-              />
-            </div>
-          ) : null}
           <CheckRow
             label="Head Hobo's Pick"
             desc="The winner of each round becomes the Head Hobo for the next round."

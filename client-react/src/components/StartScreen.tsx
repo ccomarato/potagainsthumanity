@@ -585,6 +585,13 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 </p>
               </li>
               <li>
+                <p className="font-bold text-white">Chris Brown Rule</p>
+                <p>
+                  At the beginning of the round, the Head Hobo draws three Black Cards and
+                  chooses one of them, or has the choice to write their own.
+                </p>
+              </li>
+              <li>
                 <p className="font-bold text-white">The Crackdown</p>
                 <p>
                   At any time, players may trade in Boner Points to discard their hand and draw
@@ -622,13 +629,6 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 </p>
               </li>
               */}
-              <li>
-                <p className="font-bold text-white">Chris Brown Rule</p>
-                <p>
-                  At the beginning of the round, the Head Hobo draws three Black Cards and
-                  chooses one of them, or has the choice to write their own.
-                </p>
-              </li>
               <li>
                 <p className="font-bold text-white">Head Hobo&apos;s Pick</p>
                 <p>The winner of each round becomes the Head Hobo for the next round.</p>
