@@ -338,6 +338,7 @@ const NOUNS = [
   "Podcasters",
   "Polacks",
   "Potatoes",
+  "Pressed Hams",
   "Pretzels",
   "Priests",
   "Psychos",

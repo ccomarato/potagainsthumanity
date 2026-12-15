@@ -52,7 +52,7 @@
           ]
         },
         "template": {
-          "revisionSuffix": "v0-5-4-6",
+          "revisionSuffix": "v0-5-4-7",
           "containers": [
             {
               "name": "server",
