@@ -638,7 +638,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
             <p>
               PoT Against Humanity can be installed on your phone like a regular app — its
               own icon on your home screen, full-screen, no browser bars. Use the Install
-              app button at the top of this page. On iPhone or iPad, tap the Share button
+              app button beside “Create a game” on the New tab. On iPhone or iPad, tap the Share button
               in Safari and choose “Add to Home Screen”.
             </p>
             <p className="mt-4">
