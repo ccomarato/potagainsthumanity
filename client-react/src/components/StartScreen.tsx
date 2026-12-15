@@ -85,6 +85,75 @@ function CardHero() {
   );
 }
 
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+/**
+ * "Install app" button: triggers the browser's real install prompt
+ * where supported (Android/Chrome), and shows the manual steps on
+ * iPhone/iPad, where Apple allows no direct prompt. Hidden entirely
+ * when the game is already running installed.
+ */
+function InstallAppButton() {
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(false);
+  const [showSteps, setShowSteps] = useState(false);
+  const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+  const standalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (window.navigator as { standalone?: boolean }).standalone === true;
+
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => setInstalled(true);
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  if (standalone || installed) return null;
+  if (!installPrompt && !isIos) return null;
+
+  async function handleInstall() {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === "accepted") setInstalled(true);
+      setInstallPrompt(null);
+    } else {
+      setShowSteps((s) => !s);
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <button
+        type="button"
+        onClick={handleInstall}
+        className="rounded-full border border-yellow-300/70 px-4 py-2 text-sm font-bold text-yellow-200 transition hover:bg-yellow-300 hover:text-purple-950"
+      >
+        📲 Install app
+      </button>
+      {showSteps ? (
+        <p className="max-w-sm text-center text-xs text-purple-300">
+          On iPhone or iPad: tap the Share button in Safari, then choose
+          “Add to Home Screen”. The game gets its own icon and plays
+          full-screen, like a regular app.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * Start page, like the old client's New / Join / Find / About tabs.
  * One tab is visible at a time, on every screen size — on mobile each
@@ -249,6 +318,8 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
           </button>
         ))}
       </nav>
+
+      <InstallAppButton />
 
       {activeTab === "new" ? (
         <section className="rounded-2xl bg-purple-900/50 p-5 shadow-lg">
@@ -562,6 +633,13 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 <p>The winner of each round becomes the Head Hobo for the next round.</p>
               </li>
             </ul>
+            <h3 className="mt-2 text-base font-bold text-white">Install the app</h3>
+            <p>
+              PoT Against Humanity can be installed on your phone like a regular app — its
+              own icon on your home screen, full-screen, no browser bars. Use the Install
+              app button at the top of this page. On iPhone or iPad, tap the Share button
+              in Safari and choose “Add to Home Screen”.
+            </p>
             <p className="mt-4">
               Find the podcast at{" "}
               <a
