@@ -475,6 +475,8 @@ export function GameScreen({
           isOwner={isOwner}
           gameCode={session.gameCode}
           showSettings={effectiveShowSettings}
+          copyInvite={copyInvite}
+          inviteCopied={inviteCopied}
           send={send}
           lastError={lastError}
         />
@@ -872,6 +874,8 @@ function SyncView({
   isOwner,
   gameCode,
   showSettings,
+  copyInvite,
+  inviteCopied,
   send,
   lastError,
 }: {
@@ -881,6 +885,8 @@ function SyncView({
   isOwner: boolean;
   gameCode: string;
   showSettings: boolean;
+  copyInvite: () => void;
+  inviteCopied: boolean;
   send: (action: Record<string, unknown>) => void;
   lastError: string | null;
 }) {
@@ -1246,6 +1252,16 @@ function SyncView({
           <p className="mx-auto mt-4 w-fit rounded-2xl bg-purple-950/80 px-5 py-3 font-mono text-3xl font-black tracking-[0.2em] text-yellow-300">
             {gameCode}
           </p>
+          <div className="mt-3 flex justify-center">
+            <button
+              type="button"
+              title="Copy a link players can use to join this game"
+              onClick={copyInvite}
+              className="rounded-full border border-yellow-300/70 px-4 py-1.5 text-sm font-black text-yellow-200 hover:bg-yellow-300 hover:text-purple-950"
+            >
+              {inviteCopied ? "Invite link copied!" : "Copy invite link"}
+            </button>
+          </div>
 
           {privileged ? (
             <>
