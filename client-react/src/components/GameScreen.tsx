@@ -1630,7 +1630,7 @@ function SyncView({
 
               {discardMode ? (
                 <p className="mb-2 rounded-xl bg-red-950/80 px-3 py-2 text-sm font-bold text-red-100">
-                  Discard mode: tap a White Card to discard it publicly and draw a new card.
+                  Bushwick mode: tap a White Card to discard it publicly and draw a new card.
                 </p>
               ) : null}
 
