@@ -475,6 +475,7 @@ export function GameScreen({
           isOwner={isOwner}
           gameCode={session.gameCode}
           showSettings={effectiveShowSettings}
+          onHideSettings={() => setShowSettings(false)}
           copyInvite={copyInvite}
           inviteCopied={inviteCopied}
           send={send}
@@ -874,6 +875,7 @@ function SyncView({
   isOwner,
   gameCode,
   showSettings,
+  onHideSettings,
   copyInvite,
   inviteCopied,
   send,
@@ -885,6 +887,7 @@ function SyncView({
   isOwner: boolean;
   gameCode: string;
   showSettings: boolean;
+  onHideSettings: () => void;
   copyInvite: () => void;
   inviteCopied: boolean;
   send: (action: Record<string, unknown>) => void;
@@ -909,17 +912,13 @@ function SyncView({
   const [startPending, setStartPending] = useState(false);
   const [showShortHandedPrompt, setShowShortHandedPrompt] = useState(false);
   const promptRef = useRef<HTMLDivElement | null>(null);
-  const [settingsDirty, setSettingsDirty] = useState(false);
-  const applySettingsRef = useRef<(() => void) | null>(null);
-  const [showUnappliedPrompt, setShowUnappliedPrompt] = useState(false);
-  const [pendingStartVersion, setPendingStartVersion] = useState<string | null>(null);
   const [pendingVirtualTarget, setPendingVirtualTarget] = useState<number | null>(null);
   // When a start prompt appears below the fold, scroll it into view.
   useEffect(() => {
-    if (showShortHandedPrompt || showUnappliedPrompt) {
+    if (showShortHandedPrompt) {
       promptRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-  }, [showShortHandedPrompt, showUnappliedPrompt]);
+  }, [showShortHandedPrompt]);
 
   const hand = useMemo(() => sync.hand ?? [], [sync.hand]);
   const handById = useMemo(() => new Map(hand.map((card) => [card.id, card])), [hand]);
@@ -992,70 +991,8 @@ function SyncView({
   };
 
   const startGame = () => {
-    // Unsaved settings edits: ask whether to start with the custom
-    // settings (applying them first) or without them.
-    if (settingsDirty) {
-      setShowUnappliedPrompt(true);
-      return;
-    }
     proceedStart();
   };
-
-  const applySettingsAndStart = () => {
-    setShowUnappliedPrompt(false);
-    setStartPending(true);
-    setPendingStartVersion(state.config.version);
-    applySettingsRef.current?.();
-  };
-
-  // Once the applied settings come back from the server, start.
-  useEffect(() => {
-    if (
-      pendingStartVersion !== null &&
-      state.config.version !== pendingStartVersion
-    ) {
-      setPendingStartVersion(null);
-      setStartPending(false);
-      proceedStart();
-    }
-    // proceedStart reads current state; version change is the trigger.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingStartVersion, state.config.version]);
-
-  const unappliedPrompt = showUnappliedPrompt ? (
-    <div ref={promptRef} className="mx-auto mt-5 max-w-md rounded-2xl bg-purple-950/80 p-4 text-left shadow-xl">
-      <p className="font-bold text-purple-50">
-        You changed settings but didn&apos;t apply them. Would you like to start the game
-        with your custom settings or without them?
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={applySettingsAndStart}
-          className="rounded-xl bg-red-600 px-4 py-2 font-black text-white hover:bg-red-500"
-        >
-          Apply settings and start
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setShowUnappliedPrompt(false);
-            proceedStart();
-          }}
-          className="rounded-xl border border-purple-500 px-4 py-2 font-bold text-purple-100 hover:bg-purple-800"
-        >
-          Start without applying
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowUnappliedPrompt(false)}
-          className="rounded-xl border border-purple-500 px-4 py-2 font-bold text-purple-100 hover:bg-purple-800"
-        >
-          Cancel
-        </button>
-      </div>
-    </div>
-  ) : null;
 
   const addVirtualsAndStart = () => {
     const target = virtualPlayerCount + (3 - playerEntries.length);
@@ -1279,7 +1216,6 @@ function SyncView({
                 </p>
               ) : null}
               {shortHandedPrompt}
-              {unappliedPrompt}
             </>
           ) : (
             <p className="mt-6 font-bold text-purple-100">Waiting for the owner to start the game…</p>
@@ -1330,7 +1266,6 @@ function SyncView({
                 {startPending ? "Starting…" : "Play again"}
               </button>
               {shortHandedPrompt}
-              {unappliedPrompt}
             </>
           ) : (
             <p className="mt-5 font-bold">Waiting for the owner to start another game…</p>
@@ -1740,17 +1675,14 @@ function SyncView({
       ) : null}
 
       {isOwner ? (
-        // Kept mounted while hidden so unsaved settings edits are
-        // not silently discarded when the panel is closed.
+        // Kept mounted while hidden so the settings draft survives
+        // closing and reopening the panel.
         <div id="game-settings" className={showSettings ? "scroll-mt-4" : "hidden"}>
           <ConfigTabs
             config={state.config}
             send={send}
             lastError={lastError}
-            onDirtyChange={(dirty, apply) => {
-              setSettingsDirty(dirty);
-              applySettingsRef.current = apply;
-            }}
+            onHide={onHideSettings}
           />
         </div>
       ) : showSettings ? (

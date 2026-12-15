@@ -2,13 +2,12 @@
  * Game settings for the owner: the four tabs from the old client —
  * Decks, Rules, Time limits, Privacy.
  *
- * Every tab edits a local draft of the censored config; nothing is
- * sent until "Apply changes". Applying diffs the draft against the
- * latest Sync and sends one `Configure` action (an RFC 6902 patch
- * with a version test — see src/config.ts). If the server rejects
- * the patch (stale version, invalid value), the rejection reason
- * surfaces under the Apply bar and the draft is left untouched so
- * the owner can fix it and try again.
+ * Every tab edits a local draft of the censored config; edits apply
+ * automatically (debounced) by diffing the draft against the latest
+ * Sync and sending one `Configure` action (an RFC 6902 patch with a
+ * version test — see src/config.ts). If the server rejects the
+ * patch (stale version, invalid value), the rejection reason
+ * surfaces under the panel and the draft is left untouched.
  *
  * Only the owner sees this panel (ConfigTabs is rendered for the
  * owner only); everyone else gets the read-only settings list.
@@ -174,13 +173,13 @@ export function ConfigTabs({
   config,
   send,
   lastError,
-  onDirtyChange,
+  onHide,
 }: {
   config: PublicConfig;
   send: (action: Record<string, unknown>) => void;
   lastError: string | null;
-  /** Reports unsaved edits (and how to apply them) to the parent. */
-  onDirtyChange?: (dirty: boolean, apply: () => void) => void;
+  /** Hide the settings panel. */
+  onHide?: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("rules");
   const [draft, setDraft] = useState<DraftConfig>(() => draftFromConfig(config));
@@ -242,18 +241,16 @@ export function ConfigTabs({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config.version, retryOnSync, dirty]);
 
-  // Let the parent know about unsaved edits so starting the game
-  // can ask whether to apply them first.
+  // Settings apply as they are changed: debounce briefly so typing
+  // in a number or password field sends one Configure, not one per
+  // keystroke.
   useEffect(() => {
-    onDirtyChange?.(dirty, apply);
-  });
-
-  const reset = () => {
-    setDraft(draftFromConfig(config));
-    setDirty(false);
-    setBaseVersion(config.version);
-    setExpectedVersion(null);
-  };
+    if (!dirty) return;
+    const timer = window.setTimeout(apply, 800);
+    return () => window.clearTimeout(timer);
+    // apply reads the current draft/config; dirty/draft are the trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dirty, draft]);
 
   const addable = available.filter(
     (d) => !draft.decks.some((e) => deckLabel(e) === d.name) && !draft.decks.some((e) => {
@@ -264,7 +261,18 @@ export function ConfigTabs({
 
   return (
     <section className="rounded-2xl bg-purple-900/50 p-5 shadow-lg">
-      <h2 className="mb-3 text-lg font-bold text-white">Game settings</h2>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="text-lg font-bold text-white">Game settings</h2>
+        {onHide ? (
+          <button
+            type="button"
+            onClick={onHide}
+            className="rounded-full border border-purple-500 px-3 py-1 text-xs font-black text-purple-100 hover:bg-purple-800"
+          >
+            Hide settings
+          </button>
+        ) : null}
+      </div>
 
       <div className="mb-4 flex gap-1 rounded-full bg-purple-950/70 p-1" role="tablist">
         {TABS.map((t) => (
@@ -601,7 +609,7 @@ export function ConfigTabs({
             ) : null}
             {draft.passwordMode === "remove" ? (
               <p className="mb-2 text-sm text-yellow-200">
-                The password will be removed when you apply.
+                The password is being removed.
               </p>
             ) : null}
             <input
@@ -632,25 +640,9 @@ export function ConfigTabs({
         </div>
       ) : null}
 
-      <div className="mt-4 flex items-center gap-2 border-t border-purple-800 pt-4">
-        <button
-          type="button"
-          disabled={!dirty}
-          onClick={apply}
-          className="rounded-xl bg-yellow-300 px-4 py-2 font-bold text-purple-950 hover:bg-yellow-200 disabled:opacity-50"
-        >
-          Apply changes
-        </button>
-        <button
-          type="button"
-          disabled={!dirty}
-          onClick={reset}
-          className="rounded-xl border border-purple-600 px-4 py-2 text-sm text-purple-200 hover:bg-purple-800 disabled:opacity-50"
-        >
-          Reset
-        </button>
-        <p className="text-xs text-purple-400">Changes apply immediately to the live game.</p>
-      </div>
+      <p className="mt-4 border-t border-purple-800 pt-4 text-xs text-purple-400">
+        Changes apply automatically to the live game.
+      </p>
       {lastError && !lastError.includes("TestError") ? (
         <p role="alert" className="mt-3 rounded-xl border border-red-400/60 bg-red-950/60 px-3 py-2 text-sm text-red-200">
           The server rejected the last change: {lastError}
