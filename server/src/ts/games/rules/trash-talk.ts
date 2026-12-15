@@ -2,12 +2,12 @@
  * Trash talk for virtual players, posted to game chat as they
  * play. Each virtual player has one entry in `players` below
  * with their own lines: `general` lines that fit any moment,
- * plus lines for winning and losing a round or the game, and
- * `anytime` lines dropped out of nowhere. Empty arrays are
- * slots to build out over time. When a virtual player talks,
- * their own lines show up only occasionally — the rest of the
- * time they draw from the shared pools per situation — so the
- * signature lines stay special instead of wearing out. Every
+ * plus lines for winning and losing a round or the game.
+ * Empty arrays are slots to build out over time. When a
+ * virtual player talks, they prefer their own lines 80% of
+ * the time and draw from the shared pools per situation the
+ * other 20%. Any line said in a game, own or shared, is
+ * retired for the rest of that game. Every
  * line ends with a period, exclamation point, or question
  * mark, as suitable.
  */
@@ -23,7 +23,6 @@ interface PlayerLines {
   loseRound: string[];
   winGame: string[];
   loseGame: string[];
-  anytime: string[];
 }
 
 const players: { [name: string]: PlayerLines } = {
@@ -35,7 +34,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Mr. Rake Da Leaves": {
     general: [
@@ -45,7 +43,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Herb Bread": {
     general: [
@@ -57,7 +54,6 @@ const players: { [name: string]: PlayerLines } = {
     ],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Jack Noseworthy": {
     general: [
@@ -67,7 +63,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Gerardo": {
     general: [
@@ -78,7 +73,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Tito Blackwell": {
     general: [],
@@ -93,7 +87,6 @@ const players: { [name: string]: PlayerLines } = {
     ],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Dickie Poncho": {
     general: [],
@@ -103,7 +96,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Lou Rawls": {
     general: [
@@ -114,7 +106,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Tom Jones": {
     general: [
@@ -135,7 +126,6 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: [
       "I'm going home, there's peace of mind I know is waiting there for me.",
     ],
-    anytime: [],
   },
   "Pope Leo XIV": {
     general: [
@@ -196,7 +186,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Paul Anka": {
     general: [
@@ -207,7 +196,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Pitbull": {
     general: [
@@ -225,7 +213,6 @@ const players: { [name: string]: PlayerLines } = {
     ],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "George Michael": {
     general: [
@@ -241,7 +228,6 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: [
       "I gotta have FAITH!",
     ],
-    anytime: [],
   },
   "Tooj": {
     general: [
@@ -258,7 +244,6 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: [
       "Go fuck your ass.",
     ],
-    anytime: [],
   },
   "Diminutive Andrew": {
     general: [
@@ -271,7 +256,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Nicardo Joñez": {
     general: [
@@ -282,7 +266,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "The Big Thropper": {
     general: [
@@ -295,7 +278,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Verdine White": {
     general: [
@@ -317,7 +299,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Barry White": {
     general: [],
@@ -327,7 +308,6 @@ const players: { [name: string]: PlayerLines } = {
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [],
   },
   "Dave Mustaine": {
     general: [
@@ -347,19 +327,17 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: [
       "You guys deserve way better than this jerkoff did tonight, I'm sorry.",
     ],
-    anytime: [],
   },
   "Josh Todd": {
-    general: [],
+    general: [
+      "Are you sexy, Baby Girl?",
+    ],
     winRound: [
       "Mmmm Shit!",
     ],
     loseRound: [],
     winGame: [],
     loseGame: [],
-    anytime: [
-      "Are you sexy, Baby Girl?",
-    ],
   },
 };
 
@@ -515,37 +493,47 @@ export const line = (
   const used = scope === undefined ? undefined : usedByGame.get(scope);
   const fresh = (lines: readonly string[]): string[] =>
     used === undefined ? [...lines] : lines.filter((l) => !used.has(l));
-  const pickFresh = (lines: readonly string[]): string => {
-    const available = fresh(lines);
-    return pick(available.length > 0 ? available : lines);
-  };
   const own = players[name];
-  let chosen: string;
+  const ownLines = fresh([
+    ...(own?.general ?? []),
+    ...((own !== undefined && situation in own
+      ? (own[situation as keyof PlayerLines] ?? [])
+      : []) as string[]),
+  ]);
+  const sharedLines = fresh(pools[situation]);
+  let chosen: string | undefined;
   if (name === "Pope Leo XIV" && chance(0.2)) {
-    chosen = pickFresh(popeFacts);
-  } else if (
-    own !== undefined &&
-    own.anytime.length > 0 &&
-    chance(0.03) &&
-    fresh(own.anytime).length > 0
-  ) {
-    chosen = pickFresh(own.anytime);
-  } else if (situation === "loseRound" && chance(0.08)) {
-    chosen = pickFresh(rareLoseRound);
-  } else if (situation === "winRound" && chance(0.08)) {
-    chosen = pickFresh(rareWinRound);
-  } else {
-    const ownLines = [
-      ...(own?.general ?? []),
-      ...((own !== undefined && situation in own
-        ? (own[situation as keyof PlayerLines] ?? [])
-        : []) as string[]),
-    ];
-    chosen =
-      ownLines.length > 0 &&
-      chance(name === "Pope Leo XIV" || name === "Dave Mustaine" ? 0.4 : 0.15)
-        ? pickFresh(ownLines)
-        : pickFresh(pools[situation]);
+    const facts = fresh(popeFacts);
+    if (facts.length > 0) {
+      chosen = pick(facts);
+    }
+  }
+  if (chosen === undefined && situation === "loseRound" && chance(0.08)) {
+    const rare = fresh(rareLoseRound);
+    if (rare.length > 0) {
+      chosen = pick(rare);
+    }
+  }
+  if (chosen === undefined && situation === "winRound" && chance(0.08)) {
+    const rare = fresh(rareWinRound);
+    if (rare.length > 0) {
+      chosen = pick(rare);
+    }
+  }
+  if (chosen === undefined) {
+    // Prefer their own lines 80% of the time; if the preferred
+    // side has nothing fresh left, fall back to the other side
+    // rather than repeating a retired line.
+    const preferOwn = ownLines.length > 0 && chance(0.8);
+    if (preferOwn || sharedLines.length === 0) {
+      chosen = ownLines.length > 0 ? pick(ownLines) : undefined;
+    } else {
+      chosen = pick(sharedLines);
+    }
+  }
+  if (chosen === undefined) {
+    // Everything fitting is retired; say nothing rather than repeat.
+    return "";
   }
   if (scope !== undefined) {
     const set = used ?? new Set<string>();

@@ -261,6 +261,10 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
     const text =
       timeout.say ??
       TrashTalk.line(speaker.name, timeout.saySituation as TrashTalk.Situation, lobby);
+    if (text === "") {
+      // Every fitting line is retired for this game; stay silent.
+      return {};
+    }
     const message = ChatMessage.of(timeout.user, speaker.name, text);
     lobby.chat = [...(lobby.chat ?? []), message].slice(-100);
     return { lobby, events: [Event.targetAll(message)] };
