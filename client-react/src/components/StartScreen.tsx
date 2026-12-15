@@ -40,6 +40,9 @@ const EXAMPLE_NAMES = [
   "Barry White",
   "Dave Mustaine",
   "Josh Todd",
+  "Paul Stanley",
+  "Gene Simmons",
+  "Bruce Kulick",
 ] as const;
 
 const START_TABS: { id: StartTab; label: string }[] = [

@@ -339,6 +339,27 @@ const players: { [name: string]: PlayerLines } = {
     winGame: [],
     loseGame: [],
   },
+  "Paul Stanley": {
+    general: [],
+    winRound: [],
+    loseRound: [],
+    winGame: [],
+    loseGame: [],
+  },
+  "Gene Simmons": {
+    general: [],
+    winRound: [],
+    loseRound: [],
+    winGame: [],
+    loseGame: [],
+  },
+  "Bruce Kulick": {
+    general: [],
+    winRound: [],
+    loseRound: [],
+    winGame: [],
+    loseGame: [],
+  },
 };
 
 const roundStart = [

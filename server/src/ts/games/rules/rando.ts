@@ -40,6 +40,9 @@ export const aiNames = new Set([
   "Barry White",
   "Dave Mustaine",
   "Josh Todd",
+  "Paul Stanley",
+  "Gene Simmons",
+  "Bruce Kulick",
 ]);
 
 /**
