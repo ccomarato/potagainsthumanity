@@ -167,6 +167,7 @@ const ADJECTIVES = [
   "Stinky",
   "Stubby",
   "Sturdy",
+  "Subhuman",
   "Successful",
   "Sweaty",
   "Systematic",
@@ -195,6 +196,7 @@ const ADJECTIVES = [
 ] as const;
 
 const NOUNS = [
+  "Accusations",
   "Albums",
   "Almonds",
   "Americans",
@@ -398,6 +400,7 @@ const NOUNS = [
   "Sock Puppets",
   "Sodomites",
   "Squirrels",
+  "Subhumans",
   "Sunglasses",
   "Suspenders",
   "Sweatpants",

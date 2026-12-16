@@ -488,7 +488,20 @@ export function GameScreen({
       ) : null}
 
         {(sync?.discards?.length ?? 0) > 0 && !sync?.state.game?.winner ? (
-          <details className="rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200">
+          <details
+            className="scroll-mt-4 rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200"
+            onToggle={(e) => {
+              // Expanding pushes the discarder's name below the
+              // fold; scroll the whole panel into view so the card
+              // and who Bushwicked it are visible together.
+              if (e.currentTarget.open) {
+                e.currentTarget.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                });
+              }
+            }}
+          >
             <summary className="cursor-pointer font-black text-purple-100">
               Bushwicked cards ({sync?.discards?.length ?? 0})
             </summary>
