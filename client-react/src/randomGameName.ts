@@ -311,6 +311,7 @@ const NOUNS = [
   "Mandolins",
   "McNuggets",
   "Meatballs",
+  "Merkins",
   "Micks",
   "Microphones",
   "Midgets",
