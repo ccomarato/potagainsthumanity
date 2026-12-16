@@ -242,7 +242,6 @@ const NOUNS = [
   "Chest Pubes",
   "Chickens",
   "Chihuahuas",
-  "Cigarettes",
   "Clown Shoes",
   "Cocks",
   "Cocoa",
@@ -478,6 +477,7 @@ const PREDEFINED_NAMES = [
   "Almond Intolerance",
   "Einstein’s Meat Spears",
   "Cold Wine Consumers",
+  "Split Peaches",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */
