@@ -90,7 +90,7 @@ const players: { [name: string]: PlayerLines } = {
   "Lou Rawls": {
     general: [
       "You’ll never find another player like me.",
-      "Let me be good to you... by taking this Boner Point.",
+      "Let me be good to you… by taking this Boner Point.",
     ],
     winRound: [],
     loseRound: [],
@@ -233,7 +233,7 @@ const players: { [name: string]: PlayerLines } = {
   "Diminutive Andrew": {
     general: [
       "I could really go for some titty sauce yams right about now.",
-      "Mmmmm... Tastes like titty sauce!",
+      "Mmmmm… Tastes like titty sauce!",
     ],
     winRound: [],
     loseRound: [],
@@ -296,7 +296,7 @@ const players: { [name: string]: PlayerLines } = {
       "Can’t say what’s on my mind. Can’t do what I really feel.",
       "Your tongue twists perverse, come drink now of this curse.",
       "Because I don’t say it don’t mean I ain’t thinkin’ it.",
-      "Actin’ like a robot...",
+      "Actin’ like a robot…",
       "Anxiety’s attacking me, my air is getting thin.",
       "I’m chomping at the bit, and my palms are getting wet.",
       "Stay an inch or two out of kicking distance.",
@@ -308,7 +308,7 @@ const players: { [name: string]: PlayerLines } = {
       "Silence speaks louder than words.",
       "Ignore the guilt, and take your turn.",
       "Don’t try to fool us. We know the worst is yet to come.",
-      "I’m addicted... Addicted to chaos!",
+      "I’m addicted… Addicted to chaos!",
       "The quiet war has begun with silent weapons.",
       "If I’m right, I lose nothing. If you’re right, I lose it all.",
       "For this I was chosen, because I fear nothing.",
@@ -324,7 +324,7 @@ const players: { [name: string]: PlayerLines } = {
       "Take no prisoners. Take no shit!",
       "No escaping pain. You belong to me.",
       "What’s yours is mine. What’s mine is mine, too. If you shake my hand, better count your fingers.",
-      "We crush... Crush ’em!",
+      "We crush… Crush ’em!",
       "Heads I win, tails you lose. Out of my way, I’m comin’ through.",
       "Stopping at nothing that’s short of fulfilling my destiny!",
       "Come tomorrow, I may lay down and die, but not this day. THIS DAY WE FIGHT!",
@@ -350,7 +350,7 @@ const players: { [name: string]: PlayerLines } = {
       "I’ll get even with you.",
     ],
     winGame: [
-      "I am... a victory!",
+      "I am… a victory!",
       "Up on my podium as the know it all scholar!",
       "À tout le monde, à tous mes amis, je vous aime, je dois partir.",
       "A peaceful man stands tall!",
@@ -392,7 +392,7 @@ const players: { [name: string]: PlayerLines } = {
     winRound: [
       "Boom!",
       "I’m the king of the nighttime world!",
-      "Lick it... uppppppppppppppppp!",
+      "Lick it… uppppppppppppppppp!",
       "I wanna hear you shout mercy!",
     ],
     loseRound: [
@@ -400,9 +400,9 @@ const players: { [name: string]: PlayerLines } = {
       "This guy’s such a big man over here.",
       "This is where I get crazy.",
       "I’m no hero though I wish I could be.",
-      "I am just a boy... too young to be playing PoT Against Humanity.",
+      "I am just a boy… too young to be playing PoT Against Humanity.",
     ],
-    winGame: ["Boom!", "Lick it... uppppppppppppppppp!"],
+    winGame: ["Boom!", "Lick it… uppppppppppppppppp!"],
     loseGame: [],
   },
   "Gene Simmons": {
