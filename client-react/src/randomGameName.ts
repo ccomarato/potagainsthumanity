@@ -127,6 +127,7 @@ const ADJECTIVES = [
   "Preposterous",
   "Primal",
   "Primitive",
+  "Prolapsed",
   "Puckered",
   "Puffy",
   "Puny",
