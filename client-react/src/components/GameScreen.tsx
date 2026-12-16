@@ -495,9 +495,12 @@ export function GameScreen({
               // fold; scroll the whole panel into view so the card
               // and who Bushwicked it are visible together.
               if (e.currentTarget.open) {
-                e.currentTarget.scrollIntoView({
-                  behavior: "smooth",
-                  block: "start",
+                const panel = e.currentTarget;
+                // Wait a frame for the expanded layout, then scroll
+                // so the bottom of the panel — the discarders'
+                // names under the cards — is on screen.
+                window.requestAnimationFrame(() => {
+                  panel.scrollIntoView({ behavior: "smooth", block: "end" });
                 });
               }
             }}
@@ -505,14 +508,14 @@ export function GameScreen({
             <summary className="cursor-pointer font-black text-purple-100">
               Bushwicked cards ({sync?.discards?.length ?? 0})
             </summary>
-            <div className="mt-3 flex snap-x gap-3 overflow-x-auto px-1 pb-3 pt-2">
+            <div className="mt-2 flex snap-x gap-3 overflow-x-auto px-1 pb-1 pt-1">
               {[...(sync?.discards ?? [])].reverse().map((discard, index) => (
                 <div
                   key={`${discard.card.id}-${index}`}
-                  className="w-[43%] min-w-[150px] max-w-[190px] shrink-0 snap-start sm:w-48"
+                  className="w-[38%] min-w-[128px] max-w-[160px] shrink-0 snap-start sm:w-40"
                 >
-                  <ResponseCardView card={discard.card} disabled />
-                  <p className="mt-2 text-center text-sm font-black text-yellow-300">
+                  <ResponseCardView card={discard.card} disabled compact />
+                  <p className="mt-1.5 text-center text-sm font-black text-yellow-300">
                     {sync?.state.users[discard.player]?.name ?? discard.player}
                   </p>
                 </div>
