@@ -79,6 +79,7 @@ const ADJECTIVES = [
   "Icky",
   "Incredible",
   "Inimitable",
+  "Intolerant",
   "Involuntary",
   "Janky",
   "Jingoistic",
@@ -187,6 +188,7 @@ const ADJECTIVES = [
 
 const NOUNS = [
   "Albums",
+  "Almonds",
   "Americans",
   "Armadildos",
   "Asians",
@@ -454,6 +456,7 @@ const PREDEFINED_NAMES = [
   "Podthundistan Lemon Party",
   "Facebook Marketplace Fleshlights",
   "Fully Engorged Members",
+  "Almond Intolerance",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */
