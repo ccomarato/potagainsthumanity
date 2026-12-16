@@ -91,9 +91,14 @@ const players: { [name: string]: PlayerLines } = {
     general: [
       "You’ll never find another player like me.",
       "Let me be good to you… by taking this Boner Point.",
+      "Pardon me, do you have change for a quarter? I gotta make a phone call.",
+      "Boy, I hope this woman don’t take me through no changes today ’cause I had a hard day today.",
+      "Let me see what’s happening at The Address before I go home.",
     ],
-    winRound: [],
-    loseRound: [],
+    winRound: [
+      "Yeahhhhhhhh… I worked hard all day, now I’m coming home to lay and relax my mind.",
+    ],
+    loseRound: ["Damn. That’s what happens when you forget the corn."],
     winGame: [],
     loseGame: [],
   },
