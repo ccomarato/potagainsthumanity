@@ -47,9 +47,13 @@ class SendChatActions extends Actions.Implementation<
     }
     const message = ChatMessage.of(auth.uid, user.name, text);
     lobby.chat = [...(lobby.chat ?? []), message].slice(-MAX_CHAT_HISTORY);
-    // Virtual players talk back sometimes.
-    const timeouts = [];
-    if (user.control === "Human") {
+    // Virtual players talk back: always when addressed by name,
+    // sometimes at random otherwise.
+    const timeouts = AiAct.addressReplyTimeouts(lobby, auth.uid, text, 0);
+    if (
+      user.control === "Human" &&
+      AiAct.addressedVirtuals(lobby, auth.uid, text).length === 0
+    ) {
       const virtuals = Object.entries(lobby.users).filter(
         ([, u]) => u.control === "Computer" && u.presence === "Joined",
       );

@@ -3,6 +3,7 @@ import * as ChatMessage from "../events/lobby-event/chat-message.js";
 import * as TrashTalk from "../games/rules/trash-talk.js";
 import * as Personality from "../games/rules/personality.js";
 import type * as Lobby from "../lobby.js";
+import type * as Change from "../lobby/change.js";
 import * as PlayRevealed from "../events/game-event/play-revealed.js";
 import * as PlaySubmitted from "../events/game-event/play-submitted.js";
 import * as CardDiscarded from "../events/game-event/card-discarded.js";
@@ -41,6 +42,17 @@ export interface AiAct {
   saySituation?: TrashTalk.Situation;
   /** If set, stay silent if the game has ended by the time this fires. */
   sayOnlyInGame?: boolean;
+  /**
+   * If set, this is an ambient general-trash-talk tick carrying
+   * its chain token (see ambientTimeouts); `user`/`round` unused.
+   */
+  ambient?: number;
+  /**
+   * Address-reply chain depth of this spoken line: 0 for ordinary
+   * trash talk, 1-2 for replies to being addressed by name. A
+   * line at depth 2 never triggers another address reply.
+   */
+  hop?: number;
 }
 
 export const of = (user: string, round: number): AiAct => ({
@@ -74,6 +86,242 @@ export const saySituationAfter = (
   timeout: { ...of(user, round), saySituation: situation },
   after: Math.floor(minMs + Math.random() * (maxMs - minMs)),
 });
+
+/**
+ * Ambient general trash talk: while a game is running, a joined
+ * virtual player drops one of their general lines every so often,
+ * unprompted — general lines should not have to wait for a win,
+ * a loss, or a Head Hobo moment to surface. One self-rescheduling
+ * chain per lobby, roughly one line every 45-90 seconds across
+ * all virtual players combined, so chat stays lively, not spammy.
+ *
+ * The chain carries a token: starting a new game (Play again)
+ * registers a fresh token, so a tick left over from the previous
+ * game sees a stale token and dies silently instead of doubling
+ * the rate. The chain also stops on its own once the game is
+ * over; while no human is connected (or the game is paused) it
+ * keeps ticking silently so it can resume when someone returns.
+ */
+const ambientChains = new WeakMap<object, number>();
+let nextAmbientChain = 1;
+
+const ambientAfter = (
+  chain: number,
+  minMs: number,
+  maxMs: number,
+): Timeout.After => ({
+  timeout: { timeout: "AiAct", user: "", round: -1, ambient: chain },
+  after: Math.floor(minMs + Math.random() * (maxMs - minMs)),
+});
+
+/** Start the ambient chain for a newly started game. */
+export const ambientTimeouts = (lobby: Lobby.Lobby): Timeout.After[] => {
+  const chain = nextAmbientChain++;
+  ambientChains.set(lobby, chain);
+  // First line sooner, so a fresh game feels alive.
+  return [ambientAfter(chain, 30000, 60000)];
+};
+
+/** Talk-rate weight: Pope chattier, Dave saltier, as elsewhere. */
+const ambientWeight = (name: string): number =>
+  name === "Pope Leo XIV" ? 2.5 : name === "Dave Mustaine" ? 2 : 1;
+
+const handleAmbient = (
+  chain: number,
+  lobby: Lobby.Lobby,
+): Change.Change => {
+  if (ambientChains.get(lobby) !== chain) {
+    // Stale tick from a previous game in this lobby; chain over.
+    return {};
+  }
+  const game = lobby.game;
+  if (game === undefined || game.winner !== undefined) {
+    // Game over (or gone): do not reschedule, do not leak.
+    ambientChains.delete(lobby);
+    return {};
+  }
+  const next = [ambientAfter(chain, 45000, 90000)];
+  const humanConnected = Object.values(lobby.users).some(
+    (u) => u.control === "Human" && u.connection === "Connected",
+  );
+  if (!humanConnected || game.paused) {
+    return { timeouts: next };
+  }
+  const joined = game.rules.houseRules.rando.current.filter(
+    (id) =>
+      lobby.users[id]?.presence === "Joined" &&
+      lobby.users[id]?.control === "Computer",
+  );
+  // Weighted pick, retrying other virtuals if the first pick has
+  // no fresh general lines left (retired lines stay retired).
+  const candidates = [...joined];
+  while (candidates.length > 0) {
+    const weights = candidates.map((id) =>
+      ambientWeight(lobby.users[id]?.name ?? ""),
+    );
+    let roll = Math.random() * weights.reduce((a, b) => a + b, 0);
+    let index = candidates.length - 1;
+    for (let i = 0; i < candidates.length; i++) {
+      roll -= weights[i] as number;
+      if (roll <= 0) {
+        index = i;
+        break;
+      }
+    }
+    const speaker = candidates.splice(index, 1)[0] as string;
+    const name = lobby.users[speaker]?.name ?? speaker;
+    const text = TrashTalk.line(name, "general", lobby);
+    if (text !== "") {
+      const message = ChatMessage.of(speaker, name, text);
+      lobby.chat = [...(lobby.chat ?? []), message].slice(-100);
+      return {
+        lobby,
+        events: [Event.targetAll(message)],
+        timeouts: [...next, ...addressReplyTimeouts(lobby, speaker, text, 0)],
+      };
+    }
+  }
+  return { timeouts: next };
+};
+
+/**
+ * Direct-address replies: name a joined virtual player in chat —
+ * full name, distinctive first name, or a known alias — and they
+ * talk back with a general line. Applies to live players naming
+ * a virtual and to virtuals naming each other, capped at two
+ * hops so a chain cannot run away, with a per-virtual cooldown
+ * so repeated name-drops do not turn into spam.
+ *
+ * First names match anywhere on a word boundary, no @ or
+ * punctuation required: in game chat, "gene" means Gene. The
+ * cost is the odd false positive ("herb" the noun, a pope verse
+ * mentioning Paul), which reads as comedy and is cooldown-bound.
+ * If both Pauls are at the table, "Paul" gets both of them.
+ */
+const addressAliases: { [name: string]: string[] } = {
+  "Retard In Boy’s Room": ["retard"],
+  "Mr. Rake Da Leaves": ["rake"],
+  "Pope Leo XIV": ["pope", "leo"],
+  "Diminutive Andrew": ["andrew"],
+  "The Big Thropper": ["thropper", "throp"],
+};
+
+/** Surnames distinctive enough to count as address on their own. */
+const addressSurnames = new Set([
+  "noseworthy",
+  "blackwell",
+  "poncho",
+  "rawls",
+  "anka",
+  "jonez",
+  "mustaine",
+  "stanley",
+  "simmons",
+  "kulick",
+]);
+
+const normalizeForAddress = (text: string): string =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/’/g, "'");
+
+const addressForms = (name: string): string[] => {
+  const normalized = normalizeForAddress(name);
+  const parts = normalized.split(/\s+/);
+  const forms = new Set<string>([normalized]);
+  for (const alias of addressAliases[name] ?? []) {
+    forms.add(alias);
+  }
+  const first = parts[0] as string;
+  if (first.length >= 3 && first !== "the" && first !== "mr.") {
+    forms.add(first);
+  }
+  const last = parts[parts.length - 1] as string;
+  if (addressSurnames.has(last)) {
+    forms.add(last);
+  }
+  return [...forms];
+};
+
+/** Joined virtual players named in `text`, excluding the sender. */
+export const addressedVirtuals = (
+  lobby: Lobby.Lobby,
+  sender: string,
+  text: string,
+): string[] => {
+  const haystack = normalizeForAddress(text);
+  return Object.entries(lobby.users)
+    .filter(
+      ([id, u]) =>
+        id !== sender && u.control === "Computer" && u.presence === "Joined",
+    )
+    .filter(([, u]) =>
+      addressForms(u.name).some((form) =>
+        new RegExp(
+          `(?<![a-z0-9])${form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9])`,
+        ).test(haystack),
+      ),
+    )
+    .map(([id]) => id);
+};
+
+/** Last address reply per virtual, per lobby, for the cooldown. */
+const addressCooldowns = new WeakMap<object, Map<string, number>>();
+const ADDRESS_COOLDOWN_MS = 20000;
+const ADDRESS_MAX_HOP = 2;
+const ADDRESS_MAX_RESPONDERS = 3;
+
+/**
+ * Replies from virtuals addressed in a chat message. `hop` is
+ * the chain depth of the message being answered (0 for a live
+ * player's message or ordinary trash talk).
+ */
+export const addressReplyTimeouts = (
+  lobby: Lobby.Lobby,
+  sender: string,
+  text: string,
+  hop: number,
+): Timeout.After[] => {
+  if (hop >= ADDRESS_MAX_HOP) {
+    return [];
+  }
+  const addressed = addressedVirtuals(lobby, sender, text);
+  if (addressed.length === 0) {
+    return [];
+  }
+  const now = Date.now();
+  const cooldowns = addressCooldowns.get(lobby) ?? new Map<string, number>();
+  addressCooldowns.set(lobby, cooldowns);
+  const timeouts: Timeout.After[] = [];
+  for (const id of addressed.slice(0, ADDRESS_MAX_RESPONDERS)) {
+    if (now - (cooldowns.get(id) ?? 0) < ADDRESS_COOLDOWN_MS) {
+      continue;
+    }
+    const name = lobby.users[id]?.name ?? id;
+    // Own general lines first; fall back to reply lines when
+    // every general line is retired for this game.
+    const line =
+      TrashTalk.line(name, "general", lobby) ||
+      TrashTalk.line(name, "reply", lobby);
+    if (line === "") {
+      continue;
+    }
+    cooldowns.set(id, now);
+    timeouts.push(
+      sayAfter(
+        id,
+        lobby.game?.round.id ?? -1,
+        line,
+        2000 + timeouts.length * 2500,
+        4500 + timeouts.length * 2500,
+        hop + 1,
+      ),
+    );
+  }
+  return timeouts;
+};
 
 /**
  * Trash talk when the game ends: a winning virtual player gloats,
@@ -201,8 +449,9 @@ export const sayAfter = (
   text: string,
   minMs: number,
   maxMs: number,
+  hop?: number,
 ): Timeout.After => ({
-  timeout: { ...of(user, round), say: text },
+  timeout: { ...of(user, round), say: text, hop },
   after: Math.floor(minMs + Math.random() * (maxMs - minMs)),
 });
 
@@ -247,6 +496,9 @@ const withReaction = (
         ...of(responder, round),
         say: reaction.text,
         sayOnlyInGame: true,
+        // Terminal: the line names the speaker, but the scripted
+        // bit ends here rather than starting an address chain.
+        hop: 2,
       },
       // After the speaker's 1.5-4s line, so it reads as a reply.
       after: Math.floor(4500 + Math.random() * 2500),
@@ -358,6 +610,9 @@ const customPrompts: Card.Part[][][] = [
 ];
 
 export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby) => {
+  if (timeout.ambient !== undefined) {
+    return handleAmbient(timeout.ambient, lobby);
+  }
   if (timeout.say !== undefined || timeout.saySituation !== undefined) {
     const speaker = lobby.users[timeout.user];
     const humanConnected = Object.values(lobby.users).some(
@@ -382,7 +637,16 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
     }
     const message = ChatMessage.of(timeout.user, speaker.name, text);
     lobby.chat = [...(lobby.chat ?? []), message].slice(-100);
-    return { lobby, events: [Event.targetAll(message)] };
+    return {
+      lobby,
+      events: [Event.targetAll(message)],
+      timeouts: addressReplyTimeouts(
+        lobby,
+        timeout.user,
+        text,
+        timeout.hop ?? 0,
+      ),
+    };
   }
   const game = lobby.game;
   if (game === undefined || game.winner !== undefined) {

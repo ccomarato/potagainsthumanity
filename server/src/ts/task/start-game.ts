@@ -83,6 +83,8 @@ export class StartGame extends Task.TaskBase<Decks.Templates[]> {
           rules.houseRules.rando.current,
           lobbyGame.round.id,
         ),
+        // Ambient general trash talk for the life of this game.
+        ...AiAct.ambientTimeouts(lobby),
       ],
     };
   }

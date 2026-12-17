@@ -625,6 +625,7 @@ const join = [
 ];
 
 export type Situation =
+  | "general"
   | "roundStart"
   | "submit"
   | "czarPick"
@@ -639,6 +640,9 @@ export type Situation =
   | "tieRound";
 
 const pools: { [s in Situation]: string[] } = {
+  // No shared general pool: ambient lines are each virtual
+  // player's own general lines or silence.
+  general: [],
   roundStart,
   submit,
   czarPick,
@@ -671,7 +675,9 @@ export const line = (
   const own = players[name];
   const ownLines = fresh([
     ...(own?.general ?? []),
-    ...((own !== undefined && situation in own
+    // For "general" the slot above already is the whole pool;
+    // adding own[situation] again would double-weight every line.
+    ...((own !== undefined && situation !== "general" && situation in own
       ? own[situation as keyof PlayerLines] ?? []
       : []) as string[]),
   ]);
