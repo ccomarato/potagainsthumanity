@@ -140,12 +140,12 @@ function* add(
     userData.presence = "Joined";
     config.current.push(user);
     yield* events;
-    if (userData.name === "Pope Leo XIV") {
-      const message = ChatMessage.of(
-        user,
-        userData.name,
-        "Time for Pope Stuff! \u{1F64C}\u{1F3FC}",
-      );
+    const greeting = {
+      "Pope Leo XIV": "Time for Pope Stuff! \u{1F64C}\u{1F3FC}",
+      "Paul Stanley": "WOO! HOW YA DOIN’, PEOPLE!",
+    }[userData.name];
+    if (greeting !== undefined) {
+      const message = ChatMessage.of(user, userData.name, greeting);
       inLobby.chat = [...(inLobby.chat ?? []), message].slice(-100);
       yield Event.targetAll(message);
     }

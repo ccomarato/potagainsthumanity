@@ -383,11 +383,10 @@ const players: { [name: string]: PlayerLines } = {
     general: [
       "Wait a minute!",
       "Let’s keep goin’ with these vintage classics.",
-      "I saw some of you people in the hallway... gettin’ ice!",
+      "I saw some of you people in the hallway… gettin’ ice!",
       "That could be fun!",
       "What have you?",
       "We are just getting started!",
-      "WOO! HOW YA DOIN’, PEOPLE!",
       "I got a body built for sin and an appetite for passion.",
       "I got my finger on the trigger, and a match to the fuse.",
       "Here I am. Here we are. We are one.",
@@ -396,6 +395,7 @@ const players: { [name: string]: PlayerLines } = {
     ],
     winRound: [
       "Boom!",
+      "It looks like we’re gonna have ourselves a rock and roll party tonight! WOO!",
       "I’m the king of the nighttime world!",
       "Lick it… uppppppppppppppppp!",
       "I wanna hear you shout mercy!",
