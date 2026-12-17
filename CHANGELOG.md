@@ -7,6 +7,7 @@ under a version heading when that version is tagged.
 ## Unreleased
 
 - **Additional random game names were added.**
+- **Edits to cards in the Season 1 deck.**
 
 ## v0.5.5 — 2026-12-15
 

@@ -739,7 +739,11 @@
     "the unrelenting idiocy of the world we live in",
     "the “Burning Up With Fever” rectal thermometer",
     "an FUD: female urination device",
-    "an inverted standing 69 with HER feet on the ground - a proposed cornerstone of the #MeToo movement",
+    [
+      "an inverted standing 69 with ",
+      { text: "her", style: "Em" },
+      " feet on the ground - a proposed cornerstone of the #MeToo movement",
+    ],
     "belts jingling and penises ricocheting off of abdomens",
     "Euell Gibbons, swimming in ass and tapping that pineapple pussy around the clock",
     "smearing chunky-style peanut butter all over your groin",

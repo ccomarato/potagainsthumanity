@@ -483,6 +483,7 @@ const PREDEFINED_NAMES = [
   "Split Peaches",
   "Hard Rock Knockers",
   "Ben & Urethra Franklin",
+  "Greek Lightning",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */
