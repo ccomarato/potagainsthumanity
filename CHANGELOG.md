@@ -6,6 +6,7 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+- **Virtual players can answer each other.** When one virtual player talks after losing a round, another virtual player in the same game may fire back with a line of their own, once per game.
 - **Edits to cards in the Season 2 and Season 3 decks.**
 
 ## v0.5.6 — 2026-12-17

@@ -41,11 +41,51 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: [],
   },
   "Herb Bread": {
-    general: ["I’m the best thing since sliced me."],
-    winRound: [],
-    loseRound: ["I haven’t felt this dejected since Caribbean Cove."],
-    winGame: [],
-    loseGame: ["I haven’t felt this dejected since Caribbean Cove."],
+    general: [
+      "I’m the best thing since sliced me.",
+      "“The staff overall seems disinterested, eyes glazed over as if serving a jail sentence.” (Caribbean Cove reviews)",
+      "“I found a used diaper in the opening of a vending machine.” (Caribbean Cove reviews)",
+      "“None of the ice machines had ice, and I looked on floors 1 through 5.” (Caribbean Cove reviews)",
+      "“After getting out of the water, my skin smelled like sewage.” (Caribbean Cove reviews)",
+      "“The free dinner buffet consisted of hotdogs, french fries, and lettuce with dressing, yes i said it; hotdogs, french fries and lettuce.” (Caribbean Cove reviews)",
+      "“We checked out and asked for a refund after five minutes. This didn’t seem to be an out of the ordinary request for the front desk.” (Caribbean Cove reviews)",
+      "“Until we noticed that the roll had a couple of brown thumb prints on the side!!” (Caribbean Cove reviews)",
+      "“There was a poop streak in the toilet, mold on the ceiling, heat didn’t work, curtains had holes, sink dripped nonstop.” (Caribbean Cove reviews)",
+      "“I paid $282 and some change for a horrible experience and will never return.” (Caribbean Cove reviews)",
+      "“Do NOT go to this place. It needs to be closed down. It is dangerous. Men walking around with guns.” (Caribbean Cove reviews)",
+      "“It is absolutely FILTHY and I have no idea why it has not been shut down.” (Caribbean Cove reviews)",
+      "“The hotel sucks. It is a big dump. Everything is broken.” (Caribbean Cove reviews)",
+      "“I truly feel sorry for anyone who gets trapped into staying at this hotel.” (Caribbean Cove reviews)",
+      "Somebody check the toilet paper for brown thumb prints.",
+    ],
+    winRound: [
+      "I haven’t felt this good since before Caribbean Cove.",
+      "Winning beats the free dinner buffet at Caribbean Cove, and it isn’t close.",
+      "I checked out of Caribbean Cove and into the winner’s circle.",
+      "No refund needed on that one, unlike Caribbean Cove.",
+      "Herb rises. Unlike the water slides at Caribbean Cove, I actually work.",
+    ],
+    loseRound: [
+      "I haven’t felt this dejected since Caribbean Cove.",
+      "This stings worse than the water at Caribbean Cove.",
+      "My eyes are glazed over like I’m serving a jail sentence.",
+      "That round had less ice than floors one through five at Caribbean Cove.",
+    ],
+    winGame: [
+      "I haven’t felt this good since before Caribbean Cove.",
+      "Winning beats the free dinner buffet at Caribbean Cove, and it isn’t close.",
+      "I checked out of Caribbean Cove and into the winner’s circle.",
+      "No refund needed on that one, unlike Caribbean Cove.",
+      "Herb rises. Unlike the water slides at Caribbean Cove, I actually work.",
+    ],
+    loseGame: [
+      "I haven’t felt this dejected since Caribbean Cove.",
+      "This stings worse than the water at Caribbean Cove.",
+      "My eyes are glazed over like I’m serving a jail sentence.",
+      "Losing to you feels like checking into Caribbean Cove.",
+      "I smell like sewage and defeat.",
+      "Herb is toast. Soggy, Caribbean Cove toast.",
+    ],
   },
   "Jack Noseworthy": {
     general: ["Noseworthy? More like win-worthy."],
@@ -392,6 +432,12 @@ const players: { [name: string]: PlayerLines } = {
       "Here I am. Here we are. We are one.",
       "The carnival has just begun.",
       "If you’re ready for a wild ride, let me hear you say YEAH!",
+      "WEAR YOUR MASK! Don’t listen to conspiracy theorists or graduates of The Internet University Of Medicine.",
+      "To all the junior doctors and experts out there: Thank you for your COVID insight and advice!",
+      "If you’re so concerned with a loss of your freedom, why do you stop at red lights? Don’t let the government control you!! Drive right through!!! PUT YOUR MASK ON.",
+      "If there was a CHANCE of saving lives by wearing a mask… WHY WOULDN’T YOU?",
+      "If you saw someone on the street who was clearly disturbed, speaking nonsensically and spewing hate speech, WOULD YOU INTERVIEW THEM ON TV?? We all deserve better.",
+      "If you haven’t done your own credible fact-based research, YOU are part of the problem.",
     ],
     winRound: [
       "Boom!",
@@ -406,9 +452,18 @@ const players: { [name: string]: PlayerLines } = {
       "This is where I get crazy.",
       "I’m no hero though I wish I could be.",
       "I am just a boy… too young to be playing PoT Against Humanity.",
+      "This is ABHORRENT. It’s Mob Boss behavior.",
+      "These are TERRORISTS. This is armed insurrection. Shame.",
+      "APPALLING. This is despicable. Stupidity is no excuse for being ignorant. Stunned.",
+      "Please play fair and don’t go to the hospital. Treat the Hoax at home.",
     ],
     winGame: ["Boom!", "Lick it… uppppppppppppppppp!"],
-    loseGame: [],
+    loseGame: [
+      "What a jerk. Go back to obscurity.",
+      "These are TERRORISTS. This is armed insurrection. Shame.",
+      "You kicked my ass. It’s over now.",
+      "APPALLING. This is despicable. Stupidity is no excuse for being ignorant. Stunned.",
+    ],
   },
   "Gene Simmons": {
     general: [
@@ -417,6 +472,10 @@ const players: { [name: string]: PlayerLines } = {
       "I’ve got a man-sized predicament... and it’s a big one.",
       "Is it my body or my brain? Do I drive you insane?",
       "Am I the master of your soul? Do you lose all control?",
+      "Stop looking at my plate and mind your own business.",
+      "Rock did not die of old age. It was murdered. Rock is finally dead.",
+      "Fame is important, but to be rich is more important.",
+      "I wanna put my log in your fireplace!",
     ],
     winRound: [
       "That’s nice for Daddy.",
@@ -425,18 +484,34 @@ const players: { [name: string]: PlayerLines } = {
       "Turn it up. This is my attitude — take it, or leave it.",
       "This time you bit off more than you can chew.",
       "I’m the infection and famine that’s knockin’ at your door!",
+      "This is a loser’s question. Get out of your loser’s mentality, and try to win in life, every day.",
+      "You’re a jealous loser.",
+      "I’m okay with being labeled or thought of as an asshole, because I know who I am.",
+      "The root of all evil isn’t money; rather, it’s not having enough money.",
     ],
     loseRound: [
       "Dick.",
       "Just call me a three-time loser. That’s all I’ll ever be.",
+      "Here’s another moron who has never met us and believes he knows things. Idiot. Mic dropped. #gofuckyourself.",
+      "Please pardon my language. What an Effin Moron.",
+      "Let me know when Jimi Hendrix gets into the hip hop hall of fame. Then you’ll have a point.",
+      "If I think I’m right, I’ll throw up a finger and dig my heels in and laugh.",
+      "Be litigious. Sue everybody. Take their homes, their cars…",
     ],
     winGame: [],
-    loseGame: [],
+    loseGame: [
+      "Here’s another moron who has never met us and believes he knows things. Idiot. Mic dropped. #gofuckyourself.",
+      "Here’s an example of why the word moron exists in the dictionary. Idiot.",
+    ],
   },
   "Bruce Kulick": {
-    general: [],
+    general: ["CUT HER OUT!"],
     winRound: [],
-    loseRound: ["You’re ruinin’ it for me!"],
+    loseRound: [
+      "You’re ruinin’ it for me!",
+      "You don’t play the bluff game with people that don’t give a shit and don’t need you, okay? That’s Business 101.",
+      "I totally freaked!",
+    ],
     winGame: [],
     loseGame: [],
   },
@@ -641,6 +716,67 @@ export const line = (
     usedByGame.set(scope, set);
   }
   return chosen;
+};
+
+/**
+ * Response triggers: when `speaker` says a line for `situation`,
+ * `responder` may fire back with one of `lines` a few seconds
+ * later (see AiAct.reactionTimeouts). One entry per pair; the
+ * line is exclusive to the trigger and never enters the normal
+ * pools. Christopher, 2026-12-17: Bruce only says this in
+ * response to Gene talking after losing a round.
+ */
+export interface Reaction {
+  speaker: string;
+  situation: Situation;
+  responder: string;
+  lines: string[];
+}
+
+export const reactions: Reaction[] = [
+  {
+    speaker: "Gene Simmons",
+    situation: "loseRound",
+    responder: "Bruce Kulick",
+    lines: [
+      "Seeing Gene in that state actually scarred me in my own special way!",
+    ],
+  },
+];
+
+/**
+ * Response to `speaker` talking in `situation`: always fires
+ * when a trigger matches. Returns the responder and a fresh
+ * line, reserving that line for this game; undefined when no
+ * trigger matches or every response line is already retired.
+ * Presence of the responder is the caller's check.
+ */
+export const reactionFor = (
+  speaker: string,
+  situation: Situation,
+  scope?: object,
+): { responder: string; text: string } | undefined => {
+  const trigger = reactions.find(
+    (r) => r.speaker === speaker && r.situation === situation,
+  );
+  if (trigger === undefined) {
+    return undefined;
+  }
+  const used = scope === undefined ? undefined : usedByGame.get(scope);
+  const fresh =
+    used === undefined
+      ? trigger.lines
+      : trigger.lines.filter((l) => !used.has(l));
+  if (fresh.length === 0) {
+    return undefined;
+  }
+  const text = pick(fresh);
+  if (scope !== undefined) {
+    const set = used ?? new Set<string>();
+    set.add(text);
+    usedByGame.set(scope, set);
+  }
+  return { responder: trigger.responder, text };
 };
 
 /**

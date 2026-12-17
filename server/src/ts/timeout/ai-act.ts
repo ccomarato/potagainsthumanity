@@ -39,6 +39,8 @@ export interface AiAct {
   say?: string;
   /** If set, the virtual player trash-talks for this situation instead of acting. */
   saySituation?: TrashTalk.Situation;
+  /** If set, stay silent if the game has ended by the time this fires. */
+  sayOnlyInGame?: boolean;
 }
 
 export const of = (user: string, round: number): AiAct => ({
@@ -205,6 +207,54 @@ export const sayAfter = (
 });
 
 /**
+ * Append a response-trigger line (TrashTalk.reactions) after a
+ * virtual player talks: if another joined virtual is scripted to
+ * answer this speaker in this situation, they fire back a few
+ * seconds later, provided the game is still running then.
+ */
+const withReaction = (
+  lobby: Lobby.Lobby,
+  joined: string[],
+  round: number,
+  speaker: string,
+  speakerName: string,
+  situation: TrashTalk.Situation,
+  spoken: Timeout.After[],
+): Timeout.After[] => {
+  // Check the responder is actually at the table before rolling,
+  // so an absent responder does not burn the line for the game.
+  const trigger = TrashTalk.reactions.find(
+    (r) => r.speaker === speakerName && r.situation === situation,
+  );
+  const responder =
+    trigger === undefined
+      ? undefined
+      : joined.find(
+          (id) =>
+            id !== speaker && lobby.users[id]?.name === trigger.responder,
+        );
+  if (responder === undefined) {
+    return spoken;
+  }
+  const reaction = TrashTalk.reactionFor(speakerName, situation, lobby);
+  if (reaction === undefined) {
+    return spoken;
+  }
+  return [
+    ...spoken,
+    {
+      timeout: {
+        ...of(responder, round),
+        say: reaction.text,
+        sayOnlyInGame: true,
+      },
+      // After the speaker's 1.5-4s line, so it reads as a reply.
+      after: Math.floor(4500 + Math.random() * 2500),
+    },
+  ];
+};
+
+/**
  * Trash-talk reactions to a round result: the winning virtual
  * player gloats, or a losing one complains. At most one line.
  */
@@ -226,9 +276,13 @@ export const reactionTimeouts = (
     if (!TrashTalk.chanceFor(name, 0.2)) {
       return [];
     }
-    return [
-      sayAfter(winner, round, TrashTalk.line(name, "winRound", lobby), 1500, 4000),
-    ];
+    const text = TrashTalk.line(name, "winRound", lobby);
+    if (text === "") {
+      return [];
+    }
+    return withReaction(lobby, joined, round, winner, name, "winRound", [
+      sayAfter(winner, round, text, 1500, 4000),
+    ]);
   }
   const complainer = pick(joined);
   const name = lobby.users[complainer]?.name ?? complainer;
@@ -242,14 +296,20 @@ export const reactionTimeouts = (
     if (!TrashTalk.chanceFor(name, 0.35)) {
       return [];
     }
-    return [sayAfter(complainer, round, specific, 1500, 4000)];
+    return withReaction(lobby, joined, round, complainer, name, "loseRound", [
+      sayAfter(complainer, round, specific, 1500, 4000),
+    ]);
   }
   if (!TrashTalk.chanceFor(name, 0.15)) {
     return [];
   }
-  return [
-    sayAfter(complainer, round, TrashTalk.line(name, "loseRound", lobby), 1500, 4000),
-  ];
+  const text = TrashTalk.line(name, "loseRound", lobby);
+  if (text === "") {
+    return [];
+  }
+  return withReaction(lobby, joined, round, complainer, name, "loseRound", [
+    sayAfter(complainer, round, text, 1500, 4000),
+  ]);
 };
 
 /**
@@ -307,7 +367,9 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
       speaker === undefined ||
       speaker.control !== "Computer" ||
       speaker.presence !== "Joined" ||
-      !humanConnected
+      !humanConnected ||
+      (timeout.sayOnlyInGame === true &&
+        (lobby.game === undefined || lobby.game.winner !== undefined))
     ) {
       return {};
     }
