@@ -82,6 +82,7 @@ const ADJECTIVES = [
   "Hot",
   "Icky",
   "Incredible",
+  "Inflamed",
   "Inimitable",
   "Intolerant",
   "Involuntary",
@@ -429,6 +430,7 @@ const NOUNS = [
   "Tuxedos",
   "Uncles",
   "Underpants",
+  "Urethras",
   "Vaginas",
   "Valkyries",
   "Vegans",
@@ -480,6 +482,7 @@ const PREDEFINED_NAMES = [
   "Cold Wine Consumers",
   "Split Peaches",
   "Hard Rock Knockers",
+  "Ben & Urethra Franklin",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */
