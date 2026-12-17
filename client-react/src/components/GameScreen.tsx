@@ -1289,7 +1289,7 @@ function SyncView({
                 onClick={onEndGame}
                 className="mx-auto mt-3 block rounded-full border-2 border-purple-950/40 px-5 py-2 text-sm font-black text-purple-950 hover:bg-purple-950/10"
               >
-                End Game
+                End game
               </button>
               {shortHandedPrompt}
             </>
