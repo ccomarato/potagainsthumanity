@@ -17,6 +17,7 @@ const ADJECTIVES = [
   "California",
   "Calloused",
   "Cantankerous",
+  "Caribbean",
   "Catastrophic",
   "Chaotic",
   "Chubby",
@@ -26,6 +27,7 @@ const ADJECTIVES = [
   "Confused",
   "Consensual",
   "Cowardly",
+  "Craig Goldy’s",
   "Cranky",
   "Crazy",
   "Creamy",
@@ -484,6 +486,7 @@ const PREDEFINED_NAMES = [
   "Hard Rock Knockers",
   "Ben & Urethra Franklin",
   "Greek Lightning",
+  "Caribbean Drag Queens",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */

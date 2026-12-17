@@ -395,13 +395,26 @@ export function ConfigTabs({
           />
           {draft.rando > 0 ? (
             <div className="pl-6">
-              <NumberField
-                label="Virtual players"
-                value={draft.rando}
-                min={1}
-                max={3}
-                onCommit={(v) => update({ rando: v ?? 1 })}
-              />
+              <span className="mb-1 block text-sm font-bold text-purple-100">
+                Virtual players
+              </span>
+              <div className="flex gap-2" role="group" aria-label="Virtual players">
+                {[1, 2, 3].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={draft.rando === n}
+                    onClick={() => update({ rando: n })}
+                    className={`min-w-14 rounded-full px-5 py-2 text-sm font-black transition ${
+                      draft.rando === n
+                        ? "bg-yellow-300 text-purple-950"
+                        : "bg-purple-900/70 text-purple-200 hover:bg-purple-800"
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : null}
           <CheckRow
