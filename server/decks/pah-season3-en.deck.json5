@@ -306,7 +306,7 @@
       ["Gender inequality can be ended with ", {}, "."],
     ],
     [
-      ["Big surprise that they kept \"", {}, "-Man\" out of the Marvel movies."],
+      ["Big surprise that they kept \"", {transform: "Capitalize"}, "-Man\" out of the Marvel movies."],
     ],
     [
       ["And on the seventh day God made ", {}, "."],
@@ -705,7 +705,7 @@
     "freeing your mind of doubt and danger to achieve an erection",
     "bocat",
     "sending imposters to appear at his court dates",
-    "calling your first album “Complete Nudity”",
+    ["calling your first album ", {text: "Complete Nudity", style: "Em"}],
     "Unc-style grunting",
     "some pervert behaving like a child with money and violence",
     "strange men bending over and opening their butt cheeks to oncoming traffic",
@@ -787,7 +787,7 @@
     "that new toilet smell",
     "forty years of bellyaching",
     "eating a Totino’s pizza roll while recording lead vocals",
-    "looking for a gently used Aerosmith “Big Ones” jacket on Poshmark",
+    ["looking for a gently used Aerosmith ", {text: "Big Ones", style: "Em"}, " jacket on Poshmark"],
     "the unsavory underbelly of A.I.",
     "lumberjack pubes",
     "lashing out at Loverboy because your nuts are the size of raisins",

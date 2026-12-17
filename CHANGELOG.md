@@ -9,6 +9,7 @@ under a version heading when that version is tagged.
 - **Additional random game names were added.**
 - **Edits to cards in the Season 1 deck.**
 - **Edits to cards in the Season 2 deck.**
+- **Edits to cards in the Season 3 deck.**
 
 ## v0.5.5 — 2026-12-15
 
