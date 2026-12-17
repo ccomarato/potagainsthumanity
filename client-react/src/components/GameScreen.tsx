@@ -480,6 +480,7 @@ export function GameScreen({
           inviteCopied={inviteCopied}
           send={send}
           lastError={lastError}
+          onEndGame={handleLeave}
         />
       ) : null}
 
@@ -896,6 +897,7 @@ function SyncView({
   inviteCopied,
   send,
   lastError,
+  onEndGame,
 }: {
   sync: Sync;
   serverNow: number | null;
@@ -908,6 +910,7 @@ function SyncView({
   inviteCopied: boolean;
   send: (action: Record<string, unknown>) => void;
   lastError: string | null;
+  onEndGame: () => void;
 }) {
   const state = sync.state;
   const game = state.game;
@@ -1280,6 +1283,13 @@ function SyncView({
                 className="mt-6 rounded-2xl bg-red-600 px-8 py-4 text-lg font-black text-white shadow-xl hover:bg-red-500 disabled:opacity-50"
               >
                 {startPending ? "Starting…" : "Play again"}
+              </button>
+              <button
+                type="button"
+                onClick={onEndGame}
+                className="mx-auto mt-3 block rounded-full border-2 border-purple-950/40 px-5 py-2 text-sm font-black text-purple-950 hover:bg-purple-950/10"
+              >
+                End Game
               </button>
               {shortHandedPrompt}
             </>

@@ -6,6 +6,8 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+- **Edits to cards in the Season 2 and Season 3 decks.**
+
 ## v0.5.6 — 2026-12-17
 
 - **Virtual players play their personalities.** They read the Black Card and pick White Cards that actually fit, flavored by who they are — the Pope leans sacred, Dave Mustaine leans aggression, Paul Stanley leans showmanship, Lou Rawls leans romance. They judge the same way, hold a small grudge against whoever keeps winning, and react to the actual winning card.
