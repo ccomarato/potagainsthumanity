@@ -75,8 +75,47 @@ function Splash() {
   );
 }
 
+
+/**
+ * Keep the phone awake while a game is open (Screen Wake Lock
+ * API): no dimming, no auto-lock mid-round. The lock drops
+ * automatically when the tab is hidden, so re-acquire it when
+ * the player comes back. Browsers without the API (older Safari)
+ * just behave as before.
+ */
+function useWakeLock(active: boolean) {
+  useEffect(() => {
+    if (!active || !("wakeLock" in navigator)) return;
+    let sentinel: WakeLockSentinel | null = null;
+    let cancelled = false;
+    const acquire = async () => {
+      try {
+        sentinel = await navigator.wakeLock.request("screen");
+        if (cancelled) {
+          await sentinel.release();
+          sentinel = null;
+        }
+      } catch {
+        // Denied (low battery, permissions policy) — play on.
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void acquire();
+    };
+    void acquire();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      void sentinel?.release().catch(() => undefined);
+      sentinel = null;
+    };
+  }, [active]);
+}
+
 export default function App() {
   const [session, setSession] = useState<Session | null>(loadSession);
+  useWakeLock(session !== null);
 
   const enter = (next: Session) => {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));

@@ -1,6 +1,7 @@
 import * as Event from "../event.js";
 import * as ChatMessage from "../events/lobby-event/chat-message.js";
 import * as TrashTalk from "../games/rules/trash-talk.js";
+import * as Personality from "../games/rules/personality.js";
 import type * as Lobby from "../lobby.js";
 import * as PlayRevealed from "../events/game-event/play-revealed.js";
 import * as PlaySubmitted from "../events/game-event/play-submitted.js";
@@ -130,10 +131,11 @@ export const voteReactions = (
   virtuals: string[],
   round: number,
   winner: string | undefined,
+  winningText?: string,
 ): Timeout.After[] =>
   winner === undefined
     ? tieTimeouts(lobby, virtuals, round)
-    : reactionTimeouts(lobby, virtuals, round, winner);
+    : reactionTimeouts(lobby, virtuals, round, winner, winningText);
 
 /**
  * When exactly one live player remains at a table with virtual
@@ -211,6 +213,7 @@ export const reactionTimeouts = (
   virtuals: string[],
   round: number,
   winner: string,
+  winningText?: string,
 ): Timeout.After[] => {
   const joined = virtuals.filter(
     (id) => lobby.users[id]?.presence === "Joined",
@@ -229,6 +232,18 @@ export const reactionTimeouts = (
   }
   const complainer = pick(joined);
   const name = lobby.users[complainer]?.name ?? complainer;
+  // React to the actual winning card when it gives them something
+  // specific to say; otherwise fall back to a situation line.
+  const specific =
+    winningText === undefined
+      ? undefined
+      : Personality.reactionToWinningCard(name, winningText);
+  if (specific !== undefined) {
+    if (!TrashTalk.chanceFor(name, 0.35)) {
+      return [];
+    }
+    return [sayAfter(complainer, round, specific, 1500, 4000)];
+  }
   if (!TrashTalk.chanceFor(name, 0.15)) {
     return [];
   }
@@ -236,6 +251,43 @@ export const reactionTimeouts = (
     sayAfter(complainer, round, TrashTalk.line(name, "loseRound", lobby), 1500, 4000),
   ];
 };
+
+/**
+ * A small grudge: a player who has won either of the last two
+ * rounds gets slightly down-weighted when a virtual player judges
+ * or votes. Rivalry, not rigging — the factor is mild and the
+ * randomness stays in charge.
+ */
+const grudgeFactor = (
+  game: { history: { winner?: string }[] },
+  playedBy: string,
+): number =>
+  game.history.slice(0, 2).some((past) => past.winner === playedBy)
+    ? 0.75
+    : 1;
+
+/** Plain text of a Black Card, slots shown as blanks. */
+const callText = (call: Card.Call): string =>
+  call.parts
+    .map((parts) =>
+      parts
+        .map((part) =>
+          typeof part === "string"
+            ? part
+            : "text" in part
+              ? part.text
+              : "____",
+        )
+        .join(""),
+    )
+    .join(" ");
+
+/** Whether a White Card is (partly) an italic title. */
+const isTitle = (card: Card.Response): boolean =>
+  typeof card.text !== "string" &&
+  card.text.some(
+    (segment) => typeof segment !== "string" && segment.style === "Em",
+  );
 
 /** Prompts a computer Head Hobo uses when it must write its own call. */
 const customPrompts: Card.Part[][][] = [
@@ -337,7 +389,22 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
         };
       }
       const slotCount = Card.slotCount(round.call);
-      const play = Util.shuffled(player.hand).slice(0, slotCount);
+      // Fit first, personality second: a card that answers the
+      // Black Card beats an on-theme card that doesn't, but the
+      // weighting keeps every card live.
+      const black = callText(round.call);
+      const play = Personality.weightedSample(
+        player.hand,
+        player.hand.map((card) =>
+          Personality.choiceWeight(
+            user.name,
+            black,
+            Card.responseText(card),
+            isTitle(card),
+          ),
+        ),
+        slotCount,
+      );
       round.plays.push({
         id: Play.id(),
         play,
@@ -444,11 +511,14 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
           return {};
         }
         const weights = candidates.map((play) => {
-          const textLength = play.play.reduce(
-            (total, card) => total + Card.responseText(card).length,
-            0,
+          const text = play.play
+            .map((card) => Card.responseText(card))
+            .join(" ");
+          return (
+            (1 + Math.min(text.length, 80) / 80) *
+            Personality.choiceWeight(user.name, callText(round.call), text) *
+            grudgeFactor(game, play.playedBy)
           );
-          return 1 + Math.min(textLength, 80) / 80;
         });
         let roll = Math.random() * weights.reduce((a, b) => a + b, 0);
         let choice = candidates[candidates.length - 1] as (typeof candidates)[number];
@@ -475,6 +545,12 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
                 game.rules.houseRules.rando.current,
                 round.id,
                 closed.winner,
+                closed.winner === undefined
+                  ? undefined
+                  : round.plays
+                      .find((play) => play.playedBy === closed.winner)
+                      ?.play.map((card) => Card.responseText(card))
+                      .join(" + "),
               ),
             ],
           };
@@ -498,11 +574,14 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
       // are much more likely to win, and longer, meatier cards get
       // a small edge. Still random enough to keep everyone honest.
       const weights = round.plays.map((play) => {
-        const textLength = play.play.reduce(
-          (total, card) => total + Card.responseText(card).length,
-          0,
+        const text = play.play
+          .map((card) => Card.responseText(card))
+          .join(" ");
+        return (
+          (1 + play.likes.length * 2 + Math.min(text.length, 80) / 80) *
+          Personality.choiceWeight(user.name, callText(round.call), text) *
+          grudgeFactor(game, play.playedBy)
         );
-        return 1 + play.likes.length * 2 + Math.min(textLength, 80) / 80;
       });
       let roll = Math.random() * weights.reduce((a, b) => a + b, 0);
       let winningPlay = round.plays[round.plays.length - 1] as (typeof round.plays)[number];
@@ -544,6 +623,9 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
             game.rules.houseRules.rando.current,
             round.id,
             winningPlay.playedBy,
+            winningPlay.play
+              .map((card) => Card.responseText(card))
+              .join(" + "),
           ),
         ],
       };

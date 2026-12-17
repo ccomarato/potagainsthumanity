@@ -6,6 +6,11 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+## v0.5.6 — 2026-12-17
+
+- **Virtual players play their personalities.** They read the Black Card and pick White Cards that actually fit, flavored by who they are — the Pope leans sacred, Dave Mustaine leans aggression, Paul Stanley leans showmanship, Lou Rawls leans romance. They judge the same way, hold a small grudge against whoever keeps winning, and react to the actual winning card.
+- **Your phone stays awake while a game is open** — no dimming or auto-lock mid-round.
+- **Virtual players are chosen with a 1-2-3 selector** instead of a number box.
 - **Additional random game names were added.**
 - **Edits to cards in the Season 1 deck.**
 - **Edits to cards in the Season 2 deck.**

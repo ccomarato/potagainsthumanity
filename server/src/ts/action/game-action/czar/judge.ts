@@ -2,6 +2,7 @@ import { InvalidActionError } from "../../../errors/validation.js";
 import * as Event from "../../../event.js";
 import * as RoundFinished from "../../../events/game-event/round-finished.js";
 import type * as Play from "../../../games/cards/play.js";
+import * as Card from "../../../games/cards/card.js";
 import type * as Round from "../../../games/game/round.js";
 import type { Player } from "../../../games/player.js";
 import type * as Lobby from "../../../lobby.js";
@@ -71,6 +72,9 @@ class JudgeAction extends Actions.Implementation<
             game.rules.houseRules.rando.current,
             round.id,
             winningPlay.playedBy,
+            winningPlay.play
+              .map((card) => Card.responseText(card))
+              .join(" + "),
           ),
         ],
       };
