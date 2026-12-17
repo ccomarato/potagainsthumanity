@@ -72,6 +72,7 @@ const ADJECTIVES = [
   "Hairy",
   "Haphazard",
   "Hapless",
+  "Hard",
   "Hemorrhoidal",
   "Hogwild",
   "Holy",
@@ -478,6 +479,7 @@ const PREDEFINED_NAMES = [
   "Einstein’s Meat Spears",
   "Cold Wine Consumers",
   "Split Peaches",
+  "Hard Rock Knockers",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */
