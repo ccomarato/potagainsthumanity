@@ -597,7 +597,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               <li>
                 <p className="font-bold text-white">The Crackdown</p>
                 <p>
-                  At any time, players may trade in Boner Points to discard their hand and draw
+                  At any time, players may trade in a Boner Point to discard their hand and draw
                   a new one.
                 </p>
               </li>

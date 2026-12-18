@@ -108,7 +108,8 @@ export function draftFromConfig(config: PublicConfig): DraftConfig {
     noHobo: hr.noHobo !== undefined,
     rando: num(rando?.number) ?? 0,
     packingHeat: hr.packingHeat !== undefined,
-    reboot: num(reboot?.cost),
+    // The Crackdown always costs one Boner Point; ignore any stored cost.
+    reboot: reboot === null ? null : 1,
     happyEnding: hr.happyEnding !== undefined,
     czarChoices:
       czar !== null
@@ -283,12 +284,12 @@ export function buildConfigurePatch(
     currentRando === 0 ? undefined : { number: currentRando },
     draft.rando === 0 ? undefined : { number: draft.rando },
   );
-  const currentReboot = num(ruleOf(config, "reboot")?.cost);
+  const currentReboot = ruleOf(config, "reboot") === null ? null : 1;
   ruleValueOp(
     ops,
     "/rules/houseRules/reboot",
-    currentReboot === null ? undefined : { cost: currentReboot },
-    draft.reboot === null ? undefined : { cost: draft.reboot },
+    currentReboot === null ? undefined : { cost: 1 },
+    draft.reboot === null ? undefined : { cost: 1 },
   );
   const currentCzar = ruleOf(config, "czarChoices");
   const currentCzarValue =

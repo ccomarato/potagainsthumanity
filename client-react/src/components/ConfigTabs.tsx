@@ -468,21 +468,10 @@ export function ConfigTabs({
           ) : null}
           <CheckRow
             label="The Crackdown"
-            desc="At any time, players may trade in Boner Points to discard their hand and draw a new one."
+            desc="At any time, players may trade in a Boner Point to discard their hand and draw a new one."
             checked={draft.reboot !== null}
             onChange={(v) => update({ reboot: v ? 1 : null })}
           />
-          {draft.reboot !== null ? (
-            <div className="pl-6">
-              <NumberField
-                label="Reboot cost (Boner Points)"
-                value={draft.reboot}
-                min={1}
-                max={50}
-                onCommit={(v) => update({ reboot: v ?? 1 })}
-              />
-            </div>
-          ) : null}
           {/*
             Comedy Writer is hidden for now. Restore this toggle and its
             options if blank custom cards are wanted again.

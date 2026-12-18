@@ -961,7 +961,7 @@ function SyncView({
     round?.stage === "Playing" && inRound && !isCzar && !hasSubmitted && me?.role === "Player",
   );
   const houseRules = game?.rules.houseRules ?? state.config.rules.houseRules;
-  const reboot = houseRules.reboot as { cost?: number } | undefined;
+  const reboot = houseRules.reboot as object | undefined;
   const myPlayer = myUid ? game?.players[myUid] : undefined;
 
   useEffect(() => {
@@ -1571,19 +1571,19 @@ function SyncView({
                       {discardMode ? "Tap a card to discard" : "Bushwick a card"}
                     </button>
                   ) : null}
-                  {reboot && typeof reboot.cost === "number" ? (
+                  {reboot ? (
                     <button
                       type="button"
-                      disabled={hasSubmitted || (myPlayer?.score ?? 0) < reboot.cost}
+                      disabled={hasSubmitted || (myPlayer?.score ?? 0) < 1}
                       onClick={() => {
-                        if (window.confirm(`The Crackdown: trade ${reboot.cost} Boner Point${reboot.cost === 1 ? "" : "s"} for a new hand?`)) {
+                        if (window.confirm("The Crackdown: trade 1 Boner Point for a new hand?")) {
                           setSelectedIds([]);
                           send({ action: "Redraw" });
                         }
                       }}
                       className="rounded-lg border border-purple-500 px-3 py-1.5 text-xs font-black text-purple-100 hover:bg-purple-800 disabled:opacity-40"
                     >
-                      Crackdown redraw ({reboot.cost})
+                      Crackdown redraw (1)
                     </button>
                   ) : null}
                 </div>

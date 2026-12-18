@@ -6,6 +6,8 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+- **The Crackdown always costs one Boner Point.** The cost setting is gone.
+
 - **Virtual players talk on their own.** While a game is running, a virtual player will drop one of their general lines in the chat every so often, unprompted.
 - **Name a virtual player in chat and they answer.** Address one directly — by full name or first name — and they talk back. Virtual players naming each other counts too.
 - **Virtual players can answer each other.** When one virtual player talks after losing a round, another virtual player in the same game may fire back with a line of their own, once per game.

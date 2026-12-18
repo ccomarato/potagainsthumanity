@@ -95,12 +95,12 @@ export interface PackingHeat {}
 
 /**
  * Configuration for the "Reboot the Universe" house rule.
- * This rule allows players to draw a new hand by sacrificing a given number
- * of points.
+ * This rule allows players to draw a new hand by sacrificing one point.
  */
 export interface Reboot {
   /**
-   * The cost to redrawing.
+   * The cost to redraw. Always 1; retained in the configuration shape for
+   * compatibility with existing games and clients.
    * @TJS-type integer
    * @minimum 1
    * @maximum 50

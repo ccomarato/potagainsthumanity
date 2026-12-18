@@ -156,9 +156,10 @@ function applyEvent(sync: Sync, event: EventPayload, myUid: string | null): Sync
     case "HandRedrawn": {
       const playerId = String(event.player);
       const player = game?.players[playerId];
-      const reboot = game?.rules.houseRules.reboot as { cost?: number } | undefined;
-      if (player && typeof reboot?.cost === "number") {
-        player.score = Math.max(0, player.score - reboot.cost);
+      const reboot = game?.rules.houseRules.reboot as object | undefined;
+      if (player && reboot) {
+        // The Crackdown always costs one Boner Point.
+        player.score = Math.max(0, player.score - 1);
       }
       if (playerId === myUid && Array.isArray(event.hand)) {
         next.hand = event.hand as ResponseCard[];

@@ -32,7 +32,9 @@ class RedrawActions extends Actions.Implementation<
     if (reboot === undefined) {
       throw new InvalidActionError("Redraw house rule not enabled.");
     }
-    const cost = reboot.cost;
+    // The Crackdown always costs one Boner Point, whatever cost was
+    // stored in the configuration.
+    const cost = 1;
     const player = game.players[auth.uid];
     if (player === undefined) {
       throw new IncorrectUserRoleError(action, "Spectator", "Player");
