@@ -26,7 +26,22 @@ export class Postgres {
 
   constructor(schema: string, config: Pg.PoolConfig, upgrades: Upgrades) {
     this.schema = schema;
-    this.pool = new Pg.Pool(config);
+    this.pool = new Pg.Pool({
+      // Fail a stuck connection attempt in seconds, not whenever the OS
+      // gives up; explicit config still wins over these defaults.
+      connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis: 30_000,
+      ...config,
+    });
+    // An error on an idle pooled client (database restart, network drop)
+    // is emitted on the pool; with no listener it crashes the process.
+    // Log it and let the pool replace the client on next use.
+    this.pool.on("error", (error) => {
+      Logging.logException(
+        `Idle PostgreSQL client error (${this.schema}):`,
+        error,
+      );
+    });
     this.upgrades = upgrades;
   }
 
@@ -35,6 +50,12 @@ export class Postgres {
    */
   public async ensureCurrent(): Promise<void> {
     await this.inTransaction(async (client) => {
+      // Serialize concurrent starters (two server instances booting
+      // against a fresh database would otherwise both try to create the
+      // schema). Transaction-scoped, so it releases on commit/rollback.
+      await client.query("SELECT pg_advisory_xact_lock(hashtext($1));", [
+        `potagainsthumanity-ensure-${this.schema}`,
+      ]);
       let version = await this.findVersion(client);
       let upgrade = this.upgrades(version);
       while (upgrade !== undefined) {
@@ -97,7 +118,13 @@ export class Postgres {
         await client.query("COMMIT;");
         return result;
       } catch (e) {
-        await client.query("ROLLBACK;");
+        // A failed rollback (dead connection) must not mask the original
+        // error; the pool discards a client that cannot roll back.
+        try {
+          await client.query("ROLLBACK;");
+        } catch {
+          // Original error below is the one that matters.
+        }
         throw e;
       }
     });
@@ -105,7 +132,8 @@ export class Postgres {
 
   private async findVersion(client: Pg.PoolClient): Promise<Version> {
     const exists = await client.query(
-      `SELECT EXISTS (SELECT FROM information_schema.schemata WHERE schema_name = '${this.schema}');`,
+      "SELECT EXISTS (SELECT FROM information_schema.schemata WHERE schema_name = $1);",
+      [this.schema],
     );
     if (exists.rows[0]["exists"]) {
       const rows = await client.query(

@@ -9,8 +9,8 @@ import type * as Source from "../games/cards/source.js";
 export class InMemoryCache extends Cache.Cache {
   public readonly config: Config.InMemoryCache;
   private readonly cache: {
-    summaries: Map<[string, string], Cache.Aged<Source.Summary>>;
-    templates: Map<[string, string], Cache.Aged<Decks.Templates>>;
+    summaries: Map<string, Cache.Aged<Source.Summary>>;
+    templates: Map<string, Cache.Aged<Decks.Templates>>;
   };
 
   public constructor(config: Config.InMemoryCache) {
@@ -22,10 +22,11 @@ export class InMemoryCache extends Cache.Cache {
     };
   }
 
-  private static key(
-    source: Source.Resolver<Source.External>,
-  ): [string, string] {
-    return [source.id(), source.deckId()];
+  private static key(source: Source.Resolver<Source.External>): string {
+    // A string key: the previous [id, deckId] tuple was a fresh array on
+    // every call, and Map keys compare by identity, so every lookup
+    // missed and this cache never actually cached anything.
+    return `${source.id()}\0${source.deckId()}`;
   }
 
   public async cacheSummary(

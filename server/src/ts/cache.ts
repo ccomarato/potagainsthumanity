@@ -70,8 +70,12 @@ export abstract class Cache {
     source: Source.Resolver<Source.External>,
     cached: Aged<Tagged>,
   ): Promise<boolean> {
+    // age is when the value was cached (a timestamp), so it is due a
+    // freshness check once checkAfter has elapsed since then. This was
+    // previously `age >= Date.now() + checkAfter`, which is never true
+    // for a past timestamp: cached external decks never refreshed.
     if (
-      cached.age >= Date.now() + this.config.checkAfter &&
+      cached.age + this.config.checkAfter <= Date.now() &&
       cached.cached.tag !== undefined
     ) {
       return (await source.getTag()) !== cached.cached.tag;

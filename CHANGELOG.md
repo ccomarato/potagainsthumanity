@@ -6,6 +6,8 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+- **Groundwork for a database backend.** The PostgreSQL store was repaired and optimized — lobby summaries, a lost-update race, deck caching, connection robustness, and TLS support for managed Postgres — but it is not enabled; games still run in memory exactly as before. External decks also cache and refresh correctly now.
+
 ## v0.5.6 — 2026-12-17
 
 - **Virtual players play their personalities.** They read the Black Card and pick White Cards that actually fit, flavored by who they are — the Pope leans sacred, Dave Mustaine leans aggression, Paul Stanley leans showmanship, Lou Rawls leans romance. They judge the same way, hold a small grudge against whoever keeps winning, and react to the actual winning card.

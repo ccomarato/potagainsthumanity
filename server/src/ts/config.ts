@@ -80,6 +80,13 @@ export interface PostgreSqlConnection {
   database?: string;
   password?: string;
   keepAlive?: boolean;
+  /**
+   * TLS for the connection. Managed Postgres (Azure Database for
+   * PostgreSQL, Neon) requires it; without this option those services
+   * cannot be used at all. `true` verifies against the system CA bundle;
+   * an object is passed through to the pg driver.
+   */
+  ssl?: boolean | { rejectUnauthorized?: boolean; ca?: string };
 }
 
 interface StorageBase<D extends Duration> {

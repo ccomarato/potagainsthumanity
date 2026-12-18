@@ -75,6 +75,29 @@ class To0 extends Postgres.Upgrade<undefined, 0> {
   }
 }
 
+class To2 extends Postgres.Upgrade<1, 2> {
+  public readonly to = 2;
+
+  public async apply(client: Pg.PoolClient): Promise<2> {
+    // summaries had no uniqueness constraint, so every cacheSummary
+    // appended another row and reads picked an arbitrary one. Keep the
+    // newest row per deck, then enforce one row per deck so summaries
+    // can be upserted.
+    await client.query(`
+      DELETE FROM mdcache.summaries a
+      USING mdcache.summaries b
+      WHERE a.source = b.source AND a.deck = b.deck
+        AND (a.updated < b.updated
+             OR (a.updated = b.updated AND a.ctid < b.ctid));
+    `);
+    await client.query(
+      "CREATE UNIQUE INDEX IF NOT EXISTS summaries_source_deck_idx ON mdcache.summaries (source, deck);",
+    );
+    await client.query("UPDATE mdcache.meta SET version = $1;", [this.to]);
+    return this.to;
+  }
+}
+
 const upgrades: Postgres.Upgrades = (version) => {
   switch (version) {
     case undefined:
@@ -84,6 +107,9 @@ const upgrades: Postgres.Upgrades = (version) => {
       return new To1(version);
 
     case 1:
+      return new To2(version);
+
+    case 2:
       return undefined;
 
     default:
@@ -129,13 +155,22 @@ export class PostgresCache extends Cache.Cache {
         [source.id(), source.deckId()],
       );
       const details = summary.details;
+      // Eleven columns need eleven placeholders: this previously listed
+      // $1..$8 for eleven values, so caching a summary always errored.
+      // Upsert so re-caching replaces rather than appends a duplicate.
       await client.query(
         `
-          INSERT INTO mdcache.summaries 
-            (source, deck, name, url, author, language, translator, calls, responses, updated, tag) 
+          INSERT INTO mdcache.summaries
+            (source, deck, name, url, author, language, translator, calls, responses, updated, tag)
           VALUES (
-            $1, $2, $3, $4, $5, $6, $7, $8
-          );
+            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11
+          )
+          ON CONFLICT (source, deck) DO UPDATE SET
+            name = EXCLUDED.name, url = EXCLUDED.url,
+            author = EXCLUDED.author, language = EXCLUDED.language,
+            translator = EXCLUDED.translator, calls = EXCLUDED.calls,
+            responses = EXCLUDED.responses, updated = EXCLUDED.updated,
+            tag = EXCLUDED.tag;
         `,
         [
           source.id(),
@@ -168,28 +203,53 @@ export class PostgresCache extends Cache.Cache {
         [source.id(), source.deckId(), Date.now(), templates.tag],
       );
 
-      for (const call of templates.calls) {
+      // Replace, don't append: re-caching a deck previously duplicated
+      // every card, so the cached deck grew on each refresh.
+      await client.query(
+        "DELETE FROM mdcache.calls WHERE source = $1 AND deck = $2;",
+        [source.id(), source.deckId()],
+      );
+      await client.query(
+        "DELETE FROM mdcache.responses WHERE source = $1 AND deck = $2;",
+        [source.id(), source.deckId()],
+      );
+
+      // Batch inserts via unnest: one statement per card type instead of
+      // one round trip per card (hundreds for a full deck).
+      const calls = [...templates.calls];
+      if (calls.length > 0) {
         await client.query(
-          `
-            INSERT INTO mdcache.calls (source, deck, parts) VALUES (
-              $1, $2, $3
-            )
-          `,
-          [source.id(), source.deckId(), JSON.stringify(call.parts)],
+          `INSERT INTO mdcache.calls (source, deck, parts)
+           SELECT $1, $2, parts FROM unnest($3::jsonb[]) AS parts;`,
+          [
+            source.id(),
+            source.deckId(),
+            calls.map((call) => JSON.stringify(call.parts)),
+          ],
         );
       }
 
-      for (const response of templates.responses) {
+      const responses = [...templates.responses];
+      for (const response of responses) {
         if (Card.isCustom(response)) {
           throw Error("Can't have blank cards in a cached deck.");
         }
+      }
+      if (responses.length > 0) {
         await client.query(
-          `
-            INSERT INTO mdcache.responses (source, deck, text) VALUES (
-              $1, $2, $3
-            )
-          `,
-          [source.id(), source.deckId(), response.text],
+          `INSERT INTO mdcache.responses (source, deck, text)
+           SELECT $1, $2, text FROM unnest($3::text[]) AS text;`,
+          [
+            source.id(),
+            source.deckId(),
+            // Styled-segment text is stored JSON-encoded so it survives
+            // the TEXT column instead of being coerced/lost.
+            responses.map((response) =>
+              typeof response.text === "string"
+                ? response.text
+                : JSON.stringify(response.text),
+            ),
+          ],
         );
       }
     });
@@ -201,7 +261,7 @@ export class PostgresCache extends Cache.Cache {
     return await this.pg.withClient(async (client) => {
       const result = await client.query(
         `
-          SELECT name, url, author, language, translator, calls, responses, updated 
+          SELECT name, url, author, language, translator, calls, responses, updated, tag
           FROM mdcache.summaries WHERE source = $1 AND deck = $2
         `,
         [source.id(), source.deckId()],
@@ -219,8 +279,10 @@ export class PostgresCache extends Cache.Cache {
             },
             calls: row["calls"],
             responses: row["responses"],
+            // Without the tag the freshness check can never run.
+            tag: nullToUndefined(row["tag"]),
           },
-          age: row["updated"],
+          age: Number(row["updated"]),
         };
       } else {
         return undefined;
@@ -238,7 +300,10 @@ export class PostgresCache extends Cache.Cache {
         `,
         [source.id(), source.deckId()],
       );
-      if (about.rowCount > 0 && about.rows[0]["cards_updated"] !== undefined) {
+      // pg returns NULL, not undefined: a deck row created by
+      // cacheSummary (cards never cached) previously passed this check
+      // and returned an empty deck instead of a cache miss.
+      if (about.rowCount > 0 && about.rows[0]["cards_updated"] != null) {
         const calls = new Set<Card.Call>();
         const responses = new Set<Card.Response>();
 
@@ -265,10 +330,11 @@ export class PostgresCache extends Cache.Cache {
         );
 
         for (const r of responsesResult.rows) {
+          const raw: string = r["text"];
           responses.add({
             id: uuid.v4(),
             source: source.source,
-            text: r["text"],
+            text: raw.startsWith("[") ? JSON.parse(raw) : raw,
           });
         }
 
@@ -279,7 +345,7 @@ export class PostgresCache extends Cache.Cache {
             responses,
             tag: aboutRow["cards_tag"],
           },
-          age: aboutRow["cards_updated"],
+          age: Number(aboutRow["cards_updated"]),
         };
       } else {
         return undefined;
