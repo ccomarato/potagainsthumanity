@@ -786,14 +786,14 @@ export const reactionFor = (
 };
 
 /**
- * Roll a probability for a named virtual player. Pope Leo XIV is
- * chattier than the rest - he has all of scripture and two hundred
- * pope facts to get through. Dave Mustaine is saltier than most.
+ * Roll a probability for a named virtual player. Pope Leo XIV is a
+ * little chattier than the rest - he has all of scripture and two
+ * hundred pope facts to get through. Dave Mustaine is saltier than most.
  */
 export const chanceFor = (name: string, probability: number): boolean =>
   chance(
     name === "Pope Leo XIV"
-      ? Math.min(0.9, probability * 2.5)
+      ? Math.min(0.9, probability * 1.4)
       : name === "Dave Mustaine"
       ? Math.min(0.9, probability * 2)
       : probability,

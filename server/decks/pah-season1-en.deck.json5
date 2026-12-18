@@ -588,7 +588,7 @@
       ["How did I lose my eye? Well, let's just say that ", {}, " was involved."],
     ],
     [
-      ["Coming to Broadway this season, ", {}, ": The Musical."],
+      ["Coming to Broadway this season, ", {transform: "Capitalize"}, {text: ": The Musical", style: "Em"}, "."],
     ],
     [
       ["After I die, I want to be remembered for ", {}, "."],

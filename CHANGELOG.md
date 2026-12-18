@@ -6,11 +6,18 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+- **Virtual players capitalize a quoted card that starts their sentence.**
+
+- **Pope Leo XIV talks a little less.** He is still chattier than most virtual players, just not by as much.
+
+- **See who Bushwicked without scrolling.** A notice at the top of the game screen names the player and the card, and names now sit above the cards in the Bushwicked panel.
+
 - **The Crackdown always costs one Boner Point.** The cost setting is gone.
 
 - **Virtual players talk on their own.** While a game is running, a virtual player will drop one of their general lines in the chat every so often, unprompted.
 - **Name a virtual player in chat and they answer.** Address one directly — by full name or first name — and they talk back. Virtual players naming each other counts too.
 - **Virtual players can answer each other.** When one virtual player talks after losing a round, another virtual player in the same game may fire back with a line of their own, once per game.
+- **Edits to cards in the Season 1 deck.**
 - **Edits to cards in the Season 2 and Season 3 decks.**
 
 ## v0.5.6 — 2026-12-17

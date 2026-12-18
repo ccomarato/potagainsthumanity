@@ -122,9 +122,9 @@ export const ambientTimeouts = (lobby: Lobby.Lobby): Timeout.After[] => {
   return [ambientAfter(chain, 30000, 60000)];
 };
 
-/** Talk-rate weight: Pope chattier, Dave saltier, as elsewhere. */
+/** Talk-rate weight: Pope a little chattier, Dave saltier, as elsewhere. */
 const ambientWeight = (name: string): number =>
-  name === "Pope Leo XIV" ? 2.5 : name === "Dave Mustaine" ? 2 : 1;
+  name === "Pope Leo XIV" ? 1.4 : name === "Dave Mustaine" ? 2 : 1;
 
 const handleAmbient = (
   chain: number,

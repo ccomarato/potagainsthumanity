@@ -316,30 +316,51 @@ export const reactionToWinningCard = (
     winningText.length > 48
       ? `${winningText.slice(0, 48).trimEnd()}…`
       : winningText;
+  // A quote that opens the sentence gets a capital first letter
+  // inside the quotes; mid-sentence quotes keep the card's casing.
+  const leadSnippet = capitalizeFirstLetter(snippet);
   const onTaste =
     taste !== undefined &&
     Object.keys(taste).some((theme) => themes.has(theme as Theme));
   if (onTaste) {
     return pickTemplate([
-      `“${snippet}”? Okay, that one’s in my wheelhouse. Respect.`,
+      `“${leadSnippet}”? Okay, that one’s in my wheelhouse. Respect.`,
       `I hate losing, but “${snippet}” is exactly my kind of card.`,
-      `“${snippet}” — that’s the card I wanted to play.`,
+      `“${leadSnippet}” — that’s the card I wanted to play.`,
     ]);
   }
   if (themes.has("sacred") && name === "Pope Leo XIV") {
-    return `“${snippet}”? I’ll allow it. This once.`;
+    return `“${leadSnippet}”? I’ll allow it. This once.`;
   }
   if (themes.has("filth")) {
     return pickTemplate([
-      `“${snippet}”? That’s disgusting. I love it.`,
+      `“${leadSnippet}”? That’s disgusting. I love it.`,
       `Of course “${snippet}” won. This table has no shame.`,
     ]);
   }
   if (themes.has("absurdity")) {
-    return `“${snippet}” makes no sense and that’s why it won.`;
+    return `“${leadSnippet}” makes no sense and that’s why it won.`;
   }
   return undefined;
 };
 
 const pickTemplate = (options: string[]): string =>
   options[Math.floor(Math.random() * options.length)] as string;
+
+/**
+ * Capitalize the first letter of quoted card text, skipping any
+ * leading punctuation (nested quotes, ellipses, italics markers).
+ * Already-capitalized, digit-led, and stylized (eBay-style) text
+ * is left as the card wrote it.
+ */
+const capitalizeFirstLetter = (text: string): string =>
+  text.replace(
+    /^([\s"'“”‘’«»‹›()[\]{}*_….]*)(\p{L})(\p{L})?/u,
+    (match, lead: string, first: string, second?: string) =>
+      second !== undefined &&
+      first === first.toLowerCase() &&
+      second === second.toUpperCase() &&
+      second !== second.toLowerCase()
+        ? match
+        : `${lead}${first.toUpperCase()}${second ?? ""}`,
+  );

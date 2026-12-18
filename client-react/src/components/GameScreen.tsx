@@ -222,6 +222,33 @@ export function GameScreen({
     previousScoreLimit.current = scoreLimit;
   }, [sync, scoreLimit]);
 
+  // Surface each new Bushwick at the top of the screen so nobody
+  // has to scroll down to the Bushwicked panel to see who did it.
+  const discards = sync?.discards ?? [];
+  const seenDiscards = useRef<number | null>(null);
+  const [bushwickNotice, setBushwickNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (seenDiscards.current === null) {
+      seenDiscards.current = discards.length;
+      return;
+    }
+    if (discards.length <= seenDiscards.current) {
+      seenDiscards.current = discards.length;
+      return;
+    }
+    seenDiscards.current = discards.length;
+    const latest = discards[discards.length - 1];
+    if (!latest || latest.player === myUid) return;
+    const name = sync?.state.users[latest.player]?.name ?? latest.player;
+    const text = plainCardText(latest.card.text);
+    setBushwickNotice(
+      text ? `${name} Bushwicked: “${text}”` : `${name} Bushwicked a card.`,
+    );
+    const timer = window.setTimeout(() => setBushwickNotice(null), 12000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [discards.length]);
+
   // Every new game session starts with sound on, whatever the last
   // session's toggle was set to.
   useEffect(() => {
@@ -451,6 +478,20 @@ export function GameScreen({
         </div>
       ) : null}
 
+      {bushwickNotice ? (
+        <div role="status" className="flex items-center gap-2 rounded-2xl border border-purple-300/50 bg-purple-900/90 px-4 py-2.5 text-sm font-bold text-purple-50 shadow-lg">
+          <span className="min-w-0 flex-1">{bushwickNotice}</span>
+          <button
+            type="button"
+            aria-label="Dismiss Bushwick notice"
+            onClick={() => setBushwickNotice(null)}
+            className="shrink-0 rounded-full px-2 py-0.5 font-black text-purple-300 hover:bg-purple-800"
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
+
       {lastError ? (
         <div role="alert" className="rounded-2xl border border-red-400/60 bg-red-950/80 px-4 py-3 text-sm font-bold text-red-100 shadow-lg">
           {lastError}
@@ -484,30 +525,27 @@ export function GameScreen({
         />
       ) : null}
 
-      {sync ? (
-        <ChatPanel messages={chatMessages} myUid={myUid} send={send} />
-      ) : null}
-
         {(sync?.discards?.length ?? 0) > 0 && !sync?.state.game?.winner ? (
           <details
             className="scroll-mt-4 rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200"
             onToggle={(e) => {
-              // Expanding pushes the discarder's name below the
-              // fold; scroll the whole panel into view so the card
-              // and who Bushwicked it are visible together.
+              // Names sit above the cards now; scroll the panel
+              // header to the top so names are the first thing seen.
               if (e.currentTarget.open) {
                 const panel = e.currentTarget;
-                // Wait a frame for the expanded layout, then scroll
-                // so the bottom of the panel — the discarders'
-                // names under the cards — is on screen.
                 window.requestAnimationFrame(() => {
-                  panel.scrollIntoView({ behavior: "smooth", block: "end" });
+                  panel.scrollIntoView({ behavior: "smooth", block: "start" });
                 });
               }
             }}
           >
             <summary className="cursor-pointer font-black text-purple-100">
               Bushwicked cards ({sync?.discards?.length ?? 0})
+              {sync?.discards?.length ? (
+                <span className="font-bold text-yellow-300">
+                  {" "}— latest: {sync.state.users[sync.discards[sync.discards.length - 1].player]?.name ?? sync.discards[sync.discards.length - 1].player}
+                </span>
+              ) : null}
             </summary>
             <div className="mt-2 flex snap-x gap-3 overflow-x-auto px-1 pb-1 pt-1">
               {[...(sync?.discards ?? [])].reverse().map((discard, index) => (
@@ -515,15 +553,19 @@ export function GameScreen({
                   key={`${discard.card.id}-${index}`}
                   className="w-[38%] min-w-[128px] max-w-[160px] shrink-0 snap-start sm:w-40"
                 >
-                  <ResponseCardView card={discard.card} disabled compact />
-                  <p className="mt-1.5 text-center text-sm font-black text-yellow-300">
+                  <p className="mb-1.5 text-center text-sm font-black text-yellow-300">
                     {sync?.state.users[discard.player]?.name ?? discard.player}
                   </p>
+                  <ResponseCardView card={discard.card} disabled compact />
                 </div>
               ))}
             </div>
           </details>
         ) : null}
+
+      {sync ? (
+        <ChatPanel messages={chatMessages} myUid={myUid} send={send} />
+      ) : null}
 
         {(sync?.state.game?.history ?? []).length > 0 ? (
           <details className="rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200">
