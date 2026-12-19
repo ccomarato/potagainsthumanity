@@ -75,7 +75,7 @@
     "eslint-plugin-simple-import-sort": "^7.0.0",
     "nodemon": "^3.1.14",
     "prettier": "2.6.2",
-    "typescript": "^5.4.2"
+    "typescript": "^7.0.2"
   },
   "nodemonConfig": {
     "ext": "ts,js,json,json5",
