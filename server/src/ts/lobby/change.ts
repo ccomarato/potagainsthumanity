@@ -1,6 +1,7 @@
 import { GameStateError } from "../errors/game-state-error.js";
 import * as Event from "../event.js";
 import * as ErrorEncountered from "../events/lobby-event/error-encountered.js";
+import * as ContentDatabase from "../database/database.js";
 import type { Lobby } from "../lobby.js";
 import type { ServerState } from "../server-state.js";
 import type { Task } from "../task.js";
@@ -144,8 +145,16 @@ export async function applyAndReturn<T>(
     const [tasks, returnValue] = await server.store.writeAndReturn(
       gameCode,
       (lobby) => {
+        const before =
+          server.database === undefined
+            ? undefined
+            : ContentDatabase.snapshot(lobby);
         const { change, returnValue } = handler(lobby);
         const result = internalApply(server, gameCode, lobby, change);
+        if (before !== undefined && server.database !== undefined) {
+          // Fire-and-forget game logging; never blocks gameplay.
+          server.database.observe(gameCode, before, result.lobby ?? lobby);
+        }
         if (result.events !== undefined) {
           Event.send(
             server.socketManager,

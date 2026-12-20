@@ -26,7 +26,8 @@
     "generate-secret": "npm run prestart && node dist/secret.js",
     "docker:build": "USER_ID=$(id -u ${USER}) GROUP_ID=$(id -g ${USER}) docker compose -f ../develop-compose.yaml run --rm server run build",
     "docker:generate-secret": "USER_ID=$(id -u ${USER}) GROUP_ID=$(id -g ${USER}) docker compose -f ../develop-compose.yaml run --rm server run generate-secret",
-    "docker:dev": "USER_ID=$(id -u ${USER}) GROUP_ID=$(id -g ${USER}) docker compose -f ../develop-compose.yaml up --build --no-log-prefix server"
+    "docker:dev": "USER_ID=$(id -u ${USER}) GROUP_ID=$(id -g ${USER}) docker compose -f ../develop-compose.yaml up --build --no-log-prefix server",
+    "seed-content": "npm run build && node dist/database/seed-cli.js"
   },
   "files": [
     "dist/*",

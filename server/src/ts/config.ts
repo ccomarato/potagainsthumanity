@@ -29,6 +29,15 @@ export interface Config<D extends Duration> extends EnvironmentalConfig {
   tasks: Tasks<D>;
   storage: BaseStorage<D>;
   cache: BaseCache<D>;
+  /**
+   * Optional content/logging database. When absent (the live
+   * default), nothing changes: games run from the configured
+   * storage and no content is seeded or logged. When present,
+   * content is seeded into PostgreSQL, game starts/joins/ends
+   * are logged there fire-and-forget, and the read-only content
+   * API is served if an admin token is also set.
+   */
+  database?: DatabaseConfig;
   defaults: LobbyConfig.Defaults;
   adverts?: Adverts;
 }
@@ -87,6 +96,19 @@ export interface PostgreSqlConnection {
    * an object is passed through to the pg driver.
    */
   ssl?: boolean | { rejectUnauthorized?: boolean; ca?: string };
+}
+
+export interface DatabaseConfig {
+  connection: PostgreSqlConnection & { connectionString?: string };
+  /**
+   * Token required by the read-only /api/content and /api/log
+   * endpoints. Without it those endpoints are not served at all.
+   * Prefer the MD_DATABASE_ADMIN_TOKEN environment variable over
+   * putting a real token in this file.
+   */
+  adminToken?: string;
+  /** Seed/sync content from the repo files on server start. */
+  seedOnStart?: boolean;
 }
 
 interface StorageBase<D extends Duration> {
@@ -185,6 +207,22 @@ const parseSources = (sources: BaseSources<UnparsedDuration>): Sources => ({
 });
 
 export const pullFromEnvironment = (config: Parsed): Parsed => {
+  // Content/logging database can be enabled purely from the
+  // environment (e.g. Container App secrets), with no config file
+  // change: a connection string turns it on, a token enables the
+  // read-only API.
+  const connectionString = process.env["MD_DATABASE_CONNECTION_STRING"];
+  if (connectionString !== undefined) {
+    config.database = {
+      seedOnStart: true,
+      ...config.database,
+      connection: { ...config.database?.connection, connectionString },
+    };
+  }
+  const adminToken = process.env["MD_DATABASE_ADMIN_TOKEN"];
+  if (adminToken !== undefined && config.database !== undefined) {
+    config.database.adminToken = adminToken;
+  }
   for (const name of environmental) {
     const envName = `MD_${name
       .split(/(?=[A-Z])/)

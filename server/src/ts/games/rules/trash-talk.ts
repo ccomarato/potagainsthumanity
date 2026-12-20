@@ -802,3 +802,18 @@ export const chanceFor = (name: string, probability: number): boolean =>
 /** Roll a probability, e.g. chance(0.35) is true 35% of the time. */
 export const chance = (probability: number): boolean =>
   Math.random() < probability;
+
+/**
+ * Content snapshot for seeding the content database. The game
+ * itself still reads the constants above; this only exposes them.
+ */
+export const contentSnapshot = () => ({
+  players,
+  pools,
+  rareLoseRound,
+  rareWinRound,
+  reactions,
+  talkRates: { "Pope Leo XIV": 1.4, "Dave Mustaine": 2 } as {
+    [name: string]: number;
+  },
+});

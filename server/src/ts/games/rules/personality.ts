@@ -364,3 +364,6 @@ const capitalizeFirstLetter = (text: string): string =>
         ? match
         : `${lead}${first.toUpperCase()}${second ?? ""}`,
   );
+
+/** Content snapshot for seeding the content database. */
+export const contentSnapshot = () => ({ themeWords, tastes });

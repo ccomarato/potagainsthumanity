@@ -17,6 +17,7 @@ import * as RegisterUser from "./action/initial/register-user.js";
 import * as TrashTalk from "./games/rules/trash-talk.js";
 import * as AiAct from "./timeout/ai-act.js";
 import * as ServerConfig from "./config.js";
+import * as ContentApi from "./database/api.js";
 import { MassiveDecksError } from "./errors.js";
 import { InvalidLobbyPasswordError } from "./errors/authentication.js";
 import { UsernameAlreadyInUseError } from "./errors/registration.js";
@@ -82,6 +83,15 @@ async function main(): Promise<void> {
       winstonInstance: Logging.logger,
     }),
   );
+
+  // Read-only content/game-log API: only exists when a database
+  // and an admin token are configured; otherwise these paths 404.
+  if (
+    state.database !== undefined &&
+    config.database?.adminToken !== undefined
+  ) {
+    app.use("/api", ContentApi.router(state.database, config.database.adminToken));
+  }
 
   app.get("/api/version", async (req, res) => res.json(config.version));
 

@@ -188,6 +188,30 @@
     checkAfter: "PT5M",
   },
 
+  // Optional content/logging database (PostgreSQL). Absent (the
+  // default) means: games run exactly as configured above, no
+  // content is seeded, nothing is logged, and the read-only
+  // /api/content + /api/log endpoints do not exist. When present,
+  // content (decks, virtual players/lines, Pope facts, game
+  // names) is seeded into the database and every game started is
+  // logged there, while gameplay still runs from storage above.
+  // Can also be enabled purely from the environment with
+  // MD_DATABASE_CONNECTION_STRING and MD_DATABASE_ADMIN_TOKEN.
+  // database: {
+  //   connection: {
+  //     host: "postgres",
+  //     port: 5432,
+  //     user: "potagainsthumanity",
+  //     database: "potagainsthumanity",
+  //     password: "potagainsthumanity",
+  //     // ssl: true, // Managed Postgres (Azure, Neon) requires TLS.
+  //   },
+  //   // Enables the token-protected read-only content/log API.
+  //   // Prefer MD_DATABASE_ADMIN_TOKEN over a token in this file.
+  //   // adminToken: "change-me",
+  //   seedOnStart: true,
+  // },
+
   // Show additional content to users of the application. These are not adverts
   // you can buy, just related projects to Massive Decks.
   adverts: {

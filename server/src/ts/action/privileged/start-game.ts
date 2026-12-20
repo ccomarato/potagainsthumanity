@@ -19,16 +19,25 @@ class StartGameActions extends Actions.Implementation<
 > {
   protected readonly name = "StartGame";
 
-  protected handle: Handler.Custom<StartGame, Lobby.Lobby> = (auth, lobby) =>
+  protected handle: Handler.Custom<StartGame, Lobby.Lobby> = (
+    auth,
+    lobby,
+    _action,
+    server,
+  ) => {
+    // Remember who pressed Start for the game log; the game
+    // itself materializes later in the task.
+    server.database?.noteStartIntent(auth.gc, lobby.users[auth.uid]?.name);
     // We do validation in the task.
-    ({
+    return {
       tasks: [
         new StartGameTask(
           auth.gc,
           lobby.config.decks.map((s) => s.source),
         ),
       ],
-    });
+    };
+  };
 }
 
 export const actions = new StartGameActions();

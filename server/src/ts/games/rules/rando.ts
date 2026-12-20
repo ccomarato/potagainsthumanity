@@ -19,6 +19,12 @@ export const max = 3;
  */
 export const aiName = "Retard In Boy’s Room";
 
+/** Lines a virtual player says the moment they join, by name. */
+export const joinGreetings: { [name: string]: string } = {
+  "Pope Leo XIV": "Time for Pope Stuff! \u{1F64C}\u{1F3FC}",
+  "Paul Stanley": "WOO! HOW YA DOIN’, PEOPLE!",
+};
+
 export const aiNames = new Set([
   "Mr. Rake Da Leaves",
   "Herb Bread",
@@ -140,10 +146,7 @@ function* add(
     userData.presence = "Joined";
     config.current.push(user);
     yield* events;
-    const greeting = {
-      "Pope Leo XIV": "Time for Pope Stuff! \u{1F64C}\u{1F3FC}",
-      "Paul Stanley": "WOO! HOW YA DOIN’, PEOPLE!",
-    }[userData.name];
+    const greeting = joinGreetings[userData.name];
     if (greeting !== undefined) {
       const message = ChatMessage.of(user, userData.name, greeting);
       inLobby.chat = [...(inLobby.chat ?? []), message].slice(-100);
