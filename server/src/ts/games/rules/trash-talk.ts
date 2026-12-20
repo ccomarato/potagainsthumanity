@@ -435,7 +435,7 @@ const players: { [name: string]: PlayerLines } = {
       "Here I am. Here we are. We are one.",
       "The carnival has just begun.",
       "If you’re ready for a wild ride, let me hear you say YEAH!",
-      "WEAR YOUR MASK! Don’t listen to conspiracy theorists or graduates of The Internet University Of Medicine.",
+      "WEAR YOUR MASK! Don’t listen to conspiracy theorists or graduates of The Internet University of Medicine.",
       "To all the junior doctors and experts out there: Thank you for your COVID insight and advice!",
       "If you’re so concerned with a loss of your freedom, why do you stop at red lights? Don’t let the government control you!! Drive right through!!! PUT YOUR MASK ON.",
       "If there was a CHANCE of saving lives by wearing a mask… WHY WOULDN’T YOU?",

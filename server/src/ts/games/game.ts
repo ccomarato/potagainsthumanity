@@ -510,7 +510,7 @@ export class Game {
           if (!first) {
             additionallyByPlayer.set(id, { drawn });
           }
-          playerState.hand.push(...drawn);
+          playerState.hand.unshift(...drawn);
         }
       }
     }

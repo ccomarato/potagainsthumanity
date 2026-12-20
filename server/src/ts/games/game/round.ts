@@ -390,7 +390,7 @@ export class Revealing extends Base<"Revealing"> implements Timed {
           drawn,
           played: play.id,
         });
-        player.hand.push(...drawn);
+        player.hand.unshift(...drawn);
       }
     }
     return newCardsAndPlayedByPlayer;

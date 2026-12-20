@@ -6,11 +6,12 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
-- **Nicardo Joñez has a new line** for winning a round or the game: “Not quite. Not quite.”
-- **Content database and game logging groundwork.** When a PostgreSQL database is configured, all game content (decks with episode numbers, virtual players and their lines, Pope facts, random game names) is seeded into it, every game started is logged there (who started it, when, configuration and rules, who joined, winner), and a token-protected read-only API can answer questions about the content and the log. Not enabled yet: with no database configured, games run in memory exactly as before.
-
 ## v0.6.0 — 2026-12-19
 
+- **Newly drawn White Cards go to the front of your hand**, so you see them without scrolling — round refills, extra draws, and Bushwick replacements.
+- **More random game name parts:** “Fully Engorged” and “Throbbing” adjectives; “Discharge” and “Secretions” nouns.
+- **Nicardo Joñez has a new line** for winning a round or the game: “Not quite. Not quite.”
+- **Content database and game logging groundwork.** When a PostgreSQL database is configured, all game content (decks with episode numbers, virtual players and their lines, Pope facts, random game names) is seeded into it, every game started is logged there (who started it, when, configuration and rules, who joined, winner), and a token-protected read-only API can answer questions about the content and the log. Not enabled yet: with no database configured, games run in memory exactly as before.
 - **Two new random game name adjectives:** “Impoverished” and “Broke Ass.”
 - **Groundwork for a database backend.** The PostgreSQL store was repaired and optimized — lobby summaries, a lost-update race, deck caching, connection robustness, and TLS support for managed Postgres — but it is not enabled; games still run in memory exactly as before. External decks also cache and refresh correctly now.
 

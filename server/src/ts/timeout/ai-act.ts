@@ -702,7 +702,7 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
         const card = pick(player.hand);
         player.hand = player.hand.filter((c) => c.id !== card.id);
         const [replacement] = game.decks.responses.replace(card);
-        player.hand.push(replacement);
+        player.hand.unshift(replacement);
         return {
           lobby,
           events: [

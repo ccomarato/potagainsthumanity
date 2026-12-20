@@ -43,7 +43,7 @@ class DiscardActions extends Actions.Implementation<
     }
     player.hand = player.hand.filter((c) => c.id !== action.card);
     const [replacement] = lobby.game.decks.responses.replace(card);
-    player.hand.push(replacement);
+    player.hand.unshift(replacement);
     const events = Util.asOptionalIterable(
       Event.playerSpecificAddition(CardDiscarded.of(id, card), (to) =>
         id === to ? { replacement } : {},
