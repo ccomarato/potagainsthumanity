@@ -6,6 +6,7 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+- **Nicardo Joñez has a new line** for winning a round or the game: “Not quite. Not quite.”
 - **Content database and game logging groundwork.** When a PostgreSQL database is configured, all game content (decks with episode numbers, virtual players and their lines, Pope facts, random game names) is seeded into it, every game started is logged there (who started it, when, configuration and rules, who joined, winner), and a token-protected read-only API can answer questions about the content and the log. Not enabled yet: with no database configured, games run in memory exactly as before.
 
 ## v0.6.0 — 2026-12-19

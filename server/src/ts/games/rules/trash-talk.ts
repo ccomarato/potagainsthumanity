@@ -287,9 +287,12 @@ const players: { [name: string]: PlayerLines } = {
   },
   "Nicardo Joñez": {
     general: ["Nicardo Joñez, number one with a bullet."],
-    winRound: ["Order up: one Boner Point, extra Joñez."],
+    winRound: [
+      "Order up: one Boner Point, extra Joñez.",
+      "Not quite. Not quite.",
+    ],
     loseRound: [],
-    winGame: [],
+    winGame: ["Not quite. Not quite."],
     loseGame: [],
   },
   "The Big Thropper": {
