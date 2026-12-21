@@ -696,10 +696,11 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
       // Occasionally Bushwick a card before playing, like a human
       // would: publicly discard a random White Card and draw a
       // replacement, then come back to submit a moment later.
+      // Kept rare: at 15% a table of virtuals Bushwicked constantly.
       if (
         game.rules.houseRules.neverHaveIEver !== undefined &&
         player.hand.length > 0 &&
-        Math.random() < 0.15
+        Math.random() < 0.05
       ) {
         const card = pick(player.hand);
         player.hand = player.hand.filter((c) => c.id !== card.id);
