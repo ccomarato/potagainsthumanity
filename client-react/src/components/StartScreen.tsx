@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { checkAlive, createGame, getVersion, joinGame, listGames } from "../api";
 import { loadSavedSession } from "../session";
 import { randomGameName } from "../randomGameName";
 import type { GameSummary } from "../types";
+import { ErrorBanner, FieldError } from "./GameMessage";
 
 export interface Session {
   gameCode: string;
@@ -52,9 +53,13 @@ const START_TABS: { id: StartTab; label: string }[] = [
   { id: "about", label: "About" },
 ];
 
-function inputClass(extra = ""): string {
-  return `w-full rounded-xl border border-purple-700 bg-purple-950/60 px-3 py-2 text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none ${extra}`;
+function inputClass(extra = "", invalid = false): string {
+  return `w-full rounded-xl border ${
+    invalid ? "border-red-500" : "border-purple-700"
+  } bg-purple-950/60 px-3 py-2 text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none ${extra}`;
 }
+
+type FieldErrors = { [field: string]: string };
 
 /**
  * Branded card pair for the create-game page: a black call card reading
@@ -174,6 +179,31 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
   const [gamesError, setGamesError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const fieldRefs = useRef<{ [field: string]: HTMLInputElement | null }>({});
+
+  const clearFieldError = (field: string) =>
+    setFieldErrors((prev) => {
+      if (!(field in prev)) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+
+  /** Validate required fields our way, not the browser's bubble. */
+  const validate = (fields: [string, string, string][]): boolean => {
+    const errors: FieldErrors = {};
+    for (const [field, value, message] of fields) {
+      if (!value.trim()) errors[field] = message;
+    }
+    setFieldErrors(errors);
+    const first = Object.keys(errors)[0];
+    if (first) {
+      fieldRefs.current[first]?.focus();
+      return false;
+    }
+    return true;
+  };
   const [savedSession, setSavedSession] = useState<Session | null>(null);
 
   const [createGameName, setCreateGameName] = useState(() => randomGameName());
@@ -225,6 +255,14 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
 
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
+    if (
+      !validate([
+        ["createGameName", createGameName, "Please fill out this field."],
+        ["createPlayerName", createPlayerName, "Please fill out this field."],
+      ])
+    ) {
+      return;
+    }
     setError(null);
     setBusy(true);
     try {
@@ -248,6 +286,14 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
 
   async function handleJoin(e: FormEvent) {
     e.preventDefault();
+    if (
+      !validate([
+        ["joinCode", joinCode, "Please fill out this field."],
+        ["joinPlayerName", joinPlayerName, "Please fill out this field."],
+      ])
+    ) {
+      return;
+    }
     setError(null);
     setBusy(true);
     try {
@@ -265,8 +311,15 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
   }
 
   async function handleJoinListed(game: GameSummary) {
-    if (!joinPlayerName.trim()) {
-      setError("Enter your name above first, then pick a game to join.");
+    if (
+      !validate([
+        [
+          "findPlayerName",
+          joinPlayerName,
+          "Enter your name first, then pick a game to join.",
+        ],
+      ])
+    ) {
       return;
     }
     setError(null);
@@ -287,11 +340,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
         <CardHero />
       </header>
 
-      {error ? (
-        <div role="alert" className="rounded-xl border border-red-400/60 bg-red-950/60 px-4 py-3 text-sm text-red-200">
-          {error}
-        </div>
-      ) : null}
+      {error ? <ErrorBanner messages={[error]} /> : null}
 
       {savedSession ? (
         <button
@@ -328,30 +377,42 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
             <h2 className="text-lg font-bold text-white">Create a game</h2>
             <InstallAppButton />
           </div>
-          <form onSubmit={handleCreate} className="flex flex-col gap-3">
+          <form onSubmit={handleCreate} noValidate className="flex flex-col gap-3">
             <label className="block">
               <span className="mb-1 block text-sm text-purple-200">Game name</span>
               <input
-                className={inputClass()}
+                ref={(el) => {
+                  fieldRefs.current["createGameName"] = el;
+                }}
+                className={inputClass("", Boolean(fieldErrors["createGameName"]))}
                 value={createGameName}
-                onChange={(e) => setCreateGameName(e.target.value)}
+                onChange={(e) => {
+                  setCreateGameName(e.target.value);
+                  clearFieldError("createGameName");
+                }}
                 placeholder="Give it a ridiculous name"
-                required
-                minLength={1}
+                aria-invalid={Boolean(fieldErrors["createGameName"])}
                 maxLength={100}
               />
+              <FieldError message={fieldErrors["createGameName"] ?? null} />
             </label>
             <label className="block">
               <span className="mb-1 block text-sm text-purple-200">Your name</span>
               <input
-                className={inputClass()}
+                ref={(el) => {
+                  fieldRefs.current["createPlayerName"] = el;
+                }}
+                className={inputClass("", Boolean(fieldErrors["createPlayerName"]))}
                 value={createPlayerName}
-                onChange={(e) => setCreatePlayerName(e.target.value)}
+                onChange={(e) => {
+                  setCreatePlayerName(e.target.value);
+                  clearFieldError("createPlayerName");
+                }}
                 placeholder={`e.g. ${exampleName}`}
-                required
-                minLength={1}
+                aria-invalid={Boolean(fieldErrors["createPlayerName"])}
                 maxLength={100}
               />
+              <FieldError message={fieldErrors["createPlayerName"] ?? null} />
             </label>
             <label className="flex items-start gap-2 text-sm text-purple-200">
               <input
@@ -386,28 +447,41 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
       {activeTab === "join" ? (
         <section className="rounded-2xl bg-purple-900/50 p-5 shadow-lg">
           <h2 className="mb-3 text-lg font-bold text-white">Join a game</h2>
-          <form onSubmit={handleJoin} className="flex flex-col gap-3">
+          <form onSubmit={handleJoin} noValidate className="flex flex-col gap-3">
             <label className="block">
               <span className="mb-1 block text-sm text-purple-200">Game code</span>
               <input
-                className={inputClass("uppercase")}
+                ref={(el) => {
+                  fieldRefs.current["joinCode"] = el;
+                }}
+                className={inputClass("uppercase", Boolean(fieldErrors["joinCode"]))}
                 value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value)}
+                onChange={(e) => {
+                  setJoinCode(e.target.value);
+                  clearFieldError("joinCode");
+                }}
                 placeholder="e.g. AB12CD"
-                required
+                aria-invalid={Boolean(fieldErrors["joinCode"])}
               />
+              <FieldError message={fieldErrors["joinCode"] ?? null} />
             </label>
             <label className="block">
               <span className="mb-1 block text-sm text-purple-200">Your name</span>
               <input
-                className={inputClass()}
+                ref={(el) => {
+                  fieldRefs.current["joinPlayerName"] = el;
+                }}
+                className={inputClass("", Boolean(fieldErrors["joinPlayerName"]))}
                 value={joinPlayerName}
-                onChange={(e) => setJoinPlayerName(e.target.value)}
+                onChange={(e) => {
+                  setJoinPlayerName(e.target.value);
+                  clearFieldError("joinPlayerName");
+                }}
                 placeholder="Must be unique in the game"
-                required
-                minLength={1}
+                aria-invalid={Boolean(fieldErrors["joinPlayerName"])}
                 maxLength={100}
               />
+              <FieldError message={fieldErrors["joinPlayerName"] ?? null} />
             </label>
             <div className="block">
               <button
@@ -458,16 +532,23 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
           <label className="mb-3 block">
             <span className="mb-1 block text-sm text-purple-200">Your name</span>
             <input
-              className={inputClass()}
+              ref={(el) => {
+                fieldRefs.current["findPlayerName"] = el;
+              }}
+              className={inputClass("", Boolean(fieldErrors["findPlayerName"]))}
               value={joinPlayerName}
-              onChange={(e) => setJoinPlayerName(e.target.value)}
+              onChange={(e) => {
+                setJoinPlayerName(e.target.value);
+                clearFieldError("findPlayerName");
+              }}
               placeholder="Enter your name, then pick a game below"
-              minLength={1}
+              aria-invalid={Boolean(fieldErrors["findPlayerName"])}
               maxLength={100}
             />
+            <FieldError message={fieldErrors["findPlayerName"] ?? null} />
           </label>
           {gamesError ? (
-            <p className="text-sm text-red-300">{gamesError}</p>
+            <ErrorBanner messages={[gamesError]} />
           ) : games.length === 0 ? (
             <p className="text-sm text-purple-300">
               No public games right now — create one on the New tab.

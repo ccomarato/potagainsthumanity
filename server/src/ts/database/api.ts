@@ -97,6 +97,8 @@ export const router = (
         "personality_themes",
         "game_log",
         "game_log_players",
+        "custom_black_cards",
+        "custom_white_cards",
       ];
       const counts: { [table: string]: number } = {};
       for (const table of tables) {
@@ -361,6 +363,46 @@ export const router = (
       );
       return { ...games[0], players };
     }),
+  );
+
+  const customCards =
+    (table: string, textColumn: string) =>
+    async (req: Request): Promise<unknown> => {
+      const where: string[] = [];
+      const values: unknown[] = [];
+      const createdBy = text(req, "createdBy");
+      if (createdBy !== undefined) {
+        values.push(createdBy);
+        where.push(`created_by = $${values.length}`);
+      }
+      const q = text(req, "q");
+      if (q !== undefined) {
+        values.push(`%${q}%`);
+        where.push(`${textColumn} ILIKE $${values.length}`);
+      }
+      const since = text(req, "since");
+      if (since !== undefined) {
+        values.push(since);
+        where.push(`created_at >= $${values.length}`);
+      }
+      values.push(limitOf(req), offsetOf(req));
+      return database.query(
+        `SELECT * FROM ${SCHEMA}.${table}
+         ${where.length > 0 ? `WHERE ${where.join(" AND ")}` : ""}
+         ORDER BY created_at DESC, id DESC
+         LIMIT $${values.length - 1} OFFSET $${values.length};`,
+        values,
+      );
+    };
+
+  api.get(
+    "/log/custom-black-cards",
+    handle(customCards("custom_black_cards", "prompt_text")),
+  );
+
+  api.get(
+    "/log/custom-white-cards",
+    handle(customCards("custom_white_cards", "response_text")),
   );
 
   return api;

@@ -5,6 +5,7 @@ import { playSound, setSoundsMuted } from "../sound";
 import { useServerNow } from "../serverTime";
 import { CallCardView, slotCount } from "./CallCard";
 import { ConfigTabs } from "./ConfigTabs";
+import { ErrorBanner, useGameMessage } from "./GameMessage";
 import { StageTimer } from "./StageTimer";
 import type { Session } from "./StartScreen";
 import type {
@@ -187,6 +188,7 @@ export function GameScreen({
   const isOwner =
     sync && myUid ? sync.state.owner === myUid : session.isOwner;
   const [showSettings, setShowSettings] = useState<boolean | null>(null);
+  const { confirm, showCopyable } = useGameMessage();
   const [muted, setMuted] = useState(false);
   const [inviteCopied, setInviteCopied] = useState(false);
   const inviteUrl = `${window.location.origin}${window.location.pathname}?join=${encodeURIComponent(session.gameCode)}`;
@@ -196,7 +198,7 @@ export function GameScreen({
       setInviteCopied(true);
       window.setTimeout(() => setInviteCopied(false), 2000);
     } catch {
-      window.prompt("Copy this invite link:", inviteUrl);
+      await showCopyable("Copy this invite link:", inviteUrl);
     }
   };
   const scoreLimit = sync?.state.config.rules.scoreLimit ?? null;
@@ -295,13 +297,14 @@ export function GameScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sync, session, send]);
 
-  const handleLeave = () => {
+  const handleLeave = async () => {
     const gameOver = Boolean(sync?.state.game?.winner);
     if (
       !gameOver &&
-      !window.confirm(
+      !(await confirm(
         "Leave this game? You can rejoin with the same code and name to resume as your player.",
-      )
+        "Leave",
+      ))
     ) {
       return;
     }
@@ -392,11 +395,14 @@ export function GameScreen({
             {headerMyPlayer ? (
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   const nextPresence = headerMyPlayer.presence === "Away" ? "Active" : "Away";
                   if (
                     nextPresence === "Away" &&
-                    !window.confirm("Mark yourself away? The game will continue without you this round.")
+                    !(await confirm(
+                      "Mark yourself away? The game will continue without you this round.",
+                      "Mark away",
+                    ))
                   ) {
                     return;
                   }
@@ -410,12 +416,15 @@ export function GameScreen({
             <button
               type="button"
               disabled={Boolean(sync?.state.config.audienceMode && !headerPrivileged)}
-              onClick={() => {
+              onClick={async () => {
                 const nextRole = headerMe.role === "Player" ? "Spectator" : "Player";
                 if (
                   nextRole === "Spectator" &&
                   sync?.state.game &&
-                  !window.confirm("Spectate instead? You will leave the current game and lose your hand and score.")
+                  !(await confirm(
+                    "Spectate instead? You will leave the current game and lose your hand and score.",
+                    "Spectate",
+                  ))
                 ) {
                   return;
                 }
@@ -435,13 +444,18 @@ export function GameScreen({
             {headerPrivileged ? (
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   // Once the game is over, End game just leaves.
                   if (sync?.state.game?.winner) {
                     handleLeave();
                     return;
                   }
-                  if (window.confirm("End the game now? The current score leader will be declared the winner.")) {
+                  if (
+                    await confirm(
+                      "End the game now? The current score leader will be declared the winner.",
+                      "End game",
+                    )
+                  ) {
                     send({ action: "EndGame" });
                   }
                 }}
@@ -493,9 +507,7 @@ export function GameScreen({
       ) : null}
 
       {lastError ? (
-        <div role="alert" className="rounded-2xl border border-red-400/60 bg-red-950/80 px-4 py-3 text-sm font-bold text-red-100 shadow-lg">
-          {lastError}
-        </div>
+        <ErrorBanner messages={[lastError]} className="rounded-2xl shadow-lg" />
       ) : null}
 
       {status !== "connected" && !sync ? (
@@ -702,6 +714,7 @@ function PlayerStrip({
   send: (action: Record<string, unknown>) => void;
 }) {
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  const { confirm } = useGameMessage();
   const longPressTimer = useRef<number | null>(null);
   const clearLongPress = () => {
     if (longPressTimer.current !== null) {
@@ -810,8 +823,8 @@ function PlayerStrip({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => {
-                if (window.confirm(`Remove ${menuUser.name} from the game?`)) {
+              onClick={async () => {
+                if (await confirm(`Remove ${menuUser.name} from the game?`, "Remove")) {
                   send({ action: "Kick", user: menuFor });
                   setMenuFor(null);
                 }
@@ -955,6 +968,7 @@ function SyncView({
   onEndGame: () => void;
 }) {
   const state = sync.state;
+  const { confirm } = useGameMessage();
   const game = state.game;
   const round = game?.round;
   const me = myUid ? state.users[myUid] : undefined;
@@ -1110,13 +1124,16 @@ function SyncView({
     </div>
   ) : null;
 
-  const toggleRole = () => {
+  const toggleRole = async () => {
     if (!me) return;
     const nextRole = me.role === "Player" ? "Spectator" : "Player";
     if (
       nextRole === "Spectator" &&
       game &&
-      !window.confirm("Spectate instead? You will leave the current game and lose your hand and score.")
+      !(await confirm(
+        "Spectate instead? You will leave the current game and lose your hand and score.",
+        "Spectate",
+      ))
     ) {
       return;
     }
@@ -1142,9 +1159,15 @@ function SyncView({
     return true;
   };
 
-  const handleCardTap = (card: ResponseCard) => {
+  const handleCardTap = async (card: ResponseCard) => {
     if (discardMode) {
-      if (!window.confirm(`Discard “${plainCardText(card.text) || "blank card"}” publicly and draw a replacement?`)) return;
+      if (
+        !(await confirm(
+          `Discard “${plainCardText(card.text) || "blank card"}” publicly and draw a replacement?`,
+          "Discard",
+        ))
+      )
+        return;
       send({ action: "Discard", card: card.id });
       setSelectedIds((ids) => ids.filter((id) => id !== card.id));
       setDiscardMode(false);
@@ -1232,11 +1255,10 @@ function SyncView({
       <PlayerStrip state={state} game={game} myUid={myUid} canModerate={privileged} send={send} />
 
       {state.errors && state.errors.length > 0 ? (
-        <div className="rounded-2xl border border-red-400/60 bg-red-950/80 px-4 py-3 text-sm font-bold text-red-100">
-          {state.errors.map((error, index) => (
-            <p key={index}>{error.error}</p>
-          ))}
-        </div>
+        <ErrorBanner
+          messages={state.errors.map((error) => error.error)}
+          className="rounded-2xl"
+        />
       ) : null}
 
       {!game ? (
@@ -1617,8 +1639,13 @@ function SyncView({
                     <button
                       type="button"
                       disabled={hasSubmitted || (myPlayer?.score ?? 0) < 1}
-                      onClick={() => {
-                        if (window.confirm("The Crackdown: trade 1 Boner Point for a new hand?")) {
+                      onClick={async () => {
+                        if (
+                          await confirm(
+                            "The Crackdown: trade 1 Boner Point for a new hand?",
+                            "Trade",
+                          )
+                        ) {
                           setSelectedIds([]);
                           send({ action: "Redraw" });
                         }

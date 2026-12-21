@@ -23,6 +23,7 @@ import {
   type DraftStage,
 } from "../config";
 import type { PublicConfig } from "../types";
+import { ErrorBanner } from "./GameMessage";
 
 type Tab = "decks" | "rules" | "stages" | "privacy";
 
@@ -646,9 +647,10 @@ export function ConfigTabs({
         Changes apply automatically to the live game.
       </p>
       {lastError && !lastError.includes("TestError") ? (
-        <p role="alert" className="mt-3 rounded-xl border border-red-400/60 bg-red-950/60 px-3 py-2 text-sm text-red-200">
-          The server rejected the last change: {lastError}
-        </p>
+        <ErrorBanner
+          messages={[`The server rejected the last change: ${lastError}`]}
+          className="mt-3"
+        />
       ) : null}
     </section>
   );

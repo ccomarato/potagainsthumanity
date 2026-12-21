@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import backdrop from "./assets/pot-backdrop.jpg";
 import { GameScreen } from "./components/GameScreen";
+import { GameMessageProvider } from "./components/GameMessage";
 import { StartScreen } from "./components/StartScreen";
 import type { Session } from "./components/StartScreen";
 import { SESSION_KEY } from "./session";
@@ -145,11 +146,13 @@ export default function App() {
       }}
     >
       <Splash />
+      <GameMessageProvider>
       {session ? (
         <GameScreen session={session} onLeave={leave} />
       ) : (
         <StartScreen onEnter={enter} />
       )}
+      </GameMessageProvider>
     </div>
   );
 }

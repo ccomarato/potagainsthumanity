@@ -11,7 +11,11 @@
  *    themes/tastes) into queryable tables, and
  *  - logs every game that starts (who started it, when, the full
  *    configuration incl. house rules, who joined, and how it
- *    ended) fire-and-forget.
+ *    ended) fire-and-forget, and
+ *  - logs custom cards players create: Black Cards written under
+ *    the Chris Brown rule (czarChoices custom) and White Cards
+ *    written under Comedy Writer, each with its creator and a
+ *    timestamp.
  *
  * Logging must never break or stall gameplay: every write is
  * kicked off without awaiting it in the hot path, and failures
@@ -147,11 +151,51 @@ class To0 extends Postgres.Upgrade<undefined, 0> {
   }
 }
 
+class To1 extends Postgres.Upgrade<0, 1> {
+  public readonly to = 1;
+
+  public async apply(client: Pg.PoolClient): Promise<1> {
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.custom_black_cards (
+        id BIGSERIAL PRIMARY KEY,
+        game_log_id BIGINT REFERENCES ${SCHEMA}.game_log(id) ON DELETE SET NULL,
+        game_code TEXT NOT NULL,
+        prompt_text TEXT NOT NULL,
+        parts JSONB NOT NULL,
+        pick INTEGER NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );`);
+    await client.query(
+      `CREATE INDEX custom_black_cards_created_at
+         ON ${SCHEMA}.custom_black_cards (created_at DESC);`,
+    );
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.custom_white_cards (
+        id BIGSERIAL PRIMARY KEY,
+        game_log_id BIGINT REFERENCES ${SCHEMA}.game_log(id) ON DELETE SET NULL,
+        game_code TEXT NOT NULL,
+        response_text TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );`);
+    await client.query(
+      `CREATE INDEX custom_white_cards_created_at
+         ON ${SCHEMA}.custom_white_cards (created_at DESC);`,
+    );
+    await client.query(`UPDATE ${SCHEMA}.meta SET version = $1;`, [this.to]);
+    return this.to;
+  }
+}
+
 const upgrades: Postgres.Upgrades = (version) => {
   if (version === undefined) {
     return new To0(version);
   }
   if (version === 0) {
+    return new To1(version);
+  }
+  if (version === 1) {
     return undefined;
   }
   throw new Error(`Unknown ${SCHEMA} version ${version}.`);
@@ -195,6 +239,19 @@ const pickCount = (call: unknown[][]): number =>
     0,
   );
 
+/** A custom card seen in a lobby snapshot, for log diffing. */
+interface CustomCardSeen {
+  /** Dedupe key: card id + text, so edits log and repeats do not. */
+  key: string;
+  text: string;
+  createdBy: string;
+}
+
+interface CustomBlackSeen extends CustomCardSeen {
+  parts: unknown;
+  pick: number;
+}
+
 /** Snapshot of lobby state taken before a change, for log diffing. */
 export interface LobbySnapshot {
   game: object | undefined;
@@ -207,7 +264,59 @@ export interface LobbySnapshot {
       presence: string;
     };
   };
+  /** The round's Black Card, when a player wrote it. */
+  customBlack: CustomBlackSeen | undefined;
+  /** Custom White Cards in hands, by card id. */
+  customWhites: { [cardId: string]: CustomCardSeen };
 }
+
+const customBlackOf = (lobby: Lobby): CustomBlackSeen | undefined => {
+  const round = lobby.game?.round;
+  if (round === undefined || !("call" in round)) {
+    return undefined;
+  }
+  const call = round.call;
+  if (call.source.source !== "Custom") {
+    return undefined;
+  }
+  const text = call.parts
+    .map((line) => plainText(line))
+    .join(" ")
+    .trim();
+  if (text === "" || text === "___") {
+    return undefined;
+  }
+  return {
+    key: `${call.id}:${text}`,
+    text,
+    parts: call.parts,
+    pick: pickCount(call.parts as unknown[][]),
+    createdBy: lobby.users[round.czar]?.name ?? round.czar,
+  };
+};
+
+const customWhitesOf = (
+  lobby: Lobby,
+): { [cardId: string]: CustomCardSeen } => {
+  const seen: { [cardId: string]: CustomCardSeen } = {};
+  if (lobby.game === undefined) {
+    return seen;
+  }
+  for (const [userId, player] of Object.entries(lobby.game.players)) {
+    for (const card of player.hand) {
+      if (card.source.source !== "Custom") {
+        continue;
+      }
+      const text = plainText(card.text).trim();
+      seen[card.id] = {
+        key: `${card.id}:${text}`,
+        text,
+        createdBy: lobby.users[userId]?.name ?? userId,
+      };
+    }
+  }
+  return seen;
+};
 
 export const snapshot = (lobby: Lobby): LobbySnapshot => ({
   game: lobby.game,
@@ -223,6 +332,8 @@ export const snapshot = (lobby: Lobby): LobbySnapshot => ({
       },
     ]),
   ),
+  customBlack: customBlackOf(lobby),
+  customWhites: customWhitesOf(lobby),
 });
 
 export class ContentDatabase {
@@ -232,6 +343,8 @@ export class ContentDatabase {
   private readonly startIntents = new Map<string, string>();
   /** Latest game_log id per game code, for joins/ends. */
   private readonly openGames = new Map<string, Promise<number | undefined>>();
+  /** Custom cards already logged, so one creation logs once. */
+  private readonly loggedCustomCards = new Set<string>();
 
   private constructor(config: Config.Parsed, pg: Postgres.Postgres) {
     this.config = config;
@@ -346,6 +459,7 @@ export class ContentDatabase {
             );
           }
         }
+        this.logCustomCards(gameCode, before, lobby);
         const ended =
           lobby.game.winner !== undefined && !before.winnerDefined;
         if (ended) {
@@ -372,6 +486,95 @@ export class ContentDatabase {
     } catch (error) {
       Logging.logException("Game log observer failed:", error as Error);
     }
+  }
+
+  /**
+   * Log custom cards created by this change: a Black Card the
+   * Head Hobo wrote under the Chris Brown rule, and White Cards
+   * players wrote under Comedy Writer. Diffed from the snapshot,
+   * deduped by card id + text, fire-and-forget like the rest.
+   */
+  private logCustomCards(
+    gameCode: GameCode,
+    before: LobbySnapshot,
+    lobby: Lobby,
+  ): void {
+    const rules = lobby.config.rules.houseRules;
+    const black = customBlackOf(lobby);
+    if (
+      black !== undefined &&
+      rules.czarChoices !== undefined &&
+      black.key !== before.customBlack?.key &&
+      this.markLogged(`${gameCode}:black:${black.key}`)
+    ) {
+      this.safely(
+        "custom black card",
+        this.insertCustomBlack(gameCode, black),
+      );
+    }
+    if (rules.comedyWriter === undefined) {
+      return;
+    }
+    for (const [cardId, white] of Object.entries(customWhitesOf(lobby))) {
+      if (
+        white.text !== "" &&
+        white.key !== before.customWhites[cardId]?.key &&
+        this.markLogged(`${gameCode}:white:${white.key}`)
+      ) {
+        this.safely(
+          "custom white card",
+          this.insertCustomWhite(gameCode, white),
+        );
+      }
+    }
+  }
+
+  private markLogged(key: string): boolean {
+    if (this.loggedCustomCards.has(key)) {
+      return false;
+    }
+    if (this.loggedCustomCards.size > 10000) {
+      this.loggedCustomCards.clear();
+    }
+    this.loggedCustomCards.add(key);
+    return true;
+  }
+
+  private async insertCustomBlack(
+    gameCode: string,
+    black: CustomBlackSeen,
+  ): Promise<void> {
+    await this.pg.withClient(async (client) => {
+      const gameLogId = await this.latestGameId(client, gameCode);
+      await client.query(
+        `INSERT INTO ${SCHEMA}.custom_black_cards
+           (game_log_id, game_code, prompt_text, parts, pick, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6);`,
+        [
+          gameLogId ?? null,
+          gameCode,
+          black.text,
+          JSON.stringify(black.parts),
+          black.pick,
+          black.createdBy,
+        ],
+      );
+    });
+  }
+
+  private async insertCustomWhite(
+    gameCode: string,
+    white: CustomCardSeen,
+  ): Promise<void> {
+    await this.pg.withClient(async (client) => {
+      const gameLogId = await this.latestGameId(client, gameCode);
+      await client.query(
+        `INSERT INTO ${SCHEMA}.custom_white_cards
+           (game_log_id, game_code, response_text, created_by)
+         VALUES ($1, $2, $3, $4);`,
+        [gameLogId ?? null, gameCode, white.text, white.createdBy],
+      );
+    });
   }
 
   /** Full lobby config for the log, minus anything secret. */

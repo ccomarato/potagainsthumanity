@@ -6,6 +6,12 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+## v0.6.1 — 2026-12-21
+
+- **Game-styled messages.** Validation, confirmations, and error banners are drawn by the game now — red “!” badge and all — instead of the browser's own popups.
+- **Edits to cards and virtual player lines.**
+- **Custom card logging groundwork.** When the database is configured, Black Cards written under the Chris Brown rule and White Cards written under Comedy Writer are logged with their creator and a timestamp, queryable through the read-only API. Still dormant with no database configured.
+
 ## v0.6.0 — 2026-12-19
 
 - **Virtual players quote the whole winning card** when they react to it — no more clipped quotes.
