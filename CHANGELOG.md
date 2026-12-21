@@ -6,10 +6,9 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
-- **Gene Simmons talks a little less** in the game chat.
-
 ## v0.6.1 — 2026-12-21
 
+- **Virtual player chat rates retuned.** The least developed virtual players talk least, the mid-tier a little less than default, and Pope Leo XIV a little more.
 - **Game-styled messages.** Validation, confirmations, and error banners are drawn by the game now instead of the browser's own popups.
 - **Edits to cards and virtual player lines.**
 - **Custom card logging groundwork.** When the database is configured, Black Cards written under the Chris Brown rule and White Cards written for future rule enablement are logged with their creator and a timestamp, queryable through the read-only API. Still dormant with no database configured.

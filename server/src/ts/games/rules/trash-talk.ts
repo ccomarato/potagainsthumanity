@@ -795,21 +795,42 @@ export const reactionFor = (
 };
 
 /**
- * Roll a probability for a named virtual player. Pope Leo XIV is a
- * little chattier than the rest - he has all of scripture and two
- * hundred pope facts to get through. Dave Mustaine is saltier than most.
- * Gene Simmons talks a little less; he was hogging the chat.
+ * How chatty each virtual player is, as a multiplier on the base
+ * probability of speaking. The least developed virtual players (one
+ * or two lines of their own) talk least, so their few lines and the
+ * shared pools do not wear out; the mid-tier talks a little less
+ * than default. Everyone else is at the 1.0 default except Pope
+ * Leo XIV, who is a little chattier - he has all of scripture and
+ * two hundred pope facts to get through.
  */
+const talkRates: { [name: string]: number } = {
+  // Bottom of the roster: 0.5x.
+  "Retard In Boy’s Room": 0.5,
+  "Mr. Rake Da Leaves": 0.5,
+  "Jack Noseworthy": 0.5,
+  "Dickie Poncho": 0.5,
+  Gerardo: 0.5,
+  "Paul Anka": 0.5,
+  "Diminutive Andrew": 0.5,
+  "Barry White": 0.5,
+  // Mid-tier: 0.75x.
+  "The Big Thropper": 0.75,
+  Tooj: 0.75,
+  "Nicardo Joñez": 0.75,
+  "Bruce Kulick": 0.75,
+  "George Michael": 0.75,
+  "Lou Rawls": 0.75,
+  "Tom Jones": 0.75,
+  Pitbull: 0.75,
+  "Josh Todd": 0.75,
+  "Tito Blackwell": 0.75,
+  // The rest are at the 1.0 default, except the Pope.
+  "Pope Leo XIV": 1.25,
+};
+
+/** Roll a probability for a named virtual player. */
 export const chanceFor = (name: string, probability: number): boolean =>
-  chance(
-    name === "Pope Leo XIV"
-      ? Math.min(0.9, probability * 1.4)
-      : name === "Dave Mustaine"
-      ? Math.min(0.9, probability * 2)
-      : name === "Gene Simmons"
-      ? probability * 0.6
-      : probability,
-  );
+  chance(Math.min(0.9, probability * (talkRates[name] ?? 1)));
 
 /** Roll a probability, e.g. chance(0.35) is true 35% of the time. */
 export const chance = (probability: number): boolean =>
@@ -825,7 +846,5 @@ export const contentSnapshot = () => ({
   rareLoseRound,
   rareWinRound,
   reactions,
-  talkRates: { "Pope Leo XIV": 1.4, "Dave Mustaine": 2, "Gene Simmons": 0.6 } as {
-    [name: string]: number;
-  },
+  talkRates,
 });
