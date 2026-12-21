@@ -437,6 +437,7 @@ const players: { [name: string]: PlayerLines } = {
   },
   "Paul Stanley": {
     general: [
+      "I’m wearing my Levi’s, my 501s. You know those real tight ones?",
       "Wait a minute!",
       "Let’s keep goin’ with these vintage classics.",
       "I saw some of you people in the hallway… gettin’ ice!",
