@@ -225,13 +225,14 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: ["I absolve myself of this loss."],
   },
   "Paul Anka": {
-    general: [],
+    general: ["The guys get shirts!"],
     winRound: [
       "I did it my way. You’re doing it the losing way.",
       "Put your head on my shoulder and cry about it.",
+      "I’m the only important one on this stage.",
     ],
-    loseRound: [],
-    winGame: [],
+    loseRound: ["Don’t make a fucking maniac out of me."],
+    winGame: ["I’m the only important one on this stage."],
     loseGame: [],
   },
   Pitbull: {
@@ -810,10 +811,10 @@ const talkRates: { [name: string]: number } = {
   "Jack Noseworthy": 0.5,
   "Dickie Poncho": 0.5,
   Gerardo: 0.5,
-  "Paul Anka": 0.5,
   "Diminutive Andrew": 0.5,
   "Barry White": 0.5,
   // Mid-tier: 0.75x.
+  "Paul Anka": 0.75,
   "The Big Thropper": 0.75,
   Tooj: 0.75,
   "Nicardo Joñez": 0.75,

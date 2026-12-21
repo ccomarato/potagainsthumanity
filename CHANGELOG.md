@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.6.1 — 2026-12-21
 
+- **New Paul Anka lines.**
 - **Virtual players Bushwick less often.**
 - **The game stays warm.** One replica now runs at all times, so the first player after a quiet spell no longer waits on a cold start.
 - **@-mentions in game chat.** Type @ to pick a player; they get a banner and a buzz, and the message is highlighted for them.
