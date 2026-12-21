@@ -22,6 +22,9 @@ export interface GameSocket {
   eventLog: string[];
   /** Chat messages received this session, oldest first. */
   chatMessages: ChatMessage[];
+  /** Set when a live chat message @-mentions you; dismiss to clear. */
+  mentionAlert: ChatMessage | null;
+  dismissMentionAlert: () => void;
   /** Force a fresh Sync (close + reconnect). */
   resync: () => void;
   /** Send a raw action object over the socket. */
@@ -30,12 +33,29 @@ export interface GameSocket {
   disconnect: () => void;
 }
 
+export interface ChatMention {
+  user: string;
+  name: string;
+}
+
 export interface ChatMessage {
   id: string;
   user: string;
   name: string;
   text: string;
+  mentions: ChatMention[];
   receivedAt: number;
+}
+
+function parseMentions(value: unknown): ChatMention[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((mention) => {
+    if (typeof mention !== "object" || mention === null) return [];
+    const { user, name } = mention as { user?: unknown; name?: unknown };
+    return user !== undefined && typeof name === "string"
+      ? [{ user: String(user), name }]
+      : [];
+  });
 }
 
 const BACKOFF_START_MS = 500;
@@ -217,6 +237,7 @@ export function useGameSocket(
   const [lastError, setLastError] = useState<string | null>(null);
   const [eventLog, setEventLog] = useState<string[]>([]);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [mentionAlert, setMentionAlert] = useState<ChatMessage | null>(null);
 
   const socketRef = useRef<WebSocket | null>(null);
   const syncRef = useRef<Sync | null>(null);
@@ -317,6 +338,7 @@ export function useGameSocket(
             user: String(message.user),
             name: message.name,
             text: message.text,
+            mentions: parseMentions(message.mentions),
             receivedAt: index,
           })),
         );
@@ -436,20 +458,29 @@ export function useGameSocket(
 
       if (name === "ChatMessage") {
         const id = String(event.id ?? `${event.user}-${event.text}-${Date.now()}`);
+        const incoming: ChatMessage = {
+          id,
+          user: String(event.user),
+          name: String(event.name),
+          text: String(event.text),
+          mentions: parseMentions(event.mentions),
+          receivedAt: Date.now(),
+        };
         setChatMessages((messages) =>
           messages.some((message) => message.id === id)
             ? messages
-            : [
-                ...messages,
-                {
-                  id,
-                  user: String(event.user),
-                  name: String(event.name),
-                  text: String(event.text),
-                  receivedAt: Date.now(),
-                },
-              ].slice(-100),
+            : [...messages, incoming].slice(-100),
         );
+        // Someone @-mentioned you: buzz and banner it. No sound
+        // effect yet - Christopher has not picked one.
+        if (
+          myUid &&
+          incoming.user !== myUid &&
+          incoming.mentions.some((mention) => mention.user === myUid)
+        ) {
+          navigator.vibrate?.([200, 100, 200]);
+          setMentionAlert(incoming);
+        }
         return;
       }
 
@@ -607,6 +638,8 @@ export function useGameSocket(
     lastError,
     eventLog,
     chatMessages,
+    mentionAlert,
+    dismissMentionAlert: () => setMentionAlert(null),
     resync,
     send,
     disconnect,

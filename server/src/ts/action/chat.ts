@@ -14,6 +14,8 @@ import type { Action } from "../action.js";
 export interface SendChat {
   action: "SendChat";
   text: string;
+  /** Ids of players @-mentioned in the text. */
+  mentions?: string[];
 }
 
 export const MAX_CHAT_LENGTH = 500;
@@ -45,7 +47,19 @@ class SendChatActions extends Actions.Implementation<
         `Chat message is too long (max ${MAX_CHAT_LENGTH} characters).`,
       );
     }
-    const message = ChatMessage.of(auth.uid, user.name, text);
+    // @-mentions: only players actually in the game, never yourself.
+    const mentionIds = Array.isArray(action.mentions)
+      ? [...new Set(action.mentions.filter((id) => typeof id === "string"))]
+          .filter((id) => id !== auth.uid)
+          .slice(0, 10)
+      : [];
+    const mentions = mentionIds.flatMap((id) => {
+      const mentioned = lobby.users[id];
+      return mentioned !== undefined && mentioned.presence === "Joined"
+        ? [{ user: id, name: mentioned.name }]
+        : [];
+    });
+    const message = ChatMessage.of(auth.uid, user.name, text, mentions);
     lobby.chat = [...(lobby.chat ?? []), message].slice(-MAX_CHAT_HISTORY);
     // Virtual players talk back: always when addressed by name,
     // sometimes at random otherwise.

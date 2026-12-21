@@ -179,7 +179,7 @@ export function GameScreen({
   session: Session;
   onLeave: () => void;
 }) {
-  const { status, sync, syncReceivedAt, lastEvent, lastError, eventLog, chatMessages, resync, send, disconnect } =
+  const { status, sync, syncReceivedAt, lastEvent, lastError, eventLog, chatMessages, mentionAlert, dismissMentionAlert, resync, send, disconnect } =
     useGameSocket(session.gameCode, session.token);
   const serverNow = useServerNow(sync, syncReceivedAt);
   const myUid = decodeUid(session.token);
@@ -332,6 +332,41 @@ export function GameScreen({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-4 sm:px-4 sm:py-6">
+      {mentionAlert ? (
+        <div
+          role="alert"
+          className="sticky top-2 z-20 flex items-start gap-3 rounded-2xl border-2 border-yellow-300 bg-[#290062] p-3 shadow-xl"
+        >
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-600 text-sm font-black text-white">
+            @
+          </span>
+          <p className="min-w-0 flex-1 text-sm text-purple-50">
+            <strong className="text-yellow-300">{mentionAlert.name}</strong>{" "}
+            mentioned you:{" "}
+            <span className="break-words">{mentionAlert.text}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              dismissMentionAlert();
+              document
+                .getElementById("game-chat")
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+            className="shrink-0 rounded-lg bg-yellow-300 px-3 py-1.5 text-sm font-black text-[#290062]"
+          >
+            View
+          </button>
+          <button
+            type="button"
+            aria-label="Dismiss mention alert"
+            onClick={dismissMentionAlert}
+            className="shrink-0 rounded-lg border border-purple-500 px-2.5 py-1.5 text-sm font-black text-purple-100"
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
       <header className="flex flex-col gap-3 rounded-2xl bg-[#290062]/85 p-4 shadow-lg backdrop-blur">
         <div className="flex items-start justify-between gap-3">
           <h1 className="min-w-0 flex-1 break-words text-2xl font-black leading-tight text-white">
@@ -576,7 +611,7 @@ export function GameScreen({
         ) : null}
 
       {sync ? (
-        <ChatPanel messages={chatMessages} myUid={myUid} send={send} />
+        <ChatPanel messages={chatMessages} myUid={myUid} users={sync.state.users} send={send} />
       ) : null}
 
         {(sync?.state.game?.history ?? []).length > 0 ? (
@@ -634,29 +669,102 @@ export function GameScreen({
 function ChatPanel({
   messages,
   myUid,
+  users,
   send,
 }: {
   messages: ChatMessage[];
   myUid: string | null;
+  users: PublicGame["users"];
   send: (action: Record<string, unknown>) => void;
 }) {
   const [draft, setDraft] = useState("");
+  const [caret, setCaret] = useState(0);
+  const [highlighted, setHighlighted] = useState(0);
+  const [picked, setPicked] = useState<{ user: string; name: string }[]>([]);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const list = listRef.current;
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages.length]);
 
+  // Typing @ surfaces everyone else in the game; keep typing to filter.
+  const mentionMatch = /(?:^|\s)@([^\s@]*)$/.exec(draft.slice(0, caret));
+  const mentionQuery = mentionMatch?.[1]?.toLowerCase();
+  const candidates =
+    mentionQuery === undefined
+      ? []
+      : Object.entries(users)
+          .filter(
+            ([id, user]) =>
+              id !== myUid &&
+              user.presence === "Joined" &&
+              user.name.toLowerCase().includes(mentionQuery),
+          )
+          .sort(([, a], [, b]) => a.name.localeCompare(b.name))
+          .slice(0, 8);
+  const pickerOpen = mentionQuery !== undefined && candidates.length > 0;
+
+  const pickMention = (id: string, name: string) => {
+    if (!mentionMatch) return;
+    const at = caret - mentionMatch[0].length + (mentionMatch[0].startsWith("@") ? 0 : 1);
+    const next = `${draft.slice(0, at)}@${name} ${draft.slice(caret)}`;
+    setDraft(next);
+    setPicked((current) =>
+      current.some((mention) => mention.user === id)
+        ? current
+        : [...current, { user: id, name }],
+    );
+    const nextCaret = at + name.length + 2;
+    setCaret(nextCaret);
+    setHighlighted(0);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      inputRef.current?.setSelectionRange(nextCaret, nextCaret);
+    });
+  };
+
   const submit = () => {
     const text = draft.trim();
     if (!text) return;
-    send({ action: "SendChat", text });
+    // Only alert players whose @name is still in the message.
+    const mentions = picked
+      .filter((mention) => text.includes(`@${mention.name}`))
+      .map((mention) => mention.user);
+    send({ action: "SendChat", text, mentions });
     setDraft("");
+    setCaret(0);
+    setPicked([]);
+  };
+
+  const renderText = (message: ChatMessage) => {
+    if (message.mentions.length === 0) return message.text;
+    const names = [...message.mentions]
+      .sort((a, b) => b.name.length - a.name.length)
+      .map((mention) => mention.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const parts = message.text.split(new RegExp(`(@(?:${names.join("|")}))`, "g"));
+    return parts.map((part, index) =>
+      part.startsWith("@") &&
+      message.mentions.some((mention) => part === `@${mention.name}`) ? (
+        <span
+          key={index}
+          className="rounded bg-yellow-300/25 px-0.5 font-black text-yellow-200"
+        >
+          {part}
+        </span>
+      ) : (
+        <span key={index}>{part}</span>
+      ),
+    );
   };
 
   return (
-    <section aria-label="Game chat" className="rounded-2xl bg-[#1f0d4d]/85 p-4 shadow-lg backdrop-blur">
+    <section
+      id="game-chat"
+      aria-label="Game chat"
+      className="rounded-2xl bg-[#1f0d4d]/85 p-4 shadow-lg backdrop-blur"
+    >
       <h2 className="mb-2 text-sm font-black uppercase tracking-wide text-purple-200">
         Game chat
       </h2>
@@ -664,37 +772,109 @@ function ChatPanel({
         {messages.length === 0 ? (
           <p className="text-sm text-purple-300">No messages yet. Say something to the whole game.</p>
         ) : (
-          messages.map((message, index) => (
-            <p key={`${message.receivedAt}-${index}`} className="text-sm text-purple-50">
-              <span className={message.user === myUid ? "font-black text-yellow-300" : "font-black text-purple-200"}>
-                {message.name}
-                {message.user === myUid ? " (you)" : ""}:
-              </span>{" "}
-              <span className="whitespace-pre-wrap break-words">{message.text}</span>
-            </p>
-          ))
+          messages.map((message, index) => {
+            const mentionsMe =
+              myUid !== null &&
+              message.user !== myUid &&
+              message.mentions.some((mention) => mention.user === myUid);
+            return (
+              <p
+                key={`${message.receivedAt}-${index}`}
+                className={
+                  mentionsMe
+                    ? "rounded-lg border border-yellow-300/60 bg-yellow-300/10 px-2 py-1 text-sm text-purple-50"
+                    : "text-sm text-purple-50"
+                }
+              >
+                <span className={message.user === myUid ? "font-black text-yellow-300" : "font-black text-purple-200"}>
+                  {message.name}
+                  {message.user === myUid ? " (you)" : ""}:
+                </span>{" "}
+                <span className="whitespace-pre-wrap break-words">{renderText(message)}</span>
+              </p>
+            );
+          })
         )}
       </div>
-      <div className="mt-3 flex gap-2">
-        <input
-          value={draft}
-          maxLength={500}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") submit();
-          }}
-          placeholder="Message everyone…"
-          aria-label="Message everyone"
-          className="min-w-0 flex-1 rounded-lg border border-purple-600 bg-purple-950/70 px-3 py-2 text-sm text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
-        />
-        <button
-          type="button"
-          disabled={draft.trim().length === 0}
-          onClick={submit}
-          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-black text-white hover:bg-red-500 disabled:opacity-40"
-        >
-          Send
-        </button>
+      <div className="relative mt-3">
+        {pickerOpen ? (
+          <ul
+            aria-label="Mention a player"
+            className="absolute bottom-full left-0 z-10 mb-2 w-64 max-w-full overflow-hidden rounded-xl border border-purple-500 bg-[#290062] shadow-xl"
+          >
+            {candidates.map(([id, user], index) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => pickMention(id, user.name)}
+                  className={
+                    index === highlighted
+                      ? "flex w-full items-center justify-between gap-2 bg-purple-700 px-3 py-2 text-left text-sm font-bold text-white"
+                      : "flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm font-bold text-purple-100 hover:bg-purple-800"
+                  }
+                >
+                  <span className="min-w-0 truncate">@{user.name}</span>
+                  <span className="shrink-0 text-xs font-semibold text-purple-300">
+                    {user.control === "Computer"
+                      ? "Virtual player"
+                      : user.role === "Spectator"
+                        ? "Spectator"
+                        : "Player"}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="flex gap-2">
+          <input
+            ref={inputRef}
+            value={draft}
+            maxLength={500}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setCaret(event.target.selectionStart ?? event.target.value.length);
+              setHighlighted(0);
+            }}
+            onSelect={(event) =>
+              setCaret(event.currentTarget.selectionStart ?? draft.length)
+            }
+            onKeyDown={(event) => {
+              if (pickerOpen && event.key === "ArrowDown") {
+                event.preventDefault();
+                setHighlighted((current) => (current + 1) % candidates.length);
+              } else if (pickerOpen && event.key === "ArrowUp") {
+                event.preventDefault();
+                setHighlighted(
+                  (current) => (current - 1 + candidates.length) % candidates.length,
+                );
+              } else if (
+                pickerOpen &&
+                (event.key === "Enter" || event.key === "Tab")
+              ) {
+                event.preventDefault();
+                const candidate = candidates[highlighted] ?? candidates[0];
+                if (candidate) pickMention(candidate[0], candidate[1].name);
+              } else if (pickerOpen && event.key === "Escape") {
+                setCaret(0);
+              } else if (event.key === "Enter") {
+                submit();
+              }
+            }}
+            placeholder="Message everyone… (@ to mention)"
+            aria-label="Message everyone"
+            className="min-w-0 flex-1 rounded-lg border border-purple-600 bg-purple-950/70 px-3 py-2 text-sm text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
+          />
+          <button
+            type="button"
+            disabled={draft.trim().length === 0}
+            onClick={submit}
+            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-black text-white hover:bg-red-500 disabled:opacity-40"
+          >
+            Send
+          </button>
+        </div>
       </div>
     </section>
   );
