@@ -130,10 +130,38 @@ export class Calls extends Deck<Card.Call> {
 }
 
 /**
+ * Response cards drawn recently in any game on this server, newest last.
+ * New games push these to the bottom of the deck so the same White Cards
+ * do not keep landing in opening hands game after game.
+ */
+const recentResponses: string[] = [];
+const MAX_RECENT_RESPONSES = 500;
+
+const responseKey = (response: Card.Response): string =>
+  JSON.stringify(response.text);
+
+/**
  * A deck for response cards that resets them when they are discarded so they can't be identified or hold old data
  * (in the case of custom cards).
  */
 export class Responses extends Deck<Card.Response> {
+  public override draw(cards: 1): [Card.Response];
+  public override draw(cards: 2): [Card.Response, Card.Response];
+  public override draw(cards: 3): [Card.Response, Card.Response, Card.Response];
+  public override draw(cards: number): Card.Response[];
+  public override draw(cards: number): Card.Response[] {
+    const drawn = super.draw(cards);
+    for (const response of drawn) {
+      if (!Card.isCustom(response)) {
+        recentResponses.push(responseKey(response));
+      }
+    }
+    if (recentResponses.length > MAX_RECENT_RESPONSES) {
+      recentResponses.splice(0, recentResponses.length - MAX_RECENT_RESPONSES);
+    }
+    return drawn;
+  }
+
   protected override discardSingle(card: Card.Response): void {
     // We duplicate the card here so we don't damage any references to it hanging around elsewhere (e.g: history).
     this.discarded.add({
@@ -148,6 +176,17 @@ export class Responses extends Deck<Card.Response> {
   ): Responses {
     const deck = new Responses([], union(template));
     deck.reshuffle();
+    const recent = new Set(recentResponses);
+    const fresh = deck.cards.filter(
+      (response) =>
+        Card.isCustom(response) || !recent.has(responseKey(response)),
+    );
+    const stale = deck.cards.filter(
+      (response) =>
+        !Card.isCustom(response) && recent.has(responseKey(response)),
+    );
+    deck.cards.length = 0;
+    deck.cards.push(...fresh, ...stale);
     return deck;
   }
 

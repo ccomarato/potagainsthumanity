@@ -8,7 +8,8 @@ under a version heading when that version is tagged.
 
 ## v0.6.0 — 2026-12-19
 
-- **Edits to cards in the Season 2 deck.**
+- **White Cards repeat less from game to game.** The server remembers recently dealt White Cards and deals new games from the fresh end of the pool first, the same cooldown Black Cards already had.
+- **Edits to cards in the Season 2 and Season 3 decks.**
 - **Newly drawn White Cards go to the front of your hand**, so you see them without scrolling — round refills, extra draws, and Bushwick replacements.
 - **More random game name parts:** “Fully Engorged” and “Throbbing” adjectives; “Discharge” and “Secretions” nouns.
 - **Nicardo Joñez has a new line** for winning a round or the game: “Not quite. Not quite.”
