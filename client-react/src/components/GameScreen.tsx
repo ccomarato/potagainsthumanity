@@ -732,7 +732,7 @@ function ChatPanel({
     const mentions = picked
       .filter((mention) => text.includes(`@${mention.name}`))
       .map((mention) => mention.user);
-    send({ action: "SendChat", text, mentions });
+    send({ action: "SendChat", text, ...(mentions.length > 0 ? { mentions } : {}) });
     setDraft("");
     setCaret(0);
     setPicked([]);

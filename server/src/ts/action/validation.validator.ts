@@ -487,6 +487,13 @@ export const Schema = {
           enum: ["SendChat"],
           type: "string",
         },
+        mentions: {
+          description: "Ids of players @-mentioned in the text.",
+          items: {
+            type: "string",
+          },
+          type: "array",
+        },
         text: {
           type: "string",
         },
