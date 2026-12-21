@@ -312,10 +312,8 @@ export const reactionToWinningCard = (
 ): string | undefined => {
   const themes = themesOf(winningText);
   const taste = tastes[name];
-  const snippet =
-    winningText.length > 48
-      ? `${winningText.slice(0, 48).trimEnd()}…`
-      : winningText;
+  // Quote the winning card whole.
+  const snippet = winningText;
   // A quote that opens the sentence gets a capital first letter
   // inside the quotes; mid-sentence quotes keep the card's casing.
   const leadSnippet = capitalizeFirstLetter(snippet);

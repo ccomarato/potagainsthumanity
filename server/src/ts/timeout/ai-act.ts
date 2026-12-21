@@ -422,13 +422,15 @@ export const soloLiveTimeouts = (
   if (others.length > 0) {
     const speakerName = (lobby.users[speaker] as { name: string }).name;
     // Address the speaker by name; "Diminutive" is a descriptor,
-    // not Andrew's first name.
+    // not Andrew's first name, and "Mr." is a title, not Rake's.
     const firstName =
       speakerName === "Diminutive Andrew"
         ? "Andrew"
         : speakerName === "The Big Thropper"
           ? "Throp"
-          : speakerName.split(" ")[0];
+          : speakerName === "Mr. Rake Da Leaves"
+            ? "Rake"
+            : speakerName.split(" ")[0];
     timeouts.push(
       sayAfter(
         pick(others),
