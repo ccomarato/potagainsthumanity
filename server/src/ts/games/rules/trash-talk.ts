@@ -416,11 +416,17 @@ const players: { [name: string]: PlayerLines } = {
     ],
   },
   "Josh Todd": {
-    general: ["Are you sexy, Baby Girl?"],
-    winRound: ["Mmmm Shit!", "Hell yes!"],
-    loseRound: [],
-    winGame: ["Mmmm Shit!", "Hell yes!"],
-    loseGame: ["You want me to stay, but I gotta make my way."],
+    general: [
+      "Are you sexy, Baby Girl?",
+      "Always wear a condom. Always. Doesn’t matter how hot the chick is; wear a condom, that’s how you “keep the power.”",
+    ],
+    winRound: ["Mmmm Shit!", "Hell yes!", "High energy. Low IQ. Really."],
+    loseRound: ["Most of everything is bullshit."],
+    winGame: ["Mmmm Shit!", "Hell yes!", "High energy. Low IQ. Really."],
+    loseGame: [
+      "You want me to stay, but I gotta make my way.",
+      "Most of everything is bullshit.",
+    ],
   },
   "Paul Stanley": {
     general: [
