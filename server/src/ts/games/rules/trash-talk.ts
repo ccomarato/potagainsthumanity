@@ -230,9 +230,15 @@ const players: { [name: string]: PlayerLines } = {
       "I did it my way. You’re doing it the losing way.",
       "Put your head on my shoulder and cry about it.",
       "I’m the only important one on this stage.",
+      "That’s just the fucking way it is!",
+      "When I fucking move, I slice like a fucking hammer.",
+      "You guys are on thin ice.",
     ],
     loseRound: ["Don’t make a fucking maniac out of me."],
-    winGame: ["I’m the only important one on this stage."],
+    winGame: [
+      "I’m the only important one on this stage.",
+      "That’s just the fucking way it is!",
+    ],
     loseGame: [],
   },
   Pitbull: {
