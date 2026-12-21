@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.6.1 — 2026-12-21
 
+- **The game stays warm.** One replica now runs at all times, so the first player after a quiet spell no longer waits on a cold start.
 - **Fixed @-mention chat messages not showing up.** The server's action validator did not know the new mentions field and rejected the whole message.
 - **@-mentions in game chat.** Type @ to pick a player; they get a banner and a buzz, and the message is highlighted for them.
 - **Virtual player chat rates retuned.** The least developed virtual players talk least, the mid-tier a little less than default, and Pope Leo XIV a little more.

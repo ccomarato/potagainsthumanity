@@ -52,7 +52,7 @@
           ]
         },
         "template": {
-          "revisionSuffix": "v0-6-1-4",
+          "revisionSuffix": "v0-6-1-5",
           "containers": [
             {
               "name": "server",
@@ -72,8 +72,8 @@
               "name": "client",
               "image": "whiplashpntz/potagainsthumanity:client-0.6.1",
               "resources": {
-                "cpu": 0.5,
-                "memory": "1Gi"
+                "cpu": 0.25,
+                "memory": "0.5Gi"
               },
               "env": [
                 {
@@ -84,7 +84,7 @@
             }
           ],
           "scale": {
-            "minReplicas": 0,
+            "minReplicas": 1,
             "maxReplicas": 1,
             "rules": [
               {
