@@ -53,7 +53,7 @@ const players: { [name: string]: PlayerLines } = {
       "“There was a poop streak in the toilet, mold on the ceiling, heat didn’t work, curtains had holes, sink dripped nonstop.” (Caribbean Cove reviews)",
       "“I paid $282 and some change for a horrible experience and will never return.” (Caribbean Cove reviews)",
       "“Do NOT go to this place. It needs to be closed down. It is dangerous. Men walking around with guns.” (Caribbean Cove reviews)",
-      "“It is absolutely FILTHY and I have no idea why it has not been shut down.” (Caribbean Cove reviews)",
+      "“It is absolutely FILTHY, and I have no idea why it has not been shut down.” (Caribbean Cove reviews)",
       "“The hotel sucks. It is a big dump. Everything is broken.” (Caribbean Cove reviews)",
       "“I truly feel sorry for anyone who gets trapped into staying at this hotel.” (Caribbean Cove reviews)",
       "Somebody check the toilet paper for brown thumb prints.",
@@ -234,7 +234,7 @@ const players: { [name: string]: PlayerLines } = {
       "When I fucking move, I slice like a fucking hammer.",
       "You guys are on thin ice.",
     ],
-    loseRound: ["Don’t make a fucking maniac out of me."],
+    loseRound: ["Don’t make a fucking maniac out of me!"],
     winGame: [
       "I’m the only important one on this stage.",
       "That’s just the fucking way it is!",

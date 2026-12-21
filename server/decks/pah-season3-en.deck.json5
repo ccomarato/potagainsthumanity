@@ -27,7 +27,7 @@
       ["Why was Santa asked to leave the mall? ", {transform: "Capitalize"}, "."],
     ],
     [
-      ["I just binge-watched the new show, ", {text: "This is ", style: "Em"}, {}, "."],
+      ["I just binge-watched the new show, ", {text: "This is ", style: "Em"}, {transform: "Capitalize"}, "."],
     ],
     [
       ["I can't imagine life without ", {}, "."],
