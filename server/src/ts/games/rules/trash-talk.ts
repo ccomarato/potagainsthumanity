@@ -798,6 +798,7 @@ export const reactionFor = (
  * Roll a probability for a named virtual player. Pope Leo XIV is a
  * little chattier than the rest - he has all of scripture and two
  * hundred pope facts to get through. Dave Mustaine is saltier than most.
+ * Gene Simmons talks a little less; he was hogging the chat.
  */
 export const chanceFor = (name: string, probability: number): boolean =>
   chance(
@@ -805,6 +806,8 @@ export const chanceFor = (name: string, probability: number): boolean =>
       ? Math.min(0.9, probability * 1.4)
       : name === "Dave Mustaine"
       ? Math.min(0.9, probability * 2)
+      : name === "Gene Simmons"
+      ? probability * 0.6
       : probability,
   );
 
@@ -822,7 +825,7 @@ export const contentSnapshot = () => ({
   rareLoseRound,
   rareWinRound,
   reactions,
-  talkRates: { "Pope Leo XIV": 1.4, "Dave Mustaine": 2 } as {
+  talkRates: { "Pope Leo XIV": 1.4, "Dave Mustaine": 2, "Gene Simmons": 0.6 } as {
     [name: string]: number;
   },
 });

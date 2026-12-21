@@ -6,12 +6,13 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+- **Gene Simmons talks a little less** in the game chat.
+
 ## v0.6.1 — 2026-12-21
 
-- **New Josh Todd lines.**
-- **Game-styled messages.** Validation, confirmations, and error banners are drawn by the game now — red “!” badge and all — instead of the browser's own popups.
+- **Game-styled messages.** Validation, confirmations, and error banners are drawn by the game now instead of the browser's own popups.
 - **Edits to cards and virtual player lines.**
-- **Custom card logging groundwork.** When the database is configured, Black Cards written under the Chris Brown rule and White Cards written under Comedy Writer are logged with their creator and a timestamp, queryable through the read-only API. Still dormant with no database configured.
+- **Custom card logging groundwork.** When the database is configured, Black Cards written under the Chris Brown rule and White Cards written for future rule enablement are logged with their creator and a timestamp, queryable through the read-only API. Still dormant with no database configured.
 
 ## v0.6.0 — 2026-12-19
 
@@ -19,10 +20,9 @@ under a version heading when that version is tagged.
 - **White Cards repeat less from game to game.** The server remembers recently dealt White Cards and deals new games from the fresh end of the pool first, the same cooldown Black Cards already had.
 - **Edits to cards in the Season 2 and Season 3 decks.**
 - **Newly drawn White Cards go to the front of your hand**, so you see them without scrolling — round refills, extra draws, and Bushwick replacements.
-- **More random game name parts:** “Fully Engorged” and “Throbbing” adjectives; “Discharge” and “Secretions” nouns.
-- **Nicardo Joñez has a new line** for winning a round or the game: “Not quite. Not quite.”
+- **More random game name parts.**
+- **Virtual player enhancements.**
 - **Content database and game logging groundwork.** When a PostgreSQL database is configured, all game content (decks with episode numbers, virtual players and their lines, Pope facts, random game names) is seeded into it, every game started is logged there (who started it, when, configuration and rules, who joined, winner), and a token-protected read-only API can answer questions about the content and the log. Not enabled yet: with no database configured, games run in memory exactly as before.
-- **Two new random game name adjectives:** “Impoverished” and “Broke Ass.”
 - **Groundwork for a database backend.** The PostgreSQL store was repaired and optimized — lobby summaries, a lost-update race, deck caching, connection robustness, and TLS support for managed Postgres — but it is not enabled; games still run in memory exactly as before. External decks also cache and refresh correctly now.
 
 ## v0.5.6 — 2026-12-17
