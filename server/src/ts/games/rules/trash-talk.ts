@@ -29,14 +29,23 @@ const players: { [name: string]: PlayerLines } = {
   "Retard In Boy’s Room": {
     general: [],
     winRound: ["Easy as it seems!"],
-    loseRound: [],
+    loseRound: [
+      "I’m through with wastin’ my time.",
+      "Tell me why. I wanna know the reason why.",
+    ],
     winGame: [],
     loseGame: [],
   },
   "Mr. Rake Da Leaves": {
-    general: ["Time to rake in the Boner Points."],
+    general: [
+      "Time to rake in the Boner Points.",
+      "Let me live inside you, please.",
+    ],
     winRound: [],
-    loseRound: [],
+    loseRound: [
+      "This time I’ll try to get it right.",
+      "Just one more chance tonight. One more chance tonight.",
+    ],
     winGame: [],
     loseGame: [],
   },
@@ -88,17 +97,34 @@ const players: { [name: string]: PlayerLines } = {
     ],
   },
   "Jack Noseworthy": {
-    general: ["Noseworthy? More like win-worthy."],
-    winRound: [],
-    loseRound: [],
-    winGame: [],
+    general: [
+      "Noseworthy? More like win-worthy.",
+      "It’s sooo good!",
+      "Do everything. Don’t take yourself out of the running. Don’t edit yourself.",
+      "There’s been so much variety, and that makes me happy.",
+    ],
+    winRound: [
+      "I’m cautiously optimistic, but incredibly nervous.",
+      "I knew I could bring something special to it.",
+    ],
+    loseRound: ["I thought it was me who fell asleep."],
+    winGame: [
+      "I knew I could bring something special to it.",
+      "Talent always prevails.",
+      "I’m in a really great place in my life right now.",
+    ],
     loseGame: [],
   },
   Gerardo: {
-    general: ["Rico Suave has entered the chat.", "Suave. Very suave."],
-    winRound: [],
-    loseRound: [],
-    winGame: [],
+    general: [
+      "Rico Suave has entered the chat.",
+      "Suave. Very suave.",
+      "I shot the video myself.",
+      "I knew every cholo. I was their homeboy.",
+    ],
+    winRound: ["I guess it worked.", "Wow, this is a hit."],
+    loseRound: ["We’re going to waste it."],
+    winGame: ["I guess it worked."],
     loseGame: [],
   },
   "Tito Blackwell": {
@@ -121,11 +147,19 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: ["Clearly, I’m not well."],
   },
   "Dickie Poncho": {
-    general: [],
-    winRound: ["How’s that for a delivery?"],
+    general: [
+      "I’ve seen things on porches you wouldn’t believe.",
+      "This one’s fragile. Handle with care.",
+    ],
+    winRound: [
+      "How’s that for a delivery?",
+      "Rain, snow, or a barking dog — I deliver.",
+      "Delivered. On time, every time.",
+      "No signature required. You’re welcome.",
+    ],
     loseRound: [],
     winGame: [],
-    loseGame: [],
+    loseGame: ["My van’s double-parked and I still lost."],
   },
   "Lou Rawls": {
     general: [
@@ -337,10 +371,21 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: [],
   },
   "Barry White": {
-    general: [],
-    winRound: ["Shit, yeah."],
+    general: [
+      "The man who makes love in a hurry is very selfish.",
+      "I deal only with truths.",
+      "When a man is making love, the last thing he thinks about is war.",
+    ],
+    winRound: [
+      "Shit, yeah.",
+      "I’ve got a whole lot of strange and beautiful powers.",
+      "Most people got a one track mind. Not me, sweetheart.",
+    ],
     loseRound: [],
-    winGame: ["Shit, yeah."],
+    winGame: [
+      "Shit, yeah.",
+      "I’ve got a whole lot of strange and beautiful powers.",
+    ],
     loseGame: [],
   },
   "Dave Mustaine": {
@@ -835,13 +880,13 @@ const talkRates: { [name: string]: number } = {
   // Bottom of the roster: 0.5x.
   "Retard In Boy’s Room": 0.5,
   "Mr. Rake Da Leaves": 0.5,
-  "Jack Noseworthy": 0.5,
-  "Dickie Poncho": 0.5,
-  Gerardo: 0.5,
   "Diminutive Andrew": 0.5,
-  "Barry White": 0.5,
   // Mid-tier: 0.75x.
   "Paul Anka": 0.75,
+  "Jack Noseworthy": 0.75,
+  "Dickie Poncho": 0.75,
+  Gerardo: 0.75,
+  "Barry White": 0.75,
   "The Big Thropper": 0.75,
   Tooj: 0.75,
   "Nicardo Joñez": 0.75,

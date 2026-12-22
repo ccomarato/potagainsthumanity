@@ -6,11 +6,14 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
-
-
-
 ## v0.6.2 — 2026-12-21
 
+- **New Barry White lines.**
+- **New Gerardo lines.**
+- **New Mr. Rake Da Leaves lines.**
+- **New Retard in Boy’s Room lines.**
+- **New Dickie Poncho lines.**
+- **New Jack Noseworthy lines.**
 - **Settings no longer snap back.** Changing a setting while the previous change was still applying (e.g. turning on Retard in Boy’s Room, then picking 3 virtual players) could be overwritten by the earlier change landing; the newer choice now sticks.
 - **New Paul Stanley line.**
 - **New Paul Stanley line.**
