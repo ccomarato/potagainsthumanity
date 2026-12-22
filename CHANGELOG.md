@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.6.1 — 2026-12-21
 
+- **New Paul Stanley and Gene Simmons lines**, including a call-and-response: when Paul says “Honey, that ain’t no pistol that’s my…”, Gene or Bruce answers “LOVE GUN!”
 - **New Paul Stanley line.**
 - **New Paul Anka lines.**
 - **Virtual players Bushwick less often.**

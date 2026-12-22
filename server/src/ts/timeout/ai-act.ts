@@ -470,24 +470,40 @@ const withReaction = (
   speaker: string,
   speakerName: string,
   situation: TrashTalk.Situation,
+  spokenText: string,
   spoken: Timeout.After[],
 ): Timeout.After[] => {
-  // Check the responder is actually at the table before rolling,
+  // Check a responder is actually at the table before rolling,
   // so an absent responder does not burn the line for the game.
+  // When several candidates are scripted (Gene or Bruce answering
+  // Paul), whichever are present are in the running and one is
+  // picked at random.
   const trigger = TrashTalk.reactions.find(
-    (r) => r.speaker === speakerName && r.situation === situation,
+    (r) =>
+      r.speaker === speakerName &&
+      r.situation === situation &&
+      (r.spoken === undefined || r.spoken === spokenText),
   );
-  const responder =
+  const candidates =
     trigger === undefined
-      ? undefined
-      : joined.find(
+      ? []
+      : joined.filter(
           (id) =>
-            id !== speaker && lobby.users[id]?.name === trigger.responder,
+            id !== speaker &&
+            (Array.isArray(trigger.responder)
+              ? trigger.responder.includes(lobby.users[id]?.name ?? "")
+              : lobby.users[id]?.name === trigger.responder),
         );
-  if (responder === undefined) {
+  if (candidates.length === 0) {
     return spoken;
   }
-  const reaction = TrashTalk.reactionFor(speakerName, situation, lobby);
+  const responder = pick(candidates);
+  const reaction = TrashTalk.reactionFor(
+    speakerName,
+    situation,
+    lobby,
+    spokenText,
+  );
   if (reaction === undefined) {
     return spoken;
   }
@@ -534,7 +550,7 @@ export const reactionTimeouts = (
     if (text === "") {
       return [];
     }
-    return withReaction(lobby, joined, round, winner, name, "winRound", [
+    return withReaction(lobby, joined, round, winner, name, "winRound", text, [
       sayAfter(winner, round, text, 1500, 4000),
     ]);
   }
@@ -550,7 +566,7 @@ export const reactionTimeouts = (
     if (!TrashTalk.chanceFor(name, 0.35)) {
       return [];
     }
-    return withReaction(lobby, joined, round, complainer, name, "loseRound", [
+    return withReaction(lobby, joined, round, complainer, name, "loseRound", specific, [
       sayAfter(complainer, round, specific, 1500, 4000),
     ]);
   }
@@ -561,7 +577,7 @@ export const reactionTimeouts = (
   if (text === "") {
     return [];
   }
-  return withReaction(lobby, joined, round, complainer, name, "loseRound", [
+  return withReaction(lobby, joined, round, complainer, name, "loseRound", text, [
     sayAfter(complainer, round, text, 1500, 4000),
   ]);
 };

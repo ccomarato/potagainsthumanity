@@ -437,6 +437,8 @@ const players: { [name: string]: PlayerLines } = {
   },
   "Paul Stanley": {
     general: [
+      "Ya ever notice everybody likes to get a little crazy at night?",
+      "I think the daytime is fine time, but the nighttime is the right time.",
       "I’m wearing my Levi’s, my 501s. You know those real tight ones?",
       "Wait a minute!",
       "Let’s keep goin’ with these vintage classics.",
@@ -457,6 +459,7 @@ const players: { [name: string]: PlayerLines } = {
       "If you haven’t done your own credible fact-based research, YOU are part of the problem.",
     ],
     winRound: [
+      "Honey, that ain’t no pistol that’s my…",
       "Boom!",
       "It looks like we’re gonna have ourselves a rock and roll party tonight! WOO!",
       "I’m the king of the nighttime world!",
@@ -484,6 +487,7 @@ const players: { [name: string]: PlayerLines } = {
   },
   "Gene Simmons": {
     general: [
+      "For goodness sakes, my snake’s alive, and it’s ready to bite!",
       "Get up and get your grandma out of here!",
       "You say you like to play? Well, it’s too late for you to get away.",
       "I’ve got a man-sized predicament... and it’s a big one.",
@@ -752,7 +756,10 @@ export const line = (
 export interface Reaction {
   speaker: string;
   situation: Situation;
-  responder: string;
+  /** When set, only this exact spoken line triggers the response. */
+  spoken?: string;
+  /** One responder, or several candidates of whom one answers. */
+  responder: string | string[];
   lines: string[];
 }
 
@@ -764,6 +771,15 @@ export const reactions: Reaction[] = [
     lines: [
       "Seeing Gene in that state actually scarred me in my own special way!",
     ],
+  },
+  {
+    // Christopher, 2026-12-21: when Paul sets it up, whichever of
+    // Gene or Bruce is at the table finishes it.
+    speaker: "Paul Stanley",
+    situation: "winRound",
+    spoken: "Honey, that ain’t no pistol that’s my…",
+    responder: ["Gene Simmons", "Bruce Kulick"],
+    lines: ["LOVE GUN!"],
   },
 ];
 
@@ -778,9 +794,13 @@ export const reactionFor = (
   speaker: string,
   situation: Situation,
   scope?: object,
-): { responder: string; text: string } | undefined => {
+  spoken?: string,
+): { responder: string | string[]; text: string } | undefined => {
   const trigger = reactions.find(
-    (r) => r.speaker === speaker && r.situation === situation,
+    (r) =>
+      r.speaker === speaker &&
+      r.situation === situation &&
+      (r.spoken === undefined || r.spoken === spoken),
   );
   if (trigger === undefined) {
     return undefined;

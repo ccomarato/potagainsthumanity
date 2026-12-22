@@ -832,10 +832,18 @@ export class ContentDatabase {
         await insertLine("rare", null, "winRound", position, line);
       }
       for (const reaction of trash.reactions) {
-        for (const [position, line] of reaction.lines.entries()) {
-          await insertLine("reaction", reaction.responder, reaction.situation, position, line, {
-            speaker: reaction.speaker,
-          });
+        const responders = Array.isArray(reaction.responder)
+          ? reaction.responder
+          : [reaction.responder];
+        for (const responder of responders) {
+          for (const [position, line] of reaction.lines.entries()) {
+            await insertLine("reaction", responder, reaction.situation, position, line, {
+              speaker: reaction.speaker,
+              ...(reaction.spoken === undefined
+                ? {}
+                : { spoken: reaction.spoken }),
+            });
+          }
         }
       }
 
