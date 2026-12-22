@@ -966,7 +966,7 @@
     "a calm, reassuring virility",
     "sturdy Eastern European women",
     "a pubic wig known as a merkin",
-    "a book called Cooking With Semen",
+    ["a book called ", {text: "Cooking With Semen", style: "Em"}],
     "Crusty Clam Crevice Cleaners",
     "the scene from It’s a Wonderful Life where George gets a boner",
     "bringing back the monocle as a men’s accessory",

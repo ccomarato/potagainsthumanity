@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.6.2 — 2026-12-21
 
+- **Card styling fix:** *Cooking With Semen* is italic now.
 - **New Barry White lines.**
 - **New Gerardo lines.**
 - **New Mr. Rake Da Leaves lines.**
