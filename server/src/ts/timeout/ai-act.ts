@@ -92,7 +92,7 @@ export const saySituationAfter = (
  * virtual player drops one of their general lines every so often,
  * unprompted — general lines should not have to wait for a win,
  * a loss, or a Head Hobo moment to surface. One self-rescheduling
- * chain per lobby, roughly one line every 45-90 seconds across
+ * chain per lobby, roughly one line every 90-150 seconds across
  * all virtual players combined, so chat stays lively, not spammy.
  *
  * The chain carries a token: starting a new game (Play again)
@@ -122,9 +122,8 @@ export const ambientTimeouts = (lobby: Lobby.Lobby): Timeout.After[] => {
   return [ambientAfter(chain, 30000, 60000)];
 };
 
-/** Talk-rate weight: Pope a little chattier, Dave saltier, as elsewhere. */
-const ambientWeight = (name: string): number =>
-  name === "Pope Leo XIV" ? 1.4 : name === "Dave Mustaine" ? 2 : 1;
+/** Speaker weight follows the same chat-rate tiers as reactions. */
+const ambientWeight = (name: string): number => TrashTalk.talkRate(name);
 
 const handleAmbient = (
   chain: number,
@@ -140,7 +139,7 @@ const handleAmbient = (
     ambientChains.delete(lobby);
     return {};
   }
-  const next = [ambientAfter(chain, 45000, 90000)];
+  const next = [ambientAfter(chain, 90000, 150000)];
   const humanConnected = Object.values(lobby.users).some(
     (u) => u.control === "Human" && u.connection === "Connected",
   );

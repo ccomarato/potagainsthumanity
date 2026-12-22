@@ -856,6 +856,9 @@ const talkRates: { [name: string]: number } = {
   "Pope Leo XIV": 1.25,
 };
 
+/** A virtual player's chat-rate multiplier (1.0 unless tiered). */
+export const talkRate = (name: string): number => talkRates[name] ?? 1;
+
 /** Roll a probability for a named virtual player. */
 export const chanceFor = (name: string, probability: number): boolean =>
   chance(Math.min(0.9, probability * (talkRates[name] ?? 1)));

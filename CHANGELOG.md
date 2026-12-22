@@ -6,7 +6,10 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+
 ## v0.6.2 — 2026-12-21
+
+- **Virtual players chatter less.** Ambient chat slows to a line every 90–150 seconds, and who speaks follows the same chat-rate tiers as their reactions.
 
 - **Bushwick: allow a custom response.** With the option on, a player who Bushwicks may write their own replacement White Card — a wildcard — instead of drawing one. Once per game per player.
 
