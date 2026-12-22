@@ -174,30 +174,6 @@ export const Schema = {
       required: ["tokens"],
       type: "object",
     },
-    ComedyWriter: {
-      $ref: "#/definitions/ComedyWriter_1",
-      description:
-        'Configuration for the "Comedy Writer" house rule.\nThis rule adds blank cards that players write as they play them.',
-    },
-    ComedyWriter_1: {
-      additionalProperties: false,
-      description:
-        'Configuration for the "Comedy Writer" house rule.\nThis rule adds blank cards that players write as they play them.',
-      properties: {
-        exclusive: {
-          description: "If only blank cards will be used.",
-          type: "boolean",
-        },
-        number: {
-          description: "The number of blank cards to add.",
-          maximum: 99999,
-          minimum: 1,
-          type: "number",
-        },
-      },
-      required: ["exclusive", "number"],
-      type: "object",
-    },
     Configure: {
       additionalProperties: false,
       description: "An action to change the configuration of the lobby.",
@@ -311,6 +287,11 @@ export const Schema = {
         },
         card: {
           $ref: "#/definitions/Id",
+        },
+        customText: {
+          description:
+            "Write this text as a WILDCARD replacement instead of drawing,\nwhen the Bushwick rule allows a custom response. Once per\nplayer per game.",
+          type: "string",
         },
       },
       required: ["action", "card"],
@@ -567,6 +548,13 @@ export const Schema = {
       additionalProperties: false,
       description:
         'Configuration for the "Bushwick" house rule.\nThis rule allows players to discard cards, but everyone else in the game can see the discarded card.',
+      properties: {
+        custom: {
+          description:
+            "If set, a player who Bushwicks may write their own replacement\nWhite Card (a WILDCARD) instead of drawing one, once per game.",
+          type: "boolean",
+        },
+      },
       type: "object",
     },
     PackingHeat: {
@@ -699,9 +687,6 @@ export const Schema = {
       additionalProperties: false,
       description: "The public view of the internal model.",
       properties: {
-        comedyWriter: {
-          $ref: "#/definitions/ComedyWriter",
-        },
         czarChoices: {
           $ref: "#/definitions/CzarChoices",
         },

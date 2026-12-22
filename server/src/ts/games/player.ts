@@ -9,6 +9,8 @@ export interface Public {
   score: Score;
   likes: Likes;
   presence: Presence;
+  /** Whether this player has used their once-per-game WILDCARD. */
+  wildcardUsed?: boolean;
 }
 
 /**
@@ -43,6 +45,8 @@ export interface Player {
   score: Score;
   presence: Presence;
   likes: Likes;
+  /** Whether this player has used their once-per-game WILDCARD. */
+  wildcardUsed?: boolean;
 }
 
 export const initial = (hand: Hand): Player => ({
@@ -56,6 +60,7 @@ export const censor = (player: Player): Public => ({
   score: player.score,
   presence: player.presence,
   likes: player.likes,
+  ...(player.wildcardUsed ? { wildcardUsed: true } : {}),
 });
 
 /**

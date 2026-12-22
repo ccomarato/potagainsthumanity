@@ -473,45 +473,22 @@ export function ConfigTabs({
             checked={draft.reboot !== null}
             onChange={(v) => update({ reboot: v ? 1 : null })}
           />
-          {/*
-            Comedy Writer is hidden for now. Restore this toggle and its
-            options if blank custom cards are wanted again.
-          <CheckRow
-            label="Comedy Writer"
-            desc="Add blank White Cards where players can write custom responses."
-            checked={draft.comedyWriter !== null}
-            onChange={(v) =>
-              update({ comedyWriter: v ? { number: 100, exclusive: false } : null })
-            }
-          />
-          {draft.comedyWriter !== null ? (
-            <div className="flex flex-col gap-3 pl-6">
-              <NumberField
-                label="Blank cards to add"
-                value={draft.comedyWriter.number}
-                min={1}
-                max={99999}
-                onCommit={(v) =>
-                  update({ comedyWriter: { ...draft.comedyWriter!, number: v ?? 100 } })
-                }
-              />
-              <CheckRow
-                label="Blank cards only"
-                desc="Only the blank cards are used — no deck answers."
-                checked={draft.comedyWriter.exclusive}
-                onChange={(v) =>
-                  update({ comedyWriter: { ...draft.comedyWriter!, exclusive: v } })
-                }
-              />
-            </div>
-          ) : null}
-          */}
           <CheckRow
             label="Bushwick"
             desc="At any time, a player may discard a White Card from their hand and draw a new card. When they do this, the discarded card is shown publicly."
             checked={draft.neverHaveIEver}
             onChange={(v) => update({ neverHaveIEver: v })}
           />
+          {draft.neverHaveIEver ? (
+            <div className="flex flex-col gap-3 pl-6">
+              <CheckRow
+                label="Allow a custom response"
+                desc="When a player Bushwicks, they may write their own replacement White Card — a WILDCARD — instead of drawing one. Once per game per player."
+                checked={draft.bushwickCustom}
+                onChange={(v) => update({ bushwickCustom: v })}
+              />
+            </div>
+          ) : null}
           {/*
             Happy Ending is hidden for now. Restore this toggle if the
             final-round haiku is wanted again.

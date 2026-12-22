@@ -691,17 +691,10 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 </p>
               </li>
               */}
-              {/*
-                Comedy Writer is hidden for now.
-              <li>
-                <p className="font-bold text-white">Comedy Writer</p>
-                <p>Add blank White Cards where players can write custom responses.</p>
-              </li>
-              */}
               <li>
                 <p className="font-bold text-white">Bushwick</p>
                 <p>
-                  At any time, a player may discard a White Card from their hand and draw a new card. When they do this, the discarded card is shown publicly.
+                  At any time, a player may discard a White Card from their hand and draw a new card. When they do this, the discarded card is shown publicly. If custom responses are allowed, a player may instead write their own replacement — a WILDCARD — once per game.
                 </p>
               </li>
               {/*

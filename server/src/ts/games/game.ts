@@ -172,32 +172,7 @@ export class Game {
     users: { [id: string]: User.User },
     rules: Rules.Rules,
   ): Game & { round: Round.Starting | Round.Playing } {
-    let allTemplates: Iterable<Decks.Templates>;
-    const cw = rules.houseRules.comedyWriter;
-    if (cw !== undefined) {
-      const blanks: Decks.Templates = {
-        calls: new Set(),
-        responses: new Set(
-          wu.repeat({}, cw.number).map(() => ({
-            id: Card.id(),
-            source: { source: "Custom" },
-            text: "",
-          })),
-        ),
-      };
-      allTemplates = [
-        ...(cw.exclusive
-          ? wu(templates).map((t) => ({
-              calls: t.calls,
-              responses: new Set<Card.Response>(),
-            }))
-          : templates),
-        blanks,
-      ];
-    } else {
-      allTemplates = templates;
-    }
-    const gameDecks = Decks.decks(allTemplates);
+    const gameDecks = Decks.decks(templates);
     const playerOrder = wu(Object.entries(users))
       .map(([id, _]) => id)
       .toArray();

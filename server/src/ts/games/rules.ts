@@ -109,28 +109,16 @@ export interface Reboot {
 }
 
 /**
- * Configuration for the "Comedy Writer" house rule.
- * This rule adds blank cards that players write as they play them.
- */
-export interface ComedyWriter {
-  /**
-   * The number of blank cards to add.
-   * @TJS-type integer
-   * @minimum 1
-   * @maximum 99999
-   */
-  number: number;
-  /**
-   * If only blank cards will be used.
-   */
-  exclusive: boolean;
-}
-
-/**
  * Configuration for the "Bushwick" house rule.
  * This rule allows players to discard cards, but everyone else in the game can see the discarded card.
  */
-export interface NeverHaveIEver {}
+export interface NeverHaveIEver {
+  /**
+   * If set, a player who Bushwicks may write their own replacement
+   * White Card (a WILDCARD) instead of drawing one, once per game.
+   */
+  custom?: boolean;
+}
 
 /**
  * Configuration for the "Head Hobo's Pick" house rule.

@@ -76,7 +76,6 @@ const HOUSE_RULE_NAMES: { [key: string]: string } = {
   czarChoices: "Chris Brown Rule",
   reboot: "The Crackdown",
   packingHeat: "Packing a Blackjack",
-  comedyWriter: "Comedy Writer",
   neverHaveIEver: "Bushwick",
   happyEnding: "Happy Ending",
   winnersPick: "Head Hobo's Pick",
@@ -145,7 +144,7 @@ function applySlotTransform(
 
 function sourceLabel(card: ResponseCard): string {
   const source = card.source as { source?: unknown; id?: unknown };
-  if (source.source === "Custom") return "Comedy Writer";
+  if (source.source === "Custom") return "WILDCARD";
   if (source.id === "pah-season1-en") return "PoT Season 1";
   if (source.id === "pah-season2-en") return "PoT Season 2";
   if (source.id === "pah-season3-en") return "PoT Season 3";
@@ -1162,6 +1161,8 @@ function SyncView({
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [customText, setCustomText] = useState<Record<string, string>>({});
   const [discardMode, setDiscardMode] = useState(false);
+  const [bushwickCard, setBushwickCard] = useState<ResponseCard | null>(null);
+  const [wildcardText, setWildcardText] = useState("");
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [customCallText, setCustomCallText] = useState("");
   const [startPending, setStartPending] = useState(false);
@@ -1198,6 +1199,8 @@ function SyncView({
   );
   const houseRules = game?.rules.houseRules ?? state.config.rules.houseRules;
   const reboot = houseRules.reboot as object | undefined;
+  const bushwickCustom =
+    (houseRules.neverHaveIEver as { custom?: boolean } | undefined)?.custom === true;
   const myPlayer = myUid ? game?.players[myUid] : undefined;
 
   useEffect(() => {
@@ -1339,8 +1342,25 @@ function SyncView({
     return true;
   };
 
+  const finishBushwick = (card: ResponseCard, customText?: string) => {
+    send({
+      action: "Discard",
+      card: card.id,
+      ...(customText === undefined ? {} : { customText }),
+    });
+    setSelectedIds((ids) => ids.filter((id) => id !== card.id));
+    setDiscardMode(false);
+    setBushwickCard(null);
+    setWildcardText("");
+  };
+
   const handleCardTap = async (card: ResponseCard) => {
     if (discardMode) {
+      if (bushwickCustom && !myPlayer?.wildcardUsed) {
+        setWildcardText("");
+        setBushwickCard(card);
+        return;
+      }
       if (
         !(await confirm(
           `Discard “${plainCardText(card.text) || "blank card"}” publicly and draw a replacement?`,
@@ -1348,9 +1368,7 @@ function SyncView({
         ))
       )
         return;
-      send({ action: "Discard", card: card.id });
-      setSelectedIds((ids) => ids.filter((id) => id !== card.id));
-      setDiscardMode(false);
+      finishBushwick(card);
       return;
     }
     if (!canPlay) return;
@@ -1367,7 +1385,7 @@ function SyncView({
     // Click on selecting a card, not on deselecting one.
     if (!selectedIds.includes(card.id)) playSound("click");
     // Completing the selection is the submission: Pick 1 submits on the
-    // tap, Pick 2 submits on the second tap. A blank Comedy Writer card
+    // tap, Pick 2 submits on the second tap. A WILDCARD card
     // is the one exception, since it still needs its text written first.
     if (nextIds.length === slots && submitSelection(nextIds)) return;
     setSelectedIds(nextIds);
@@ -1840,7 +1858,10 @@ function SyncView({
 
               {discardMode ? (
                 <p className="mb-2 rounded-xl bg-red-950/80 px-3 py-2 text-sm font-bold text-red-100">
-                  Bushwick mode: tap a White Card to discard it publicly and draw a new card.
+                  Bushwick mode: tap a White Card to discard it publicly
+                  {bushwickCustom && !myPlayer?.wildcardUsed
+                    ? " — then draw a replacement or write your WILDCARD."
+                    : " and draw a new card."}
                 </p>
               ) : null}
 
@@ -1963,6 +1984,70 @@ function SyncView({
       ) : showSettings ? (
         <div id="game-settings" className="scroll-mt-4">
           <ReadOnlySettings state={state} />
+        </div>
+      ) : null}
+
+      {bushwickCard ? (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 px-4"
+          onClick={() => setBushwickCard(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Bushwick replacement"
+            className="w-full max-w-sm rounded-2xl border border-purple-700 bg-[#2b0066] p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setBushwickCard(null);
+            }}
+          >
+            <p className="text-base font-semibold text-white">
+              Discard “{plainCardText(bushwickCard.text) || "blank card"}”
+              publicly. Draw a replacement, or write your WILDCARD?
+            </p>
+            <p className="mt-1 text-sm text-purple-300">
+              One wildcard per game.
+            </p>
+            <input
+              autoFocus
+              value={wildcardText}
+              onChange={(e) => setWildcardText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && wildcardText.trim()) {
+                  finishBushwick(bushwickCard, wildcardText.trim());
+                }
+              }}
+              placeholder="Write your custom response"
+              className="mt-3 w-full rounded-xl border border-purple-700 bg-purple-950/60 px-3 py-2 text-sm font-bold text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
+            />
+            <div className="mt-4 flex flex-col gap-2">
+              <button
+                type="button"
+                disabled={!wildcardText.trim()}
+                onClick={() =>
+                  finishBushwick(bushwickCard, wildcardText.trim())
+                }
+                className="w-full rounded-xl bg-yellow-300 px-4 py-2.5 font-black text-purple-950 hover:bg-yellow-200 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Write my wildcard
+              </button>
+              <button
+                type="button"
+                onClick={() => finishBushwick(bushwickCard)}
+                className="w-full rounded-xl border border-purple-600 px-4 py-2.5 font-bold text-purple-100 hover:bg-purple-800"
+              >
+                Draw a White Card
+              </button>
+              <button
+                type="button"
+                onClick={() => setBushwickCard(null)}
+                className="w-full rounded-xl px-4 py-2 font-bold text-purple-300 hover:bg-purple-800"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
         </div>
       ) : null}
     </>

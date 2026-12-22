@@ -14,7 +14,7 @@
  *    ended) fire-and-forget, and
  *  - logs custom cards players create: Black Cards written under
  *    the Chris Brown rule (czarChoices custom) and White Cards
- *    written under Comedy Writer, each with its creator and a
+ *    written as a WILDCARD, each with its creator and a
  *    timestamp.
  *
  * Logging must never break or stall gameplay: every write is
@@ -270,6 +270,34 @@ export interface LobbySnapshot {
   customWhites: { [cardId: string]: CustomCardSeen };
 }
 
+/**
+ * House typography for a WILDCARD's text as it is written to the
+ * database: curly apostrophes and quotes, em dashes, and a real
+ * ellipsis, matching the deck cards. The card in the game keeps
+ * exactly what the player typed; only the logged copy is styled.
+ * Wording, capitalization, and terminal punctuation are untouched.
+ */
+export const wildcardTypography = (text: string): string =>
+  text
+    .trim()
+    .replace(/\.\.\./g, "\u2026")
+    .replace(/--/g, "\u2014")
+    // Double quotes: opening after start/space/opening punctuation,
+    // closing everywhere else.
+    .replace(/(^|[\s(\u2014])"/g, "$1\u201c")
+    .replace(/"/g, "\u201d")
+    // Single quotes: apostrophes inside or ending a word, and
+    // leading elisions ('cause), become a right single quote; a
+    // quote opening a quoted phrase becomes a left single quote.
+    .replace(/(\w)'(\w)/g, "$1\u2019$2")
+    .replace(/(\w)'(?=$|[\s.,!?;:\u201d])/g, "$1\u2019")
+    .replace(
+      /(^|\s)'(cause|til|em|round|bout|sup|gainst|\d)/gi,
+      "$1\u2019$2",
+    )
+    .replace(/(^|[\s(\u201c])'/g, "$1\u2018")
+    .replace(/'/g, "\u2019");
+
 const customBlackOf = (lobby: Lobby): CustomBlackSeen | undefined => {
   const round = lobby.game?.round;
   if (round === undefined || !("call" in round)) {
@@ -491,7 +519,7 @@ export class ContentDatabase {
   /**
    * Log custom cards created by this change: a Black Card the
    * Head Hobo wrote under the Chris Brown rule, and White Cards
-   * players wrote under Comedy Writer. Diffed from the snapshot,
+   * players wrote as WILDCARDs. Diffed from the snapshot,
    * deduped by card id + text, fire-and-forget like the rest.
    */
   private logCustomCards(
@@ -512,7 +540,7 @@ export class ContentDatabase {
         this.insertCustomBlack(gameCode, black),
       );
     }
-    if (rules.comedyWriter === undefined) {
+    if (rules.neverHaveIEver?.custom !== true) {
       return;
     }
     for (const [cardId, white] of Object.entries(customWhitesOf(lobby))) {
@@ -572,7 +600,7 @@ export class ContentDatabase {
         `INSERT INTO ${SCHEMA}.custom_white_cards
            (game_log_id, game_code, response_text, created_by)
          VALUES ($1, $2, $3, $4);`,
-        [gameLogId ?? null, gameCode, white.text, white.createdBy],
+        [gameLogId ?? null, gameCode, wildcardTypography(white.text), white.createdBy],
       );
     });
   }

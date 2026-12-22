@@ -1,7 +1,7 @@
 import { InvalidActionError } from "../../../errors/validation.js";
 import * as Event from "../../../event.js";
 import * as CardDiscarded from "../../../events/game-event/card-discarded.js";
-import type * as Card from "../../../games/cards/card.js";
+import * as Card from "../../../games/cards/card.js";
 import type { Player as PlayerModel } from "../../../games/player.js";
 import type * as Lobby from "../../../lobby.js";
 import * as Util from "../../../util.js";
@@ -15,6 +15,12 @@ import type { Player } from "../player.js";
 export interface Discard {
   action: "Discard";
   card: Card.Id;
+  /**
+   * Write this text as a WILDCARD replacement instead of drawing,
+   * when the Bushwick rule allows a custom response. Once per
+   * player per game.
+   */
+  customText?: string;
 }
 
 class DiscardActions extends Actions.Implementation<
@@ -30,7 +36,8 @@ class DiscardActions extends Actions.Implementation<
     lobby,
     action,
   ) => {
-    if (lobby.game.rules.houseRules.neverHaveIEver === undefined) {
+    const bushwick = lobby.game.rules.houseRules.neverHaveIEver;
+    if (bushwick === undefined) {
       throw new InvalidActionError(
         "The “Bushwick” house rule is not enabled this game, but must be to do that.",
       );
@@ -41,8 +48,33 @@ class DiscardActions extends Actions.Implementation<
     if (card === undefined) {
       throw new InvalidActionError("Must have the card to discard it.");
     }
+    let replacement: Card.Response;
+    if (action.customText !== undefined) {
+      const text = action.customText.trim();
+      if (bushwick.custom !== true) {
+        throw new InvalidActionError(
+          "A custom response is not allowed this game.",
+        );
+      }
+      if (text === "") {
+        throw new InvalidActionError("Write something on the WILDCARD.");
+      }
+      if (player.wildcardUsed) {
+        throw new InvalidActionError(
+          "You have already used your WILDCARD this game.",
+        );
+      }
+      player.wildcardUsed = true;
+      lobby.game.decks.responses.discard([card]);
+      replacement = {
+        id: Card.id(),
+        source: { source: "Custom" },
+        text,
+      };
+    } else {
+      [replacement] = lobby.game.decks.responses.replace(card);
+    }
     player.hand = player.hand.filter((c) => c.id !== action.card);
-    const [replacement] = lobby.game.decks.responses.replace(card);
     player.hand.unshift(replacement);
     const events = Util.asOptionalIterable(
       Event.playerSpecificAddition(CardDiscarded.of(id, card), (to) =>

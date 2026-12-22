@@ -1,5 +1,4 @@
 import type {
-  ComedyWriter,
   NeverHaveIEver,
   PackingHeat,
   Reboot,
@@ -16,7 +15,6 @@ import type * as WinnersPick from "./winners-pick.js";
 export interface HouseRules {
   packingHeat?: PackingHeat;
   reboot?: Reboot;
-  comedyWriter?: ComedyWriter;
   rando: Rando.Rando;
   neverHaveIEver?: NeverHaveIEver;
   happyEnding?: HappyEnding.HappyEnding;
@@ -31,7 +29,6 @@ export interface HouseRules {
 export interface Public {
   packingHeat?: PackingHeat;
   reboot?: Reboot;
-  comedyWriter?: ComedyWriter;
   rando?: Rando.Public;
   neverHaveIEver?: NeverHaveIEver;
   happyEnding?: HappyEnding.HappyEnding;

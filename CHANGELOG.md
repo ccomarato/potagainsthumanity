@@ -6,6 +6,10 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+## v0.6.2 — 2026-12-21
+
+- **Bushwick: allow a custom response.** With the option on, a player who Bushwicks may write their own replacement White Card — a WILDCARD — instead of drawing one. Once per game per player.
+
 ## v0.6.1 — 2026-12-21
 
 - **New Paul Stanley and Gene Simmons lines**, including a call-and-response: when Paul says “Honey, that ain’t no pistol that’s my…”, Gene or Bruce answers “LOVE GUN!”

@@ -57,8 +57,9 @@ export interface DraftConfig {
   reboot: number | null;
   happyEnding: boolean;
   czarChoices: { numberOfChoices: number; custom: boolean } | null;
-  comedyWriter: { number: number; exclusive: boolean } | null;
   neverHaveIEver: boolean;
+  /** Bushwick sub-option: allow a custom response (WILDCARD). */
+  bushwickCustom: boolean;
   timeLimitMode: "Hard" | "Soft";
   starting: number | null;
   playing: DraftStage;
@@ -99,7 +100,7 @@ export function draftFromConfig(config: PublicConfig): DraftConfig {
   const rando = ruleOf(config, "rando");
   const reboot = ruleOf(config, "reboot");
   const czar = ruleOf(config, "czarChoices");
-  const comedy = ruleOf(config, "comedyWriter");
+  const bushwick = ruleOf(config, "neverHaveIEver");
   return {
     decks: config.decks.map((d) => ({ ...d })),
     handSize: config.rules.handSize,
@@ -118,14 +119,8 @@ export function draftFromConfig(config: PublicConfig): DraftConfig {
             custom: czar.custom === true,
           }
         : null,
-    comedyWriter:
-      comedy !== null
-        ? {
-            number: num(comedy.number) ?? 100,
-            exclusive: comedy.exclusive === true,
-          }
-        : null,
     neverHaveIEver: hr.neverHaveIEver !== undefined,
+    bushwickCustom: bushwick?.custom === true,
     timeLimitMode: stages.timeLimitMode,
     starting: stages.starting ?? null,
     playing: stageOf(stages.playing) ?? { duration: null, after: 6 },
@@ -275,7 +270,6 @@ export function buildConfigurePatch(
   ruleToggleOp(ops, "/rules/houseRules/noHobo", hr.noHobo !== undefined, draft.noHobo);
   ruleToggleOp(ops, "/rules/houseRules/packingHeat", hr.packingHeat !== undefined, draft.packingHeat);
   ruleToggleOp(ops, "/rules/houseRules/happyEnding", hr.happyEnding !== undefined, draft.happyEnding);
-  ruleToggleOp(ops, "/rules/houseRules/neverHaveIEver", hr.neverHaveIEver !== undefined, draft.neverHaveIEver);
 
   const currentRando = num(ruleOf(config, "rando")?.number) ?? 0;
   ruleValueOp(
@@ -307,22 +301,20 @@ export function buildConfigurePatch(
           ...(draft.czarChoices.custom ? { custom: true } : {}),
         };
   ruleValueOp(ops, "/rules/houseRules/czarChoices", currentCzarValue, nextCzarValue);
-  const currentComedy = ruleOf(config, "comedyWriter");
-  const currentComedyValue =
-    currentComedy === null
+  const currentBushwick = ruleOf(config, "neverHaveIEver");
+  const currentBushwickValue =
+    currentBushwick === null
       ? undefined
-      : {
-          number: num(currentComedy.number) ?? 100,
-          exclusive: currentComedy.exclusive === true,
-        };
-  const nextComedyValue =
-    draft.comedyWriter === null
-      ? undefined
-      : {
-          number: draft.comedyWriter.number,
-          exclusive: draft.comedyWriter.exclusive,
-        };
-  ruleValueOp(ops, "/rules/houseRules/comedyWriter", currentComedyValue, nextComedyValue);
+      : { ...(currentBushwick.custom === true ? { custom: true } : {}) };
+  const nextBushwickValue = !draft.neverHaveIEver
+    ? undefined
+    : { ...(draft.bushwickCustom ? { custom: true } : {}) };
+  ruleValueOp(
+    ops,
+    "/rules/houseRules/neverHaveIEver",
+    currentBushwickValue,
+    nextBushwickValue,
+  );
 
   // Time limits.
   const stages = config.rules.stages;
