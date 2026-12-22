@@ -115,7 +115,7 @@ export interface Reboot {
 export interface NeverHaveIEver {
   /**
    * If set, a player who Bushwicks may write their own replacement
-   * White Card (a WILDCARD) instead of drawing one, once per game.
+   * White Card (a wildcard) instead of drawing one, once per game.
    */
   custom?: boolean;
 }

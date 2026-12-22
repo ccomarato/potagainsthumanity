@@ -16,7 +16,7 @@ export interface Discard {
   action: "Discard";
   card: Card.Id;
   /**
-   * Write this text as a WILDCARD replacement instead of drawing,
+   * Write this text as a wildcard replacement instead of drawing,
    * when the Bushwick rule allows a custom response. Once per
    * player per game.
    */
@@ -57,11 +57,11 @@ class DiscardActions extends Actions.Implementation<
         );
       }
       if (text === "") {
-        throw new InvalidActionError("Write something on the WILDCARD.");
+        throw new InvalidActionError("Write something on the wildcard.");
       }
       if (player.wildcardUsed) {
         throw new InvalidActionError(
-          "You have already used your WILDCARD this game.",
+          "You have already used your wildcard this game.",
         );
       }
       player.wildcardUsed = true;

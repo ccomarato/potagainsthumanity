@@ -694,7 +694,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               <li>
                 <p className="font-bold text-white">Bushwick</p>
                 <p>
-                  At any time, a player may discard a White Card from their hand and draw a new card. When they do this, the discarded card is shown publicly. If custom responses are allowed, a player may instead write their own replacement — a WILDCARD — once per game.
+                  At any time, a player may discard a White Card from their hand and draw a new card. When they do this, the discarded card is shown publicly. If custom responses are allowed, a player may instead write their own replacement — a wildcard — once per game.
                 </p>
               </li>
               {/*

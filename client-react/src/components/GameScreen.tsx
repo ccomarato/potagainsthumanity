@@ -144,7 +144,7 @@ function applySlotTransform(
 
 function sourceLabel(card: ResponseCard): string {
   const source = card.source as { source?: unknown; id?: unknown };
-  if (source.source === "Custom") return "WILDCARD";
+  if (source.source === "Custom") return "Wildcard";
   if (source.id === "pah-season1-en") return "PoT Season 1";
   if (source.id === "pah-season2-en") return "PoT Season 2";
   if (source.id === "pah-season3-en") return "PoT Season 3";
@@ -1385,7 +1385,7 @@ function SyncView({
     // Click on selecting a card, not on deselecting one.
     if (!selectedIds.includes(card.id)) playSound("click");
     // Completing the selection is the submission: Pick 1 submits on the
-    // tap, Pick 2 submits on the second tap. A WILDCARD card
+    // tap, Pick 2 submits on the second tap. A wildcard card
     // is the one exception, since it still needs its text written first.
     if (nextIds.length === slots && submitSelection(nextIds)) return;
     setSelectedIds(nextIds);
@@ -1860,7 +1860,7 @@ function SyncView({
                 <p className="mb-2 rounded-xl bg-red-950/80 px-3 py-2 text-sm font-bold text-red-100">
                   Bushwick mode: tap a White Card to discard it publicly
                   {bushwickCustom && !myPlayer?.wildcardUsed
-                    ? " — then draw a replacement or write your WILDCARD."
+                    ? " — then draw a replacement or write your wildcard."
                     : " and draw a new card."}
                 </p>
               ) : null}
@@ -2004,7 +2004,7 @@ function SyncView({
           >
             <p className="text-base font-semibold text-white">
               Discard “{plainCardText(bushwickCard.text) || "blank card"}”
-              publicly. Draw a replacement, or write your WILDCARD?
+              publicly. Draw a replacement, or write your wildcard?
             </p>
             <p className="mt-1 text-sm text-purple-300">
               One wildcard per game.

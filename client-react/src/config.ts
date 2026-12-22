@@ -58,7 +58,7 @@ export interface DraftConfig {
   happyEnding: boolean;
   czarChoices: { numberOfChoices: number; custom: boolean } | null;
   neverHaveIEver: boolean;
-  /** Bushwick sub-option: allow a custom response (WILDCARD). */
+  /** Bushwick sub-option: allow a custom response (wildcard). */
   bushwickCustom: boolean;
   timeLimitMode: "Hard" | "Soft";
   starting: number | null;

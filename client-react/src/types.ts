@@ -145,7 +145,7 @@ export interface PublicPlayer {
   score: number;
   likes: number;
   presence: PlayerPresence;
-  /** Whether this player has used their once-per-game WILDCARD. */
+  /** Whether this player has used their once-per-game wildcard. */
   wildcardUsed?: boolean;
 }
 

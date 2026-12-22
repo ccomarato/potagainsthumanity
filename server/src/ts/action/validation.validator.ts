@@ -290,7 +290,7 @@ export const Schema = {
         },
         customText: {
           description:
-            "Write this text as a WILDCARD replacement instead of drawing,\nwhen the Bushwick rule allows a custom response. Once per\nplayer per game.",
+            "Write this text as a wildcard replacement instead of drawing,\nwhen the Bushwick rule allows a custom response. Once per\nplayer per game.",
           type: "string",
         },
       },
@@ -551,7 +551,7 @@ export const Schema = {
       properties: {
         custom: {
           description:
-            "If set, a player who Bushwicks may write their own replacement\nWhite Card (a WILDCARD) instead of drawing one, once per game.",
+            "If set, a player who Bushwicks may write their own replacement\nWhite Card (a wildcard) instead of drawing one, once per game.",
           type: "boolean",
         },
       },

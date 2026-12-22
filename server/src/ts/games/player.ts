@@ -9,7 +9,7 @@ export interface Public {
   score: Score;
   likes: Likes;
   presence: Presence;
-  /** Whether this player has used their once-per-game WILDCARD. */
+  /** Whether this player has used their once-per-game wildcard. */
   wildcardUsed?: boolean;
 }
 
@@ -45,7 +45,7 @@ export interface Player {
   score: Score;
   presence: Presence;
   likes: Likes;
-  /** Whether this player has used their once-per-game WILDCARD. */
+  /** Whether this player has used their once-per-game wildcard. */
   wildcardUsed?: boolean;
 }
 

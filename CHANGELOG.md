@@ -8,7 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.6.2 — 2026-12-21
 
-- **Bushwick: allow a custom response.** With the option on, a player who Bushwicks may write their own replacement White Card — a WILDCARD — instead of drawing one. Once per game per player.
+- **Bushwick: allow a custom response.** With the option on, a player who Bushwicks may write their own replacement White Card — a wildcard — instead of drawing one. Once per game per player.
 
 ## v0.6.1 — 2026-12-21
 

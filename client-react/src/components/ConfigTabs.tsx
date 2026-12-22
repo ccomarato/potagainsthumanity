@@ -483,7 +483,7 @@ export function ConfigTabs({
             <div className="flex flex-col gap-3 pl-6">
               <CheckRow
                 label="Allow a custom response"
-                desc="When a player Bushwicks, they may write their own replacement White Card — a WILDCARD — instead of drawing one. Once per game per player."
+                desc="When a player Bushwicks, they may write their own replacement White Card — a wildcard — instead of drawing one. Once per game per player."
                 checked={draft.bushwickCustom}
                 onChange={(v) => update({ bushwickCustom: v })}
               />

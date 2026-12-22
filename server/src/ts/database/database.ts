@@ -14,7 +14,7 @@
  *    ended) fire-and-forget, and
  *  - logs custom cards players create: Black Cards written under
  *    the Chris Brown rule (czarChoices custom) and White Cards
- *    written as a WILDCARD, each with its creator and a
+ *    written as a wildcard, each with its creator and a
  *    timestamp.
  *
  * Logging must never break or stall gameplay: every write is
@@ -271,7 +271,7 @@ export interface LobbySnapshot {
 }
 
 /**
- * House typography for a WILDCARD's text as it is written to the
+ * House typography for a wildcard's text as it is written to the
  * database: curly apostrophes and quotes, em dashes, and a real
  * ellipsis, matching the deck cards. The card in the game keeps
  * exactly what the player typed; only the logged copy is styled.
@@ -519,7 +519,7 @@ export class ContentDatabase {
   /**
    * Log custom cards created by this change: a Black Card the
    * Head Hobo wrote under the Chris Brown rule, and White Cards
-   * players wrote as WILDCARDs. Diffed from the snapshot,
+   * players wrote as wildcards. Diffed from the snapshot,
    * deduped by card id + text, fire-and-forget like the rest.
    */
   private logCustomCards(
