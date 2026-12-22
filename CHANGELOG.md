@@ -7,7 +7,14 @@ under a version heading when that version is tagged.
 ## Unreleased
 
 
+
+
 ## v0.6.2 — 2026-12-21
+
+- **Settings no longer snap back.** Changing a setting while the previous change was still applying (e.g. turning on Retard in Boy’s Room, then picking 3 virtual players) could be overwritten by the earlier change landing; the newer choice now sticks.
+- **New Paul Stanley line.**
+- **New Paul Stanley line.**
+- **Settings no longer unhide themselves on the final page.**
 
 - **Virtual players chatter less.** Ambient chat slows to a line every 90–150 seconds, and who speaks follows the same chat-rate tiers as their reactions.
 
@@ -16,7 +23,6 @@ under a version heading when that version is tagged.
 ## v0.6.1 — 2026-12-21
 
 - **New Paul Stanley and Gene Simmons lines**, including a call-and-response: when Paul says “Honey, that ain’t no pistol that’s my…”, Gene or Bruce answers “LOVE GUN!”
-- **New Paul Stanley line.**
 - **New Paul Anka lines.**
 - **Virtual players Bushwick less often.**
 - **The game stays warm.** One replica now runs at all times, so the first player after a quiet spell no longer waits on a cold start.
@@ -61,7 +67,6 @@ under a version heading when that version is tagged.
 - **Create a game opens to the Rules tab by default**, and the Chris Brown Rule now sits above The Crackdown in the rules list everywhere it appears.
 - **Your hand hides once your play is in**, to cut down on scrolling. Taking your play back shows it again.
 - **#NoHobo voting shows who has voted** and who is still out, without showing what anyone voted for.
-- **Settings no longer unhide themselves on the final page.**
 - **Edits to cards in the Season 2 deck.**
 - **Edits to cards in the Season 3 deck.**
 - **Additional random game names were added.**

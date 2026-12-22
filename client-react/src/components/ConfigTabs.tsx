@@ -12,7 +12,7 @@
  * Only the owner sees this panel (ConfigTabs is rendered for the
  * owner only); everyone else gets the read-only settings list.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getSources, type BuiltInDeckInfo } from "../api";
 import {
   buildConfigurePatch,
@@ -190,6 +190,7 @@ export function ConfigTabs({
   const [available, setAvailable] = useState<BuiltInDeckInfo[]>([]);
   const [availableError, setAvailableError] = useState(false);
   const [addDeckId, setAddDeckId] = useState("");
+  const [retryOnSync, setRetryOnSync] = useState(false);
 
   useEffect(() => {
     getSources()
@@ -202,24 +203,35 @@ export function ConfigTabs({
   // edits, or when the version we just applied shows up.
   useEffect(() => {
     if (expectedVersion !== null && config.version === expectedVersion) {
-      setDraft(draftFromConfig(config));
-      setDirty(false);
+      // The config we just applied arrived. Adopt it only if the
+      // draft has not moved on since; edits made while the apply
+      // was in flight (e.g. turning Retard in Boy's Room on, then
+      // immediately picking 3 virtuals) must not be wiped by the
+      // echo of the earlier apply — keep them and re-apply.
+      if (JSON.stringify(draft) === appliedDraft.current) {
+        setDraft(draftFromConfig(config));
+        setDirty(false);
+      } else {
+        setRetryOnSync(true);
+      }
       setBaseVersion(config.version);
       setExpectedVersion(null);
     } else if (!dirty && config.version !== baseVersion) {
       setDraft(draftFromConfig(config));
       setBaseVersion(config.version);
     }
-  }, [config, dirty, baseVersion, expectedVersion]);
+  }, [config, draft, dirty, baseVersion, expectedVersion]);
 
   const update = (patch: Partial<DraftConfig>) => {
     setDraft((d) => ({ ...d, ...patch }));
     setDirty(true);
   };
 
+  const appliedDraft = useRef<string | null>(null);
   const apply = () => {
     const change = buildConfigurePatch(config, draft);
     if (!change) return;
+    appliedDraft.current = JSON.stringify(draft);
     setExpectedVersion(String(Number(config.version) + 1));
     send({ action: "Configure", change });
   };
@@ -227,7 +239,6 @@ export function ConfigTabs({
   // If the server config moved under us (e.g. virtual players were
   // added, bumping the version), the patch test fails. Retry once
   // the fresh config arrives instead of showing a raw error.
-  const [retryOnSync, setRetryOnSync] = useState(false);
   useEffect(() => {
     if (lastError?.includes("TestError") && dirty) {
       setRetryOnSync(true);

@@ -477,7 +477,7 @@ const players: { [name: string]: PlayerLines } = {
       "APPALLING. This is despicable. Stupidity is no excuse for being ignorant. Stunned.",
       "Please play fair and don’t go to the hospital. Treat the Hoax at home.",
     ],
-    winGame: ["Boom!", "Lick it… uppppppppppppppppp!"],
+    winGame: ["Boom!", "Lick it… uppppppppppppppppp!", "You people are dynamite! 🧨"],
     loseGame: [
       "What a jerk. Go back to obscurity.",
       "These are TERRORISTS. This is armed insurrection. Shame.",
