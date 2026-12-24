@@ -781,12 +781,37 @@ export const router = (
         typeof req.query["token"] === "string" ? req.query["token"] : "";
       const ntfyControl = ntfy.configured
         ? `<h2>New-game phone notifications (ntfy)</h2>
-<p>Status: <strong>${ntfy.enabled ? "ON" : "OFF"}</strong></p>
 <form method="post" action="/api/analytics/ntfy-toggle?days=${days}&token=${encodeURIComponent(pageToken)}">
-<input type="hidden" name="enabled" value="${ntfy.enabled ? "false" : "true"}">
-<button type="submit" style="background:#f5d90a;color:#290062;border:0;border-radius:0.6rem;padding:0.6rem 1.2rem;font-weight:700;font-size:1rem;cursor:pointer">Turn ${ntfy.enabled ? "OFF" : "ON"}</button>
+<div class="radio-row" role="radiogroup" aria-label="New-game phone notifications">
+<label class="radio-option"><input type="radio" name="enabled" value="true"${ntfy.enabled ? " checked" : ""} onchange="this.form.submit()"> On</label>
+<label class="radio-option"><input type="radio" name="enabled" value="false"${ntfy.enabled ? "" : " checked"} onchange="this.form.submit()"> Off</label>
+</div>
+<noscript><button type="submit" class="apply-button">Apply</button></noscript>
 </form>`
         : `<h2>New-game phone notifications (ntfy)</h2><p class="empty">Not configured (no topic set).</p>`;
+      const categories: [string, string][] = [
+        ["notifications", "Notifications"],
+        ["traffic", "Traffic"],
+        ["audience", "Audience & geo"],
+        ["games", "Games & house rules"],
+        ["virtuals", "Virtual players"],
+        ["players", "Players & chat"],
+        ["cards", "Cards"],
+      ];
+      const categoryFilter = `<details class="category-filter">
+<summary id="category-summary">Categories: All</summary>
+<div class="category-options">
+${categories
+  .map(
+    ([id, label]) =>
+      `<label class="category-option"><input type="checkbox" class="category-checkbox" value="${id}" checked> ${escapeHtml(label)}</label>`,
+  )
+  .join("\n")}
+<button type="button" id="category-all" class="apply-button">All</button>
+</div>
+</details>`;
+      const section = (category: string, html: string): string =>
+        `<section data-category="${category}">${html}</section>`;
       res
         .type("html")
         .send(
@@ -805,35 +830,69 @@ export const router = (
   .fact span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #b79aff; }
   .fact strong { font-size: 1.25rem; }
   .empty { color: #b79aff; } a { color: #f5d90a; }
+  .radio-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .radio-option, .category-option { display: flex; align-items: center; gap: 0.5rem; background: #290062; border-radius: 0.6rem; padding: 0.7rem 1rem; cursor: pointer; min-height: 2.75rem; box-sizing: border-box; }
+  .radio-option input, .category-option input { width: 1.25rem; height: 1.25rem; accent-color: #f5d90a; flex: none; }
+  .apply-button { background: #f5d90a; color: #290062; border: 0; border-radius: 0.6rem; padding: 0.7rem 1.2rem; font-weight: 700; font-size: 1rem; cursor: pointer; min-height: 2.75rem; }
+  .category-filter { margin: 1rem 0 0.4rem; }
+  .category-filter summary { background: #290062; border-radius: 0.6rem; padding: 0.7rem 1rem; cursor: pointer; min-height: 2.75rem; box-sizing: border-box; display: flex; align-items: center; font-weight: 700; }
+  .category-options { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.4rem; }
+  section[hidden] { display: none; }
   footer { margin-top: 2.5rem; font-size: 0.75rem; color: #b79aff; }
 </style></head><body>
 <h1>PoT Against Humanity — Analytics (last ${days} days)</h1>
 <p>${dayLinks}</p>
-${ntfyControl}
-${facts("Traffic", summary["traffic"], [["views", "Page views"], ["visitor_days", "Visitor-days"], ["bot_views", "Bot views"]])}
-${facts("Funnel", summary["funnel"], [["lobbies_created", "Lobbies created"], ["games_started", "Games started"], ["games_finished", "Games finished"], ["distinct_players", "Distinct players"]])}
-${facts("Games", summary["gameShape"], [["games", "Games"], ["finished", "Finished"], ["avg_duration_seconds", "Avg seconds"], ["avg_rounds", "Avg rounds"], ["avg_players", "Avg players"]])}
-${facts("Chat & Bushwick", { ...(summary["chat"] as object), ...(summary["bushwicks"] as object) }, [["messages", "Chat messages"], ["mentions", "@-mentions"], ["virtual_messages", "Virtual messages"], ["total", "Bushwicks"], ["wildcards", "Wildcards"]])}
-${facts("White Cards", summary["whiteNeverPlayed"], [["never_played", "Never played"], ["total_cards", "Total in decks"]])}
-${table("Views by day", summary["viewsByDay"], [["day", "Day"], ["views", "Views"], ["uniques", "Uniques"]])}
-${table("Games by day", summary["gamesByDay"], [["day", "Day"], ["games", "Games"]])}
-${table("Referrers", summary["referrers"], [["label", "Host"], ["count", "Views"]])}
-${table("Devices", summary["devices"], [["label", "Device"], ["count", "Views"]])}
-${table("Browsers", summary["browsers"], [["label", "Browser"], ["count", "Views"]])}
-${table("Operating systems", summary["operatingSystems"], [["label", "OS"], ["count", "Views"]])}
-${table("Countries", summary["countries"], [["label", "Country"], ["count", "Views"]])}
-${table("Regions", summary["regions"], [["label", "Region"], ["count", "Views"]])}
-${table("Cities", summary["cities"], [["label", "City"], ["count", "Views"]])}
-${table("End reasons", summary["endReasons"], [["label", "Reason"], ["count", "Games"]])}
-${table("House rules used", summary["houseRules"], [["label", "Rule"], ["count", "Games"]])}
-${table("Virtual players", summary["virtuals"], [["name", "Virtual"], ["games", "Games"], ["round_wins", "Round wins"], ["game_wins", "Game wins"], ["lines_spoken", "Lines"], ["bushwicks", "Bushwicks"]])}
-${table("Virtual lines by category", summary["lineCategories"], [["virtual_name", "Virtual"], ["category", "Category"], ["count", "Lines"]])}
-${table("Top players", summary["topPlayers"], [["player_name", "Player"], ["games", "Games"], ["game_wins", "Game wins"], ["round_wins", "Round wins"]])}
-${table("Most played White Cards", summary["whiteMostPlayed"], [["card_text", "Card"], ["deck_id", "Deck"], ["episode", "Ep."], ["plays", "Plays"], ["wins", "Wins"]])}
-${table("Best White Card win rate (5+ plays)", summary["whiteBestWinRate"], [["card_text", "Card"], ["deck_id", "Deck"], ["episode", "Ep."], ["plays", "Plays"], ["wins", "Wins"], ["win_percent", "Win %"]])}
-${table("Most played Black Cards", summary["blackCards"], [["black_text", "Card"], ["black_deck_id", "Deck"], ["rounds", "Rounds"], ["avg_duration_seconds", "Avg seconds"]])}
-${table("Top chatters", summary["topChatters"], [["player_name", "Player"], ["messages", "Messages"], ["mentions_sent", "@-mentions sent"]])}
+${categoryFilter}
+${section("notifications", ntfyControl)}
+${section("traffic", facts("Traffic", summary["traffic"], [["views", "Page views"], ["visitor_days", "Visitor-days"], ["bot_views", "Bot views"]]))}
+${section("games", facts("Funnel", summary["funnel"], [["lobbies_created", "Lobbies created"], ["games_started", "Games started"], ["games_finished", "Games finished"], ["distinct_players", "Distinct players"]]))}
+${section("games", facts("Games", summary["gameShape"], [["games", "Games"], ["finished", "Finished"], ["avg_duration_seconds", "Avg seconds"], ["avg_rounds", "Avg rounds"], ["avg_players", "Avg players"]]))}
+${section("players", facts("Chat & Bushwick", { ...(summary["chat"] as object), ...(summary["bushwicks"] as object) }, [["messages", "Chat messages"], ["mentions", "@-mentions"], ["virtual_messages", "Virtual messages"], ["total", "Bushwicks"], ["wildcards", "Wildcards"]]))}
+${section("cards", facts("White Cards", summary["whiteNeverPlayed"], [["never_played", "Never played"], ["total_cards", "Total in decks"]]))}
+${section("traffic", table("Views by day", summary["viewsByDay"], [["day", "Day"], ["views", "Views"], ["uniques", "Uniques"]]))}
+${section("games", table("Games by day", summary["gamesByDay"], [["day", "Day"], ["games", "Games"]]))}
+${section("traffic", table("Referrers", summary["referrers"], [["label", "Host"], ["count", "Views"]]))}
+${section("audience", table("Devices", summary["devices"], [["label", "Device"], ["count", "Views"]]))}
+${section("audience", table("Browsers", summary["browsers"], [["label", "Browser"], ["count", "Views"]]))}
+${section("audience", table("Operating systems", summary["operatingSystems"], [["label", "OS"], ["count", "Views"]]))}
+${section("audience", table("Countries", summary["countries"], [["label", "Country"], ["count", "Views"]]))}
+${section("audience", table("Regions", summary["regions"], [["label", "Region"], ["count", "Views"]]))}
+${section("audience", table("Cities", summary["cities"], [["label", "City"], ["count", "Views"]]))}
+${section("games", table("End reasons", summary["endReasons"], [["label", "Reason"], ["count", "Games"]]))}
+${section("games", table("House rules used", summary["houseRules"], [["label", "Rule"], ["count", "Games"]]))}
+${section("virtuals", table("Virtual players", summary["virtuals"], [["name", "Virtual"], ["games", "Games"], ["round_wins", "Round wins"], ["game_wins", "Game wins"], ["lines_spoken", "Lines"], ["bushwicks", "Bushwicks"]]))}
+${section("virtuals", table("Virtual lines by category", summary["lineCategories"], [["virtual_name", "Virtual"], ["category", "Category"], ["count", "Lines"]]))}
+${section("players", table("Top players", summary["topPlayers"], [["player_name", "Player"], ["games", "Games"], ["game_wins", "Game wins"], ["round_wins", "Round wins"]]))}
+${section("cards", table("Most played White Cards", summary["whiteMostPlayed"], [["card_text", "Card"], ["deck_id", "Deck"], ["episode", "Ep."], ["plays", "Plays"], ["wins", "Wins"]]))}
+${section("cards", table("Best White Card win rate (5+ plays)", summary["whiteBestWinRate"], [["card_text", "Card"], ["deck_id", "Deck"], ["episode", "Ep."], ["plays", "Plays"], ["wins", "Wins"], ["win_percent", "Win %"]]))}
+${section("cards", table("Most played Black Cards", summary["blackCards"], [["black_text", "Card"], ["black_deck_id", "Deck"], ["rounds", "Rounds"], ["avg_duration_seconds", "Avg seconds"]]))}
+${section("players", table("Top chatters", summary["topChatters"], [["player_name", "Player"], ["messages", "Messages"], ["mentions_sent", "@-mentions sent"]]))}
 <footer>This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com. Visitor identity is a daily-salted hash; raw IP addresses are never stored. Human chat content is never stored.</footer>
+<script>
+(function () {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll(".category-checkbox"));
+  var summary = document.getElementById("category-summary");
+  var KEY = "pot-analytics-categories";
+  function apply(save) {
+    var selected = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+    document.querySelectorAll("section[data-category]").forEach(function (el) {
+      el.hidden = selected.indexOf(el.getAttribute("data-category")) === -1;
+    });
+    summary.textContent = "Categories: " + (selected.length === boxes.length ? "All" : selected.length + " of " + boxes.length);
+    if (save) { try { localStorage.setItem(KEY, JSON.stringify(selected)); } catch (e) {} }
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (Array.isArray(saved)) boxes.forEach(function (b) { b.checked = saved.indexOf(b.value) !== -1; });
+  } catch (e) {}
+  boxes.forEach(function (b) { b.addEventListener("change", function () { apply(true); }); });
+  document.getElementById("category-all").addEventListener("click", function () {
+    boxes.forEach(function (b) { b.checked = true; });
+    apply(true);
+  });
+  apply(false);
+})();
+</script>
 </body></html>`,
         );
     } catch (error) {
