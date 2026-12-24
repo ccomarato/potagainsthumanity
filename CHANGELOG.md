@@ -8,52 +8,43 @@ under a version heading when that version is tagged.
 
 ## v0.7.3 — 2026-12-24
 
-- **Revision v0-7-3-3** (ending a not-yet-started game closes the lobby and goes home; analytics page lists active games with join links and codes).
-- **Revision v0-7-3-2** (tighter header: score target merged under the game name, slimmer player strip, hidden strip scrollbar).
-- **Game menu cog:** during a game, the code and header buttons (Copy invite link, Sound, Game settings, Mark me away, Spectate, Leave game, End game) hide behind a ⚙ cog in the upper right; tap to show, tap to hide. Settings renamed to Game settings.
-- **Score-limit notice flashes and disappears** after a few seconds instead of sticking on screen; the "First to N Boner Points wins" bar stays.
+- **End game fix:** ending a not-yet-started game closes the lobby and goes home; analytics page lists active games with join links and codes.
+- **UX improvement:** tighter header, score target merged under the game name, slimmer player strip, hidden strip scrollbar.
+- **UX improvement:** during a game, the code and header buttons (Copy invite link, Sound, Game settings, Mark me away, Spectate, Leave game, End game) hide behind a ⚙ cog in the upper right; tap to show, tap to hide. Settings renamed to Game settings.
+- **Score-limit notice flashes and disappears** after a few seconds instead of sticking on screen; the "First to n Boner Points wins" bar stays.
 - **Round auto-scroll for everyone:** every player scrolls to the round header at the start of each round, unless they're actively messaging; the Head Hobo scrolls regardless.
 
 ## v0.7.2 — 2026-12-24
 
-- **Revision v0-7-2-8** (About page Retard in Boy's Room entry broken into paragraphs, Advanced explanation behind a yellow-caret toggle).
-- **Revision v0-7-2-7** (game-name adjectives Hammond and Indiana added; Indiana Beef Daddies added to predefined game names).
-- **Revision v0-7-2-6** (About page explains the Advanced virtual-player picker and Head Hobo rotation with Head Hobo's Pick off).
-- **Revision v0-7-2-5** (all expand/collapse carets are the same small yellow ▸/▾ on the left; analytics heatmap coverage note removed; Cold Cocoa added to predefined game names).
-- **Revision v0-7-2-4** (developed virtual players — top and mid tier — only say their own lines or stay silent, never the common list; game-name adjectives Percolating and Undulating added).
-- **Revision v0-7-2-3** (Advanced virtual-player list is alphabetical; virtual players join only at Start Game, so picking names in settings never ghosts anyone).
-- **Revision v0-7-2-2** (analytics page: the Categories bar now has the same ▸/▾ expand/collapse toggle as the game).
+- **UX improvement:** About page Retard in Boy's Room entry broken into paragraphs, Advanced explanation behind a yellow-caret toggle. About page explains the Advanced virtual-player picker and Head Hobo rotation with Head Hobo's Pick off.
+- **UX improvement:** All expand/collapse carets are the same small yellow ▸/▾ on the left; analytics heatmap coverage note removed.
+- **Virtual player development:** Top and mid tier virtual players only say their own lines or stay silent, never the common list.
+- **Virtual player fix:** Advanced virtual player list is alphabetical; virtual players join only at Start Game, so picking names in settings never ghosts anyone.
+- **Analytics page update:** the Categories bar now has the same ▸/▾ expand/collapse toggle as the game.
 - **Advanced virtual player picker:** with Retard in Boy's Room on, a small Advanced toggle under Virtual players lets the owner pick specific virtual players for the game; unpicked slots still fill randomly.
 - **Head Hobo auto-scroll:** when your turn as Head Hobo comes up, the page scrolls to the round header so you're ready to judge.
 
 ## v0.7.1 — 2026-12-24
 
-- **Revision v0-7-1-2** (client fix: a Bushwick replacement card now stays in the discarded card's hand slot on screen instead of jumping to the front).
+- **Bushwick fix:** a Bushwick replacement card now stays in the discarded card's hand slot on screen instead of jumping to the front.
 - **Bushwick draws stay in place:** a drawn replacement now takes the discarded card's hand slot, same as a wildcard, instead of landing at the front of the hand.
-- **New virtual player: Nikki Sixx** (shipped as v0.7.0 revision v0-7-0-16), with general, winRound, loseRound, and loseGame lines.
+- **New virtual player: Nikki Sixx**
 
 ## v0.7.0 — 2026-12-23
 
-- **Revision v0-7-0-16** (new virtual player: Nikki Sixx, with general, winRound, loseRound, and loseGame lines).
-- **Revision v0-7-0-15** (new virtual lines: Paul Anka general "Stay tuned, and play PoT Against Humanity daily. They got it down. They do it my way." and loseGame "Anka, checking out."; Gene Simmons winRound "You like that, huh?" and loseRound "I don’t go for that shit."; Paul Stanley winRound "I love shaved beaver." and loseRound "It’s unbelievable." / "I don’t know what to say. Pass the cheese?". Card styling: *Law & Order: SVU* italicized on the Season 2 B.D. "Big Dick" Wong card).
-- **Revision v0-7-0-14** (analytics heatmap fills in every country with any audience activity in the selected range — per-country Natural Earth polygons with visible borders under the state/city blobs, hover/tap for name and views, Countries layer toggle controls the fill; page views now store the ISO country code, schema v5, with existing located views backfilled from country names).
-- **Revision v0-7-0-13** (analytics audience heatmap now sits on a world map: Natural Earth landmass outline embedded in the page — no external map tiles — scaling with the pop-out zoom).
-- **Revision v0-7-0-12** (audience geo heatmap on the analytics admin page under Audience & geo: countries, states, and cities as heat blobs sized by views, layer toggles, pop-out view with pinch/wheel/button zoom and drag pan; page views now store MaxMind latitude/longitude, schema v4, with existing located views backfilled by place name).
-- **Revision v0-7-0-11** (analytics Categories None/All buttons and the notifications radio now actually work — the site's Content Security Policy was blocking the admin page's inline script; it now runs under a per-response nonce on that page only. Notifications moved above the Categories selector and is no longer a filterable category).
-- **Revision v0-7-0-10** (analytics Categories dropdown now has None and All buttons at the bottom: None hides every category, All shows every category; the choice is remembered on refresh).
-- **Revision v0-7-0-9** (analytics admin page: notifications On/Off radio, On by default and applying immediately; Categories dropdown to show any combination of sections, All by default, selection remembered on refresh).
-- **Revision v0-7-0-8** (PWA manifest declares `handle_links: preferred`, so join links can open in the installed app instead of a browser tab).
-- **Revision v0-7-0-7** (Bushwick wildcard stays in place: a custom response now replaces the discarded card in its hand slot instead of landing at the front of the hand, minimizing scrolling).
-- **Revision v0-7-0-6** (ntfy phone notification when a new game is created, with an on/off toggle on the analytics admin page — no redeploy needed to flip it; analytics house rules now show their current names; card wording: "I bought ____ on Facebook Marketplace.")
-- **Revision v0-7-0-5** (deploy passes secrets via env + parameters file instead of inline shell interpolation, which could mangle values containing spaces; MaxMind credentials trimmed and length-logged for diagnosis).
-- **Revision v0-7-0-4** (redeploy to pick up corrected MaxMind credentials so GeoLite2 geo lookups work).
-- **Revision v0-7-0-3** (server container halved to 0.25 vCPU / 0.5 GiB; a week of metrics showed the whole app peaking under 90 MB).
-- **Revision v0-7-0-2** (pageview beacon no longer blocked by the admin auth check).
-- **New Pitbull winRound line:** "Dale!"
+- **Virtual player development**
+- **Analytics updates:** analytics heatmap fills in every country with any audience activity in the selected range — per-country Natural Earth polygons with visible borders under the state/city blobs, hover/tap for name and views, Countries layer toggle controls the fill; page views now store the ISO country code, schema v5, with existing located views backfilled from country names. Analytics audience heatmap now sits on a world map: Natural Earth landmass outline embedded in the page — no external map tiles — scaling with the pop-out ZOOM. Audience geo heatmap on the analytics admin page under Audience & geo: countries, states, and cities as heat blobs sized by views, layer toggles, pop-out view with pinch/wheel/button zoom and drag pan; page views now store MaxMind latitude/longitude, schema v4, with existing located views backfilled by place name.
+- **Analytics updates:** (analytics Categories None/All buttons and the notifications radio now actually work — the site's Content Security Policy was blocking the admin page's inline script; it now runs under a per-response nonce on that page only. Notifications moved above the Categories selector and is no longer a filterable category. Analytics Categories dropdown now has None and All buttons at the bottom: None hides every category, All shows every category; the choice is remembered on refresh).
+- **New analytics page:** analytics admin page: notifications On/Off radio, On by default and applying immediately; Categories dropdown to show any combination of sections, All by default, selection remembered on refresh.
+- **PWA manifest update:** PWA manifest declares `handle_links: preferred`, so join links can open in the installed app instead of a browser tab.
+- **Bushwick updates:** Bushwick wildcard stays in place: a custom response now replaces the discarded card in its hand slot instead of landing at the front of the hand, minimizing scrolling.
+- **Webhook implementation:** ntfy phone notification when a new game is created, with an on/off toggle on the analytics admin page — no redeploy needed to flip it; analytics house rules now show their current names.
+- **Deployment updates:** (deploy passes secrets via env + parameters file instead of inline shell interpolation, which could mangle values containing spaces; MaxMind credentials trimmed and length-logged for diagnosis.
+- **Geolocation updates:** redeploy to pick up corrected MaxMind credentials so GeoLite2 geo lookups work.
+- **Infrastructure update:** server container halved to 0.25 vCPU / 0.5 GiB; a week of metrics showed the whole app peaking under 90 MB.
+- **Fix:** pageview beacon no longer blocked by the admin auth check.
 - **Bushwicked cards panel** stays a sideways-scrolling row, but cards are now Head Hobo judging-view size at natural height (no stretched whitespace).
-- **Card wording fix:** "I was arrested three times for ____ but never convicted!"
 - **Solo-live-player exchange ends at "hobos congregate"** — the first virtual no longer answers back just because they were named.
-- **New game-name adjectives:** Impaled, Odorous, Overly Dramatic. **New noun:** Hemorrhoids.
 - **Chris Brown Rule wording** now mirrors Bushwick: custom prompts are an "if allowed" option, not a given.
 - **Database and analytics enabled.** The game now logs to a managed PostgreSQL database (Neon): content is seeded there, games and custom cards are logged, and thorough analytics are recorded — first-party page views with daily-salted visitor hashes (raw IPs are never stored; local MaxMind GeoLite2 geo), lobbies created, every round and submitted White Card, joins/leaves/rejoins, Bushwicks and wildcards, chat and @-mention counts (never human chat content), and virtual-player lines spoken — with a token-protected admin stats page at `/api/analytics`. Games still run in memory exactly as before.
 
@@ -68,8 +59,6 @@ under a version heading when that version is tagged.
 - **New Dickie Poncho lines.**
 - **New Jack Noseworthy lines.**
 - **Settings no longer snap back.** Changing a setting while the previous change was still applying (e.g. turning on Retard in Boy’s Room, then picking 3 virtual players) could be overwritten by the earlier change landing; the newer choice now sticks.
-- **New Paul Stanley line.**
-- **New Paul Stanley line.**
 - **Settings no longer unhide themselves on the final page.**
 
 - **Virtual players chatter less.** Ambient chat slows to a line every 90–150 seconds, and who speaks follows the same chat-rate tiers as their reactions.
