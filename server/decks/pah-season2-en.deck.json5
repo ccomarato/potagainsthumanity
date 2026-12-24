@@ -779,7 +779,7 @@
     "a man of size",
     "Gandhi Dangerfield",
     "Big Dick: the sticks, kicks, and gong guy",
-    "Law & Order: SVU star B.D. “Big Dick” Wong",
+    [{text: "Law & Order: SVU", style: "Em"}, " star B.D. “Big Dick” Wong"],
     "the man from Del Monte and his vegetable money",
     "Sambo’s: a favorite eating establishment of racist uncles",
     "a pleasure helmet",

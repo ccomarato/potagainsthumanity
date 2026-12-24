@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.0 — 2026-12-23
 
+- **Revision v0-7-0-15** (new virtual lines: Paul Anka general "Stay tuned, and play PoT Against Humanity daily. They got it down. They do it my way." and loseGame "Anka, checking out."; Gene Simmons winRound "You like that, huh?" and loseRound "I don’t go for that shit."; Paul Stanley winRound "I love shaved beaver." and loseRound "It’s unbelievable." / "I don’t know what to say. Pass the cheese?". Card styling: *Law & Order: SVU* italicized on the Season 2 B.D. "Big Dick" Wong card).
 - **Revision v0-7-0-14** (analytics heatmap fills in every country with any audience activity in the selected range — per-country Natural Earth polygons with visible borders under the state/city blobs, hover/tap for name and views, Countries layer toggle controls the fill; page views now store the ISO country code, schema v5, with existing located views backfilled from country names).
 - **Revision v0-7-0-13** (analytics audience heatmap now sits on a world map: Natural Earth landmass outline embedded in the page — no external map tiles — scaling with the pop-out zoom).
 - **Revision v0-7-0-12** (audience geo heatmap on the analytics admin page under Audience & geo: countries, states, and cities as heat blobs sized by views, layer toggles, pop-out view with pinch/wheel/button zoom and drag pan; page views now store MaxMind latitude/longitude, schema v4, with existing located views backfilled by place name).

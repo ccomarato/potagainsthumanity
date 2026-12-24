@@ -259,7 +259,10 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: ["I absolve myself of this loss."],
   },
   "Paul Anka": {
-    general: ["The guys get shirts!"],
+    general: [
+      "The guys get shirts!",
+      "Stay tuned, and play PoT Against Humanity daily. They got it down. They do it my way.",
+    ],
     winRound: [
       "I did it my way. You’re doing it the losing way.",
       "Put your head on my shoulder and cry about it.",
@@ -273,7 +276,7 @@ const players: { [name: string]: PlayerLines } = {
       "I’m the only important one on this stage.",
       "That’s just the fucking way it is!",
     ],
-    loseGame: [],
+    loseGame: ["Anka, checking out."],
   },
   Pitbull: {
     general: ["Where my big booty Latinas at?"],
@@ -511,6 +514,7 @@ const players: { [name: string]: PlayerLines } = {
       "I’m the king of the nighttime world!",
       "Lick it… uppppppppppppppppp!",
       "I wanna hear you shout mercy!",
+      "I love shaved beaver.",
     ],
     loseRound: [
       "That’s real funny.",
@@ -522,6 +526,8 @@ const players: { [name: string]: PlayerLines } = {
       "These are TERRORISTS. This is armed insurrection. Shame.",
       "APPALLING. This is despicable. Stupidity is no excuse for being ignorant. Stunned.",
       "Please play fair and don’t go to the hospital. Treat the Hoax at home.",
+      "It’s unbelievable.",
+      "I don’t know what to say. Pass the cheese?",
     ],
     winGame: ["Boom!", "Lick it… uppppppppppppppppp!", "You people are dynamite! 🧨"],
     loseGame: [
@@ -555,6 +561,7 @@ const players: { [name: string]: PlayerLines } = {
       "You’re a jealous loser.",
       "I’m okay with being labeled or thought of as an asshole, because I know who I am.",
       "The root of all evil isn’t money; rather, it’s not having enough money.",
+      "You like that, huh?",
     ],
     loseRound: [
       "Dick.",
@@ -564,6 +571,7 @@ const players: { [name: string]: PlayerLines } = {
       "Let me know when Jimi Hendrix gets into the hip hop hall of fame. Then you’ll have a point.",
       "If I think I’m right, I’ll throw up a finger and dig my heels in and laugh.",
       "Be litigious. Sue everybody. Take their homes, their cars…",
+      "I don’t go for that shit.",
     ],
     winGame: [],
     loseGame: [
