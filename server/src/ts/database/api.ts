@@ -656,6 +656,40 @@ export const router = (
       devices: await topOf("device", "web_events", "occurred_at"),
       browsers: await topOf("browser", "web_events", "occurred_at"),
       operatingSystems: await topOf("os", "web_events", "occurred_at"),
+      geoPoints: {
+        countries: await q(
+          `SELECT country AS label, COUNT(*)::int AS count,
+                  AVG(latitude) AS latitude, AVG(longitude) AS longitude
+           FROM ${SCHEMA}.web_events
+           WHERE occurred_at >= ${since} AND country IS NOT NULL
+             AND latitude IS NOT NULL AND longitude IS NOT NULL
+           GROUP BY country ORDER BY count DESC LIMIT 100;`,
+        ),
+        regions: await q(
+          `SELECT region AS label, country, COUNT(*)::int AS count,
+                  AVG(latitude) AS latitude, AVG(longitude) AS longitude
+           FROM ${SCHEMA}.web_events
+           WHERE occurred_at >= ${since} AND region IS NOT NULL
+             AND latitude IS NOT NULL AND longitude IS NOT NULL
+           GROUP BY region, country ORDER BY count DESC LIMIT 100;`,
+        ),
+        cities: await q(
+          `SELECT city AS label, region, country, COUNT(*)::int AS count,
+                  AVG(latitude) AS latitude, AVG(longitude) AS longitude
+           FROM ${SCHEMA}.web_events
+           WHERE occurred_at >= ${since} AND city IS NOT NULL
+             AND latitude IS NOT NULL AND longitude IS NOT NULL
+           GROUP BY city, region, country ORDER BY count DESC LIMIT 100;`,
+        ),
+        coverage: (
+          await q(
+            `SELECT COUNT(*)::int AS total,
+                    COUNT(latitude)::int AS mapped
+             FROM ${SCHEMA}.web_events
+             WHERE occurred_at >= ${since} AND country IS NOT NULL;`,
+          )
+        )[0],
+      },
       countries: await topOf("country", "web_events", "occurred_at"),
       regions: await topOf("region", "web_events", "occurred_at"),
       cities: await topOf("city", "web_events", "occurred_at"),
@@ -814,6 +848,41 @@ ${categories
 </details>`;
       const section = (category: string, html: string): string =>
         `<section data-category="${category}">${html}</section>`;
+      const geoPoints = (summary["geoPoints"] ?? {}) as {
+        countries?: unknown[];
+        regions?: unknown[];
+        cities?: unknown[];
+        coverage?: { total?: number; mapped?: number };
+      };
+      const geoJson = JSON.stringify({
+        countries: geoPoints.countries ?? [],
+        regions: geoPoints.regions ?? [],
+        cities: geoPoints.cities ?? [],
+      }).replace(/</g, "\\u003c");
+      const geoCoverage = geoPoints.coverage ?? {};
+      const geoMap = `<h2>Audience heatmap</h2>
+<div class="geo-map-wrap" id="geo-map-wrap">
+<div class="geo-map-controls">
+<label class="geo-layer"><input type="checkbox" class="geo-layer-toggle" value="countries" checked> Countries</label>
+<label class="geo-layer"><input type="checkbox" class="geo-layer-toggle" value="regions" checked> States</label>
+<label class="geo-layer"><input type="checkbox" class="geo-layer-toggle" value="cities" checked> Cities</label>
+<button type="button" id="geo-popout" class="apply-button">Pop out</button>
+</div>
+<svg id="geo-map" viewBox="0 0 1000 500" role="img" aria-label="Audience heatmap"></svg>
+<p class="geo-note" id="geo-note"></p>
+</div>
+<div class="geo-overlay" id="geo-overlay" hidden>
+<div class="geo-overlay-bar">
+<button type="button" id="geo-zoom-in" class="apply-button" aria-label="Zoom in">+</button>
+<button type="button" id="geo-zoom-out" class="apply-button" aria-label="Zoom out">−</button>
+<button type="button" id="geo-zoom-reset" class="apply-button">Reset</button>
+<span class="spacer"></span>
+<button type="button" id="geo-close" class="apply-button">Close</button>
+</div>
+<div id="geo-overlay-slot"></div>
+</div>
+<script type="application/json" id="geo-data">${geoJson}</script>
+<p class="geo-note">${escapeHtml(geoCoverage.mapped ?? 0)} of ${escapeHtml(geoCoverage.total ?? 0)} located views have coordinates and appear on the map. Views recorded before coordinates were captured are excluded unless backfilled by place name.</p>`;
       // Helmet's default CSP (script-src 'self', script-src-attr 'none')
       // blocks this page's inline script, so the category filter and the
       // radio auto-submit never ran. Allow exactly this response's script
@@ -855,6 +924,19 @@ ${categories
   .category-buttons { display: flex; gap: 0.4rem; }
   .category-buttons .apply-button { flex: 1; }
   section[hidden] { display: none; }
+  .geo-map-wrap { background: #0d0221; border-radius: 0.6rem; padding: 0.6rem; }
+  .geo-map-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.5rem; }
+  .geo-layer { display: flex; align-items: center; gap: 0.4rem; background: #290062; border-radius: 0.6rem; padding: 0.5rem 0.8rem; cursor: pointer; min-height: 2.75rem; box-sizing: border-box; }
+  .geo-layer input { width: 1.25rem; height: 1.25rem; accent-color: #f5d90a; }
+  .geo-map-controls .apply-button { margin-left: auto; }
+  #geo-map { width: 100%; height: auto; display: block; touch-action: none; border-radius: 0.4rem; }
+  .geo-note { color: #b79aff; font-size: 0.8rem; margin: 0.5rem 0 0; }
+  .geo-overlay { position: fixed; inset: 0; background: #0d0221; z-index: 50; display: flex; flex-direction: column; padding: 0.6rem; box-sizing: border-box; }
+  .geo-overlay[hidden] { display: none; }
+  .geo-overlay-bar { display: flex; gap: 0.4rem; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; }
+  .geo-overlay-bar .spacer { flex: 1; }
+  .geo-overlay .geo-map-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .geo-overlay #geo-map { flex: 1; height: 100%; }
   footer { margin-top: 2.5rem; font-size: 0.75rem; color: #b79aff; }
 </style></head><body>
 <h1>PoT Against Humanity — Analytics (last ${days} days)</h1>
@@ -869,6 +951,7 @@ ${section("cards", facts("White Cards", summary["whiteNeverPlayed"], [["never_pl
 ${section("traffic", table("Views by day", summary["viewsByDay"], [["day", "Day"], ["views", "Views"], ["uniques", "Uniques"]]))}
 ${section("games", table("Games by day", summary["gamesByDay"], [["day", "Day"], ["games", "Games"]]))}
 ${section("traffic", table("Referrers", summary["referrers"], [["label", "Host"], ["count", "Views"]]))}
+${section("audience", geoMap)}
 ${section("audience", table("Devices", summary["devices"], [["label", "Device"], ["count", "Views"]]))}
 ${section("audience", table("Browsers", summary["browsers"], [["label", "Browser"], ["count", "Views"]]))}
 ${section("audience", table("Operating systems", summary["operatingSystems"], [["label", "OS"], ["count", "Views"]]))}
@@ -915,6 +998,148 @@ ${section("players", table("Top chatters", summary["topChatters"], [["player_nam
     apply(true);
   });
   apply(false);
+
+  // ---- Audience geo heatmap (inline SVG, no external tiles) ----
+  var geoData = { countries: [], regions: [], cities: [] };
+  try { geoData = JSON.parse(document.getElementById("geo-data").textContent); } catch (e) {}
+  var svg = document.getElementById("geo-map");
+  var NS = "http://www.w3.org/2000/svg";
+  function el(name, attrs, parent) {
+    var node = document.createElementNS(NS, name);
+    for (var k in attrs) node.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  var view = { x: 0, y: 0, k: 1 };
+  var root = el("g", {}, svg);
+  el("rect", { x: 0, y: 0, width: 1000, height: 500, fill: "#15013d" }, root);
+  for (var lon = -180; lon <= 180; lon += 30) {
+    var gx = (lon + 180) / 360 * 1000;
+    el("line", { x1: gx, y1: 0, x2: gx, y2: 500, stroke: "#3a1a7a", "stroke-width": 1 }, root);
+  }
+  for (var lat = -60; lat <= 60; lat += 30) {
+    var gy = (90 - lat) / 180 * 500;
+    el("line", { x1: 0, y1: gy, x2: 1000, y2: gy, stroke: "#3a1a7a", "stroke-width": 1 }, root);
+  }
+  var defs = el("defs", {}, svg);
+  [["heat-country", "#7c3aed"], ["heat-region", "#f59e0b"], ["heat-city", "#f5d90a"]].forEach(function (pair) {
+    var grad = el("radialGradient", { id: pair[0] }, defs);
+    el("stop", { offset: "0%", "stop-color": pair[1], "stop-opacity": 0.85 }, grad);
+    el("stop", { offset: "100%", "stop-color": pair[1], "stop-opacity": 0 }, grad);
+  });
+  var layers = {
+    countries: { fill: "url(#heat-country)", base: 46, label: true },
+    regions: { fill: "url(#heat-region)", base: 30, label: true },
+    cities: { fill: "url(#heat-city)", base: 18, label: true }
+  };
+  var layerGroups = {};
+  var totalPoints = 0;
+  Object.keys(layers).forEach(function (key) {
+    var group = el("g", { "data-layer": key }, root);
+    layerGroups[key] = group;
+    var points = geoData[key] || [];
+    totalPoints += points.length;
+    var max = points.reduce(function (m, p) { return Math.max(m, Number(p.count) || 0); }, 0);
+    points.forEach(function (p, i) {
+      var la = Number(p.latitude), lo = Number(p.longitude);
+      if (!isFinite(la) || !isFinite(lo)) return;
+      var x = (lo + 180) / 360 * 1000, y = (90 - la) / 180 * 500;
+      var r = layers[key].base * (0.45 + 0.55 * Math.sqrt((Number(p.count) || 0) / (max || 1)));
+      var circle = el("circle", { cx: x, cy: y, r: r, fill: layers[key].fill }, group);
+      var title = el("title", {}, circle);
+      title.textContent = [p.label, p.region, p.country].filter(Boolean).filter(function (v, idx, a) { return a.indexOf(v) === idx; }).join(", ") + " — " + p.count + " views";
+      el("circle", { cx: x, cy: y, r: 2.2, fill: "#ffffff", opacity: 0.9 }, group);
+      if (i < 8) {
+        var text = el("text", { x: x + 5, y: y - 5, fill: "#f3efff", "font-size": 13, "font-weight": 700, stroke: "#15013d", "stroke-width": 3, "paint-order": "stroke", "class": "geo-label" }, group);
+        text.textContent = p.label + " (" + p.count + ")";
+      }
+    });
+  });
+  if (totalPoints === 0) {
+    var empty = el("text", { x: 500, y: 250, fill: "#b79aff", "font-size": 20, "text-anchor": "middle" }, root);
+    empty.textContent = "No mapped views in this range yet.";
+  }
+  document.getElementById("geo-note").textContent = totalPoints === 0
+    ? "No views with coordinates in this range yet — new located views will appear here."
+    : "Bigger, brighter blobs mean more views. Tap or hover a blob for its place and count; pop out to zoom.";
+  document.querySelectorAll(".geo-layer-toggle").forEach(function (toggle) {
+    toggle.addEventListener("change", function () {
+      layerGroups[toggle.value].style.display = toggle.checked ? "" : "none";
+    });
+  });
+  function renderView() {
+    root.setAttribute("transform", "translate(" + view.x + " " + view.y + ") scale(" + view.k + ")");
+    svg.querySelectorAll(".geo-label").forEach(function (t) {
+      t.setAttribute("font-size", 13 / Math.sqrt(view.k));
+    });
+  }
+  function zoomAt(cx, cy, factor) {
+    var k2 = Math.min(40, Math.max(1, view.k * factor));
+    var f = k2 / view.k;
+    view.x = cx - (cx - view.x) * f;
+    view.y = cy - (cy - view.y) * f;
+    view.k = k2;
+    if (view.k === 1) { view.x = 0; view.y = 0; }
+    renderView();
+  }
+  function svgPoint(evt) {
+    var rect = svg.getBoundingClientRect();
+    return { x: (evt.clientX - rect.left) / rect.width * 1000, y: (evt.clientY - rect.top) / rect.height * 500 };
+  }
+  var pointers = {};
+  svg.addEventListener("pointerdown", function (evt) {
+    pointers[evt.pointerId] = svgPoint(evt);
+    svg.setPointerCapture(evt.pointerId);
+  });
+  svg.addEventListener("pointermove", function (evt) {
+    if (!pointers[evt.pointerId]) return;
+    var prev = pointers[evt.pointerId];
+    var now = svgPoint(evt);
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var otherId = ids[0] === String(evt.pointerId) ? ids[1] : ids[0];
+      var other = pointers[otherId];
+      var dPrev = Math.hypot(prev.x - other.x, prev.y - other.y);
+      var dNow = Math.hypot(now.x - other.x, now.y - other.y);
+      if (dPrev > 0) zoomAt((now.x + other.x) / 2, (now.y + other.y) / 2, dNow / dPrev);
+    } else if (view.k > 1) {
+      view.x += now.x - prev.x;
+      view.y += now.y - prev.y;
+      renderView();
+    }
+    pointers[evt.pointerId] = now;
+  });
+  ["pointerup", "pointercancel"].forEach(function (type) {
+    svg.addEventListener(type, function (evt) { delete pointers[evt.pointerId]; });
+  });
+  svg.addEventListener("wheel", function (evt) {
+    evt.preventDefault();
+    var p = svgPoint(evt);
+    zoomAt(p.x, p.y, evt.deltaY < 0 ? 1.2 : 1 / 1.2);
+  }, { passive: false });
+  var wrap = document.getElementById("geo-map-wrap");
+  var overlay = document.getElementById("geo-overlay");
+  var slot = document.getElementById("geo-overlay-slot");
+  var home = wrap.parentNode;
+  var homeNext = wrap.nextSibling;
+  document.getElementById("geo-popout").addEventListener("click", function () {
+    slot.appendChild(wrap);
+    overlay.hidden = false;
+    if (overlay.requestFullscreen) overlay.requestFullscreen().catch(function () {});
+  });
+  function closeOverlay() {
+    overlay.hidden = true;
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    home.insertBefore(wrap, homeNext);
+  }
+  document.getElementById("geo-close").addEventListener("click", closeOverlay);
+  document.getElementById("geo-zoom-in").addEventListener("click", function () { zoomAt(500, 250, 1.5); });
+  document.getElementById("geo-zoom-out").addEventListener("click", function () { zoomAt(500, 250, 1 / 1.5); });
+  document.getElementById("geo-zoom-reset").addEventListener("click", function () {
+    view = { x: 0, y: 0, k: 1 };
+    renderView();
+  });
+  renderView();
 })();
 </script>
 </body></html>`,

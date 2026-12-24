@@ -431,6 +431,23 @@ class To3 extends Postgres.Upgrade<2, 3> {
   }
 }
 
+class To4 extends Postgres.Upgrade<3, 4> {
+  public readonly to = 4;
+
+  public async apply(client: Pg.PoolClient): Promise<4> {
+    // Coordinates for the analytics geo heatmap. Historical rows
+    // stay null (raw IPs were never stored, so no re-lookup);
+    // a one-off backfill by place name may fill some of them.
+    // IF NOT EXISTS: the backfill may add the columns first.
+    await client.query(`
+      ALTER TABLE ${SCHEMA}.web_events
+        ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION,
+        ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;`);
+    await client.query(`UPDATE ${SCHEMA}.meta SET version = $1;`, [this.to]);
+    return this.to;
+  }
+}
+
 const upgrades: Postgres.Upgrades = (version) => {
   if (version === undefined) {
     return new To0(version);
@@ -445,6 +462,9 @@ const upgrades: Postgres.Upgrades = (version) => {
     return new To3(version);
   }
   if (version === 3) {
+    return new To4(version);
+  }
+  if (version === 4) {
     return undefined;
   }
   throw new Error(`Unknown ${SCHEMA} version ${version}.`);
@@ -1601,8 +1621,10 @@ export class ContentDatabase {
         await client.query(
           `INSERT INTO ${SCHEMA}.web_events
              (path, game_code, referrer, referrer_host, visitor_hash,
-              device, browser, os, is_bot, country, region, city)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);`,
+              device, browser, os, is_bot, country, region, city,
+              latitude, longitude)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
+                   $13, $14);`,
           [
             path,
             Analytics.gameCodeFromPath(path) ?? null,
@@ -1620,6 +1642,8 @@ export class ContentDatabase {
             geo?.country ?? null,
             geo?.region ?? null,
             geo?.city ?? null,
+            geo?.latitude ?? null,
+            geo?.longitude ?? null,
           ],
         );
       }),

@@ -36,6 +36,8 @@ export interface GeoResult {
   country?: string;
   region?: string;
   city?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 const EDITION = "GeoLite2-City";
@@ -148,6 +150,8 @@ export class GeoLookup {
         country: result.country?.names.en,
         region: result.subdivisions?.[0]?.names.en,
         city: result.city?.names.en,
+        latitude: result.location?.latitude,
+        longitude: result.location?.longitude,
       };
     } catch {
       return undefined;
