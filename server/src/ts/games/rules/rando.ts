@@ -49,6 +49,7 @@ export const aiNames = new Set([
   "Paul Stanley",
   "Gene Simmons",
   "Bruce Kulick",
+  "Nikki Sixx",
 ]);
 
 /**

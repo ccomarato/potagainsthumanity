@@ -44,6 +44,7 @@ const EXAMPLE_NAMES = [
   "Paul Stanley",
   "Gene Simmons",
   "Bruce Kulick",
+  "Nikki Sixx",
 ] as const;
 
 const START_TABS: { id: StartTab; label: string }[] = [

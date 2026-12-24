@@ -590,6 +590,33 @@ const players: { [name: string]: PlayerLines } = {
     winGame: [],
     loseGame: [],
   },
+  "Nikki Sixx": {
+    general: [
+      "Where’s the fucking midget?",
+      "The more ridiculous we can be, the more fun we’ll have.",
+      "What’s worse? Being strung out or being fat?",
+      "When I’m not playing PoT Against Humanity it hurts. When I’m playing PoT Against Humanity I feel comfortable.",
+      "All the sickos are coming out for this game.",
+      "We should be ridiculous, we should be outrageous… We’re supposed to be loud and rude and in-your-face.",
+      "There’s nothing wrong with being a little outrageous.",
+    ],
+    winRound: [
+      "Let’s blow some shit up!",
+      "Anything worth doing is worth overdoing.",
+      "Mötley Crüe only knows one way of doing things, and that’s the sleaziest way possible. We never get tired.",
+    ],
+    loseRound: [
+      "Hey, it’s Nikki. I’m not here because I’m dead.",
+      "Go find a homeless midget.",
+      "When you can’t climb your way out of such a hole you tend to crouch down and call it home.",
+      "The guy has just killed Nikki Sixx from Mötley Crüe.",
+    ],
+    winGame: [],
+    loseGame: [
+      "Fuck off, I’m done.",
+      "The guy has just killed Nikki Sixx from Mötley Crüe.",
+    ],
+  },
 };
 
 const roundStart = [
@@ -906,6 +933,7 @@ const talkRates: { [name: string]: number } = {
   Pitbull: 0.75,
   "Josh Todd": 0.75,
   "Tito Blackwell": 0.75,
+  "Nikki Sixx": 0.75,
   // The rest are at the 1.0 default, except the Pope.
   "Pope Leo XIV": 1.25,
 };
