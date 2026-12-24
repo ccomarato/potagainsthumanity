@@ -658,6 +658,13 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                   their own and announce themselves in the chat. If one of them wins the game,
                   all live players go home in a state of everlasting shame.
                 </p>
+                <p>
+                  Don&apos;t want to leave it to chance? In game settings, under Virtual
+                  players, the Advanced toggle lets the owner pick exactly which virtual
+                  players join the game. Pick fewer than the number of virtual players and
+                  the remaining slots still fill at random; pick none and it&apos;s fully
+                  random, same as always. The virtual players join when the game starts.
+                </p>
               </li>
               <li>
                 <p className="font-bold text-white">#NoHobo</p>
@@ -710,7 +717,12 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               */}
               <li>
                 <p className="font-bold text-white">Head Hobo&apos;s Pick</p>
-                <p>The winner of each round becomes the Head Hobo for the next round.</p>
+                <p>
+                  The winner of each round becomes the Head Hobo for the next round. With
+                  this rule off, the Head Hobo role simply rotates in player order — the
+                  next active player in line judges each round, and winning has no effect
+                  on who judges next.
+                </p>
               </li>
             </ul>
             <h3 className="mt-2 text-base font-bold text-white">Install the app</h3>
