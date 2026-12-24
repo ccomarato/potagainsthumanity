@@ -34,6 +34,8 @@ import * as Logging from "../logging.js";
 
 export interface GeoResult {
   country?: string;
+  /** ISO 3166-1 alpha-2 code, for matching map polygons. */
+  countryCode?: string;
   region?: string;
   city?: string;
   latitude?: number;
@@ -148,6 +150,8 @@ export class GeoLookup {
       }
       return {
         country: result.country?.names.en,
+        countryCode:
+          result.country?.iso_code ?? result.registered_country?.iso_code,
         region: result.subdivisions?.[0]?.names.en,
         city: result.city?.names.en,
         latitude: result.location?.latitude,

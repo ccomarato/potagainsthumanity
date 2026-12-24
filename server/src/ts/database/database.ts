@@ -448,6 +448,23 @@ class To4 extends Postgres.Upgrade<3, 4> {
   }
 }
 
+class To5 extends Postgres.Upgrade<4, 5> {
+  public readonly to = 5;
+
+  public async apply(client: Pg.PoolClient): Promise<5> {
+    // ISO country code so the analytics heatmap can fill in
+    // countries with activity by matching map polygons exactly
+    // instead of by display name. Historical rows stay null
+    // until backfilled from their stored country names.
+    // IF NOT EXISTS: the backfill may add the column first.
+    await client.query(`
+      ALTER TABLE ${SCHEMA}.web_events
+        ADD COLUMN IF NOT EXISTS country_code TEXT;`);
+    await client.query(`UPDATE ${SCHEMA}.meta SET version = $1;`, [this.to]);
+    return this.to;
+  }
+}
+
 const upgrades: Postgres.Upgrades = (version) => {
   if (version === undefined) {
     return new To0(version);
@@ -465,6 +482,9 @@ const upgrades: Postgres.Upgrades = (version) => {
     return new To4(version);
   }
   if (version === 4) {
+    return new To5(version);
+  }
+  if (version === 5) {
     return undefined;
   }
   throw new Error(`Unknown ${SCHEMA} version ${version}.`);
@@ -1622,9 +1642,9 @@ export class ContentDatabase {
           `INSERT INTO ${SCHEMA}.web_events
              (path, game_code, referrer, referrer_host, visitor_hash,
               device, browser, os, is_bot, country, region, city,
-              latitude, longitude)
+              latitude, longitude, country_code)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
-                   $13, $14);`,
+                   $13, $14, $15);`,
           [
             path,
             Analytics.gameCodeFromPath(path) ?? null,
@@ -1644,6 +1664,7 @@ export class ContentDatabase {
             geo?.city ?? null,
             geo?.latitude ?? null,
             geo?.longitude ?? null,
+            geo?.countryCode ?? null,
           ],
         );
       }),

@@ -20,7 +20,7 @@ import HttpStatus from "http-status-codes";
 
 import type { ContentDatabase } from "./database.js";
 import { SCHEMA } from "./database.js";
-import { WORLD_LAND_PATH } from "./world-land.js";
+import { WORLD_COUNTRIES } from "./world-countries.js";
 
 const authorized = (req: Request, token: string): boolean => {
   const header = req.get("authorization");
@@ -658,12 +658,15 @@ export const router = (
       browsers: await topOf("browser", "web_events", "occurred_at"),
       operatingSystems: await topOf("os", "web_events", "occurred_at"),
       geoPoints: {
+        // No coordinate filter here: a country with any activity
+        // gets filled in on the map even if its views have no
+        // coordinates (AVG simply ignores nulls for the blob).
         countries: await q(
-          `SELECT country AS label, COUNT(*)::int AS count,
+          `SELECT country AS label, MAX(country_code) AS country_code,
+                  COUNT(*)::int AS count,
                   AVG(latitude) AS latitude, AVG(longitude) AS longitude
            FROM ${SCHEMA}.web_events
            WHERE occurred_at >= ${since} AND country IS NOT NULL
-             AND latitude IS NOT NULL AND longitude IS NOT NULL
            GROUP BY country ORDER BY count DESC LIMIT 100;`,
         ),
         regions: await q(
@@ -861,6 +864,12 @@ ${categories
         cities: geoPoints.cities ?? [],
       }).replace(/</g, "\\u003c");
       const geoCoverage = geoPoints.coverage ?? {};
+      // Per-country polygons (Natural Earth, embedded): the page
+      // script fills in any country with activity in range.
+      const countryPaths = WORLD_COUNTRIES.map(
+        (c) =>
+          `<path class="geo-country" data-code="${escapeHtml(c.code)}" data-name="${escapeHtml(c.name)}" d="${c.path}"></path>`,
+      ).join("");
       const geoMap = `<h2>Audience heatmap</h2>
 <div class="geo-map-wrap" id="geo-map-wrap">
 <div class="geo-map-controls">
@@ -869,7 +878,7 @@ ${categories
 <label class="geo-layer"><input type="checkbox" class="geo-layer-toggle" value="cities" checked> Cities</label>
 <button type="button" id="geo-popout" class="apply-button">Pop out</button>
 </div>
-<svg id="geo-map" viewBox="0 0 1000 500" role="img" aria-label="Audience heatmap"><path id="geo-land" d="${WORLD_LAND_PATH}" fill="#452583" stroke="#8b6fd8" stroke-width="0.8" vector-effect="non-scaling-stroke" fill-rule="evenodd"></path></svg>
+<svg id="geo-map" viewBox="0 0 1000 500" role="img" aria-label="Audience heatmap"><g id="geo-countries">${countryPaths}</g></svg>
 <p class="geo-note" id="geo-note"></p>
 </div>
 <div class="geo-overlay" id="geo-overlay" hidden>
@@ -931,6 +940,7 @@ ${categories
   .geo-layer input { width: 1.25rem; height: 1.25rem; accent-color: #f5d90a; }
   .geo-map-controls .apply-button { margin-left: auto; }
   #geo-map { width: 100%; height: auto; display: block; touch-action: none; border-radius: 0.4rem; }
+  .geo-country { fill: #452583; stroke: #8b6fd8; stroke-width: 0.8; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
   .geo-note { color: #b79aff; font-size: 0.8rem; margin: 0.5rem 0 0; }
   .geo-overlay { position: fixed; inset: 0; background: #0d0221; z-index: 50; display: flex; flex-direction: column; padding: 0.6rem; box-sizing: border-box; }
   .geo-overlay[hidden] { display: none; }
@@ -1022,10 +1032,51 @@ ${section("players", table("Top chatters", summary["topChatters"], [["player_nam
     var gy = (90 - lat) / 180 * 500;
     el("line", { x1: 0, y1: gy, x2: 1000, y2: gy, stroke: "#3a1a7a", "stroke-width": 1 }, root);
   }
-  // World landmass basemap (Natural Earth, embedded in the page markup):
-  // move it into the zoomable root above the graticule, below the blobs.
-  var land = document.getElementById("geo-land");
-  if (land) root.appendChild(land);
+  // Per-country polygons (Natural Earth, embedded in the page markup):
+  // move them into the zoomable root above the graticule, below the
+  // blobs, and fill in every country with any activity in range.
+  // Matching is by ISO code, falling back to name (with MaxMind
+  // naming variants) for rows recorded before codes were captured.
+  var countryGroup = document.getElementById("geo-countries");
+  if (countryGroup) root.appendChild(countryGroup);
+  var countryAliases = {
+    "united states": "US", "south korea": "KR", "north korea": "KP",
+    "czech republic": "CZ", "ivory coast": "CI", "swaziland": "SZ",
+    "macedonia": "MK", "east timor": "TL", "cape verde": "CV",
+    "vatican city": "VA", "palestinian territory": "PS",
+    "democratic republic of the congo": "CD", "republic of the congo": "CG",
+    "congo": "CG", "laos": "LA", "syria": "SY", "iran": "IR",
+    "russia": "RU", "vietnam": "VN", "bolivia": "BO", "venezuela": "VE",
+    "moldova": "MD", "tanzania": "TZ", "brunei": "BN", "micronesia": "FM",
+    "falkland islands": "FK", "western sahara": "EH"
+  };
+  var activeCountries = {};
+  var countryActivity = geoData.countries || [];
+  var maxCountryViews = countryActivity.reduce(function (m, p) {
+    return Math.max(m, Number(p.count) || 0);
+  }, 0);
+  countryActivity.forEach(function (p) {
+    var code = p.country_code || countryAliases[String(p.label || "").toLowerCase()];
+    if (code) activeCountries[code] = p;
+    activeCountries["name:" + String(p.label || "").toLowerCase()] = p;
+  });
+  var filledCountries = [];
+  if (countryGroup) {
+    countryGroup.querySelectorAll(".geo-country").forEach(function (path) {
+      var hit = activeCountries[path.getAttribute("data-code")] ||
+        activeCountries["name:" + String(path.getAttribute("data-name") || "").toLowerCase()];
+      if (!hit) return;
+      var views = Number(hit.count) || 0;
+      path.setAttribute("data-active-opacity",
+        String(0.55 + 0.45 * Math.sqrt(views / (maxCountryViews || 1))));
+      path.style.fill = "#c026d3";
+      path.style.fillOpacity = path.getAttribute("data-active-opacity");
+      path.style.stroke = "#f3efff";
+      var title = el("title", {}, path);
+      title.textContent = hit.label + " — " + views + " views";
+      filledCountries.push(path);
+    });
+  }
   var defs = el("defs", {}, svg);
   [["heat-country", "#7c3aed"], ["heat-region", "#f59e0b"], ["heat-city", "#f5d90a"]].forEach(function (pair) {
     var grad = el("radialGradient", { id: pair[0] }, defs);
@@ -1066,10 +1117,19 @@ ${section("players", table("Top chatters", summary["topChatters"], [["player_nam
   }
   document.getElementById("geo-note").textContent = totalPoints === 0
     ? "No views with coordinates in this range yet — new located views will appear here."
-    : "Bigger, brighter blobs mean more views. Tap or hover a blob for its place and count; pop out to zoom.";
+    : "Countries with any views are filled in; bigger, brighter blobs mean more views. Tap or hover a country or blob for its count; pop out to zoom.";
   document.querySelectorAll(".geo-layer-toggle").forEach(function (toggle) {
     toggle.addEventListener("change", function () {
       layerGroups[toggle.value].style.display = toggle.checked ? "" : "none";
+      if (toggle.value === "countries") {
+        // The Countries layer also controls the filled-in active
+        // countries; off returns them to the basemap style.
+        filledCountries.forEach(function (path) {
+          path.style.fill = toggle.checked ? "#c026d3" : "";
+          path.style.fillOpacity = toggle.checked ? path.getAttribute("data-active-opacity") : "";
+          path.style.stroke = toggle.checked ? "#f3efff" : "";
+        });
+      }
     });
   });
   function renderView() {
