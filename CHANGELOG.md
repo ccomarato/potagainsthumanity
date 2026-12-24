@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.0 — 2026-12-23
 
+- **Revision v0-7-0-3** (server container halved to 0.25 vCPU / 0.5 GiB; a week of metrics showed the whole app peaking under 90 MB).
 - **Revision v0-7-0-2** (pageview beacon no longer blocked by the admin auth check).
 - **New Pitbull winRound line:** "Dale!"
 - **Bushwicked cards panel** stays a sideways-scrolling row, but cards are now Head Hobo judging-view size at natural height (no stretched whitespace).

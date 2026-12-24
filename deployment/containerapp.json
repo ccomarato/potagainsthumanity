@@ -92,14 +92,14 @@
           ]
         },
         "template": {
-          "revisionSuffix": "v0-7-0-2",
+          "revisionSuffix": "v0-7-0-3",
           "containers": [
             {
               "name": "server",
               "image": "whiplashpntz/potagainsthumanity:server-0.7.0",
               "resources": {
-                "cpu": 0.5,
-                "memory": "1Gi"
+                "cpu": 0.25,
+                "memory": "0.5Gi"
               },
               "env": [
                 {
