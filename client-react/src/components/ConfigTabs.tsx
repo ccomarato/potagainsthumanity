@@ -34,6 +34,34 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "privacy", label: "Privacy" },
 ];
 
+const VIRTUAL_PLAYER_NAMES = [
+  "Retard In Boy’s Room",
+  "Mr. Rake Da Leaves",
+  "Herb Bread",
+  "Jack Noseworthy",
+  "Gerardo",
+  "Tito Blackwell",
+  "Dickie Poncho",
+  "Lou Rawls",
+  "Tom Jones",
+  "Pope Leo XIV",
+  "Paul Anka",
+  "Pitbull",
+  "George Michael",
+  "Tooj",
+  "Diminutive Andrew",
+  "Nicardo Joñez",
+  "The Big Thropper",
+  "Verdine White",
+  "Barry White",
+  "Dave Mustaine",
+  "Josh Todd",
+  "Paul Stanley",
+  "Gene Simmons",
+  "Bruce Kulick",
+  "Nikki Sixx",
+] as const;
+
 function fieldClass(extra = ""): string {
   return `w-full rounded-xl border border-purple-700 bg-purple-950/60 px-3 py-2 text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none ${extra}`;
 }
@@ -183,6 +211,7 @@ export function ConfigTabs({
   onHide?: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("rules");
+  const [showAdvancedVirtuals, setShowAdvancedVirtuals] = useState(false);
   const [draft, setDraft] = useState<DraftConfig>(() => draftFromConfig(config));
   const [dirty, setDirty] = useState(false);
   const [baseVersion, setBaseVersion] = useState(config.version);
@@ -416,7 +445,7 @@ export function ConfigTabs({
                     key={n}
                     type="button"
                     aria-pressed={draft.rando === n}
-                    onClick={() => update({ rando: n })}
+                    onClick={() => update({ rando: n, randoNames: draft.randoNames.slice(0, n) })}
                     className={`min-w-14 rounded-full px-5 py-2 text-sm font-black transition ${
                       draft.rando === n
                         ? "bg-yellow-300 text-purple-950"
@@ -427,6 +456,52 @@ export function ConfigTabs({
                   </button>
                 ))}
               </div>
+              <button
+                type="button"
+                aria-expanded={showAdvancedVirtuals}
+                onClick={() => setShowAdvancedVirtuals((v) => !v)}
+                className="mt-2 text-xs font-bold text-purple-300 underline decoration-dotted underline-offset-2 hover:text-purple-100"
+              >
+                Advanced {showAdvancedVirtuals ? "▾" : "▸"}
+                {draft.randoNames.length > 0
+                  ? ` (${draft.randoNames.length} picked)`
+                  : ""}
+              </button>
+              {showAdvancedVirtuals ? (
+                <div className="mt-2 rounded-xl bg-purple-950/40 p-3">
+                  <p className="mb-2 text-xs text-purple-400">
+                    Pick specific virtual players for this game. Any
+                    slots you don't pick fill randomly, same as usual.
+                  </p>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                    {VIRTUAL_PLAYER_NAMES.map((name) => {
+                      const picked = draft.randoNames.includes(name);
+                      return (
+                        <label
+                          key={name}
+                          className="flex items-center gap-1.5 text-xs text-purple-200"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={picked}
+                            onChange={(e) => {
+                              const names = e.target.checked
+                                ? [...draft.randoNames, name].slice(0, 3)
+                                : draft.randoNames.filter((n) => n !== name);
+                              update({
+                                randoNames: names,
+                                rando: Math.max(draft.rando, names.length),
+                              });
+                            }}
+                            className="h-3.5 w-3.5 shrink-0 accent-yellow-300"
+                          />
+                          {name}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
             </div>
           ) : null}
           <CheckRow

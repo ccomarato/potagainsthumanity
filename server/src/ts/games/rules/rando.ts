@@ -65,6 +65,11 @@ export interface Rando {
    * the game.
    */
   unused: (User.Id | RegisterUser)[];
+  /**
+   * Names the owner explicitly picked (Advanced selector). Empty
+   * or absent means fully random selection.
+   */
+  selected?: string[];
 }
 
 /**
@@ -78,13 +83,25 @@ export interface Public {
    * @maximum 3
    */
   number: number;
+  /**
+   * Virtual players the owner explicitly wants in the game, by
+   * name. Any remaining slots fill randomly as usual.
+   */
+  names?: string[];
 }
 
 /**
  * Get the public view of the given internal model.
  */
 export const censor = (rando: Rando): Public | undefined =>
-  rando.current.length > 0 ? { number: rando.current.length } : undefined;
+  rando.current.length > 0
+    ? {
+        number: rando.current.length,
+        ...(rando.selected !== undefined && rando.selected.length > 0
+          ? { names: rando.selected }
+          : {}),
+      }
+    : undefined;
 
 const isId = (ai: User.Id | RegisterUser): ai is User.Id =>
   typeof ai === "string";
@@ -114,6 +131,7 @@ function* add(
   inLobby: Lobby.Lobby,
   config: Rando,
   number: number,
+  preferred: string[] = [],
 ): Iterable<Event.Distributor> {
   // A virtual player may never share a name with someone already
   // in the game, so candidates whose name is taken by an existing
@@ -123,9 +141,15 @@ function* add(
   const taken = new Set(
     Object.values(inLobby.users).map((u) => u.name.trim().toLowerCase()),
   );
-  const usable = config.unused.filter(
-    (ai) => isId(ai) || !taken.has(ai.name.trim().toLowerCase()),
-  );
+  const nameOf = (ai: User.Id | RegisterUser): string | undefined =>
+    isId(ai) ? inLobby.users[ai]?.name : ai.name;
+  const usable = config.unused
+    .filter((ai) => isId(ai) || !taken.has(ai.name.trim().toLowerCase()))
+    .sort((a, b) => {
+      const ai = preferred.indexOf(nameOf(a) ?? "");
+      const bi = preferred.indexOf(nameOf(b) ?? "");
+      return (ai < 0 ? preferred.length : ai) - (bi < 0 ? preferred.length : bi);
+    });
   const chosen: typeof usable = [];
   for (const ai of usable) {
     if (chosen.length >= number) {
@@ -198,18 +222,51 @@ export function* change(
   changeTo?: Public,
 ): Iterable<Event.Distributor> {
   const want = Math.min(changeTo !== undefined ? changeTo.number : 0, max);
+  const valid = new Set([aiName, ...aiNames]);
+  const selected = [...new Set(changeTo?.names ?? [])]
+    .filter((name) => valid.has(name))
+    .slice(0, want);
+  config.selected = selected.length > 0 ? selected : undefined;
+  const nameOfCurrent = (ai: User.Id): string =>
+    inLobby.users[ai]?.name ?? "";
+  // Explicitly picked players who aren't in yet get added first;
+  // if that would exceed the count, unpicked virtuals make room.
+  const missing = selected.filter(
+    (name) => !config.current.some((ai) => nameOfCurrent(ai) === name),
+  );
+  if (missing.length > 0) {
+    const overflow = config.current.length + missing.length - want;
+    if (overflow > 0) {
+      const removable = config.current.filter(
+        (ai) => !selected.includes(nameOfCurrent(ai)),
+      );
+      const removed = removable.slice(removable.length - overflow);
+      config.current = config.current.filter((ai) => !removed.includes(ai));
+      for (const ai of removed) {
+        const user = inLobby.users[ai] as User.User;
+        user.presence = "Left";
+        yield Event.targetAll(PresenceChanged.left(ai, "Left"));
+      }
+      config.unused.splice(0, 0, ...removed);
+    }
+    yield* add(inLobby, config, missing.length, missing);
+  }
   const have = config.current.length;
   if (want === have) {
     return null;
   }
   if (want > have) {
-    yield* add(inLobby, config, want - have);
+    yield* add(inLobby, config, want - have, selected);
   } else if (have > want) {
     const toRemove = have - want;
-    const removed = config.current.splice(
-      config.current.length - toRemove,
-      toRemove,
-    );
+    // Unpicked virtuals leave before explicitly picked ones.
+    const ordered = [...config.current].sort((a, b) => {
+      const aPicked = selected.includes(nameOfCurrent(a)) ? 1 : 0;
+      const bPicked = selected.includes(nameOfCurrent(b)) ? 1 : 0;
+      return aPicked - bPicked;
+    });
+    const removed = ordered.slice(ordered.length - toRemove);
+    config.current = config.current.filter((ai) => !removed.includes(ai));
     for (const ai of removed) {
       const user = inLobby.users[ai] as User.User;
       user.presence = "Left";

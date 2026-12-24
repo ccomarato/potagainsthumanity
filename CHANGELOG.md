@@ -6,6 +6,11 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+## v0.7.2 — 2026-12-24
+
+- **Advanced virtual player picker:** with Retard in Boy's Room on, a small Advanced toggle under Virtual players lets the owner pick specific virtual players for the game; unpicked slots still fill randomly.
+- **Head Hobo auto-scroll:** when your turn as Head Hobo comes up, the page scrolls to the round header so you're ready to judge.
+
 ## v0.7.1 — 2026-12-24
 
 - **Revision v0-7-1-2** (client fix: a Bushwick replacement card now stays in the discarded card's hand slot on screen instead of jumping to the front).

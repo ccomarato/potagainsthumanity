@@ -728,6 +728,12 @@ export const Schema = {
           minimum: 1,
           type: "number",
         },
+        names: {
+          description:
+            "Virtual players the owner explicitly wants in the game, by name. Any remaining slots fill randomly as usual.",
+          items: { type: "string" },
+          type: "array",
+        },
       },
       required: ["number"],
       type: "object",

@@ -53,6 +53,8 @@ export interface DraftConfig {
   winnersPick: boolean;
   noHobo: boolean;
   rando: number;
+  /** Explicitly picked virtual players (Advanced); empty = random. */
+  randoNames: string[];
   packingHeat: boolean;
   reboot: number | null;
   happyEnding: boolean;
@@ -108,6 +110,9 @@ export function draftFromConfig(config: PublicConfig): DraftConfig {
     winnersPick: hr.winnersPick !== undefined,
     noHobo: hr.noHobo !== undefined,
     rando: num(rando?.number) ?? 0,
+    randoNames: Array.isArray(rando?.names)
+      ? rando.names.filter((n): n is string => typeof n === "string")
+      : [],
     packingHeat: hr.packingHeat !== undefined,
     // The Crackdown always costs one Boner Point; ignore any stored cost.
     reboot: reboot === null ? null : 1,
@@ -272,11 +277,20 @@ export function buildConfigurePatch(
   ruleToggleOp(ops, "/rules/houseRules/happyEnding", hr.happyEnding !== undefined, draft.happyEnding);
 
   const currentRando = num(ruleOf(config, "rando")?.number) ?? 0;
+  const currentRandoNames = Array.isArray(ruleOf(config, "rando")?.names)
+    ? (ruleOf(config, "rando")?.names as unknown[]).filter(
+        (n): n is string => typeof n === "string",
+      )
+    : [];
+  const randoValue = (number: number, names: string[]) =>
+    number === 0
+      ? undefined
+      : { number, ...(names.length > 0 ? { names } : {}) };
   ruleValueOp(
     ops,
     "/rules/houseRules/rando",
-    currentRando === 0 ? undefined : { number: currentRando },
-    draft.rando === 0 ? undefined : { number: draft.rando },
+    randoValue(currentRando, currentRandoNames),
+    randoValue(draft.rando, draft.randoNames.slice(0, draft.rando)),
   );
   const currentReboot = ruleOf(config, "reboot") === null ? null : 1;
   ruleValueOp(

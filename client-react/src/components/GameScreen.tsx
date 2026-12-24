@@ -1166,6 +1166,7 @@ function SyncView({
   const [startPending, setStartPending] = useState(false);
   const [showShortHandedPrompt, setShowShortHandedPrompt] = useState(false);
   const promptRef = useRef<HTMLDivElement | null>(null);
+  const roundHeaderRef = useRef<HTMLDivElement | null>(null);
   const [pendingVirtualTarget, setPendingVirtualTarget] = useState<number | null>(null);
   // When a start prompt appears below the fold, scroll it into view.
   useEffect(() => {
@@ -1207,6 +1208,19 @@ function SyncView({
     setLikedIds([]);
     setCustomCallText("");
     setStartPending(false);
+  }, [round?.id]);
+
+  // When your turn as Head Hobo comes up, scroll to the round
+  // header so you're ready to judge without hunting for it.
+  useEffect(() => {
+    if (isCzar) {
+      roundHeaderRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+    // Only on a new round, not on every render while judging.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round?.id]);
 
   useEffect(() => {
@@ -1560,6 +1574,7 @@ function SyncView({
       ) : round ? (
         <section className="flex flex-col gap-2">
           <div
+            ref={roundHeaderRef}
             className={`rounded-2xl p-4 shadow-xl backdrop-blur ${
               isCzar ? "bg-yellow-300 text-purple-950" : "bg-[#290062]/85 text-white"
             }`}
