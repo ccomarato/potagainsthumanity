@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.0 — 2026-12-23
 
+- **Revision v0-7-0-11** (analytics Categories None/All buttons and the notifications radio now actually work — the site's Content Security Policy was blocking the admin page's inline script; it now runs under a per-response nonce on that page only. Notifications moved above the Categories selector and is no longer a filterable category).
 - **Revision v0-7-0-10** (analytics Categories dropdown now has None and All buttons at the bottom: None hides every category, All shows every category; the choice is remembered on refresh).
 - **Revision v0-7-0-9** (analytics admin page: notifications On/Off radio, On by default and applying immediately; Categories dropdown to show any combination of sections, All by default, selection remembered on refresh).
 - **Revision v0-7-0-8** (PWA manifest declares `handle_links: preferred`, so join links can open in the installed app instead of a browser tab).

@@ -12,7 +12,7 @@
  * (the game log config snapshot strips them at write time).
  */
 
-import { timingSafeEqual } from "crypto";
+import { randomBytes, timingSafeEqual } from "crypto";
 import { TextEncoder } from "util";
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
@@ -783,14 +783,13 @@ export const router = (
         ? `<h2>New-game phone notifications (ntfy)</h2>
 <form method="post" action="/api/analytics/ntfy-toggle?days=${days}&token=${encodeURIComponent(pageToken)}">
 <div class="radio-row" role="radiogroup" aria-label="New-game phone notifications">
-<label class="radio-option"><input type="radio" name="enabled" value="true"${ntfy.enabled ? " checked" : ""} onchange="this.form.submit()"> On</label>
-<label class="radio-option"><input type="radio" name="enabled" value="false"${ntfy.enabled ? "" : " checked"} onchange="this.form.submit()"> Off</label>
+<label class="radio-option"><input type="radio" name="enabled" value="true"${ntfy.enabled ? " checked" : ""}> On</label>
+<label class="radio-option"><input type="radio" name="enabled" value="false"${ntfy.enabled ? "" : " checked"}> Off</label>
 </div>
 <noscript><button type="submit" class="apply-button">Apply</button></noscript>
 </form>`
         : `<h2>New-game phone notifications (ntfy)</h2><p class="empty">Not configured (no topic set).</p>`;
       const categories: [string, string][] = [
-        ["notifications", "Notifications"],
         ["traffic", "Traffic"],
         ["audience", "Audience & geo"],
         ["games", "Games & house rules"],
@@ -815,6 +814,19 @@ ${categories
 </details>`;
       const section = (category: string, html: string): string =>
         `<section data-category="${category}">${html}</section>`;
+      // Helmet's default CSP (script-src 'self', script-src-attr 'none')
+      // blocks this page's inline script, so the category filter and the
+      // radio auto-submit never ran. Allow exactly this response's script
+      // via a per-response nonce; every other route keeps the strict CSP.
+      const nonce = randomBytes(16).toString("base64");
+      res.set(
+        "Content-Security-Policy",
+        "default-src 'self';base-uri 'self';block-all-mixed-content;" +
+          "font-src 'self' https: data:;form-action 'self';" +
+          "frame-ancestors 'self';img-src 'self' data:;object-src 'none';" +
+          `script-src 'self' 'nonce-${nonce}';script-src-attr 'none';` +
+          "style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+      );
       res
         .type("html")
         .send(
@@ -847,8 +859,8 @@ ${categories
 </style></head><body>
 <h1>PoT Against Humanity — Analytics (last ${days} days)</h1>
 <p>${dayLinks}</p>
+${ntfyControl}
 ${categoryFilter}
-${section("notifications", ntfyControl)}
 ${section("traffic", facts("Traffic", summary["traffic"], [["views", "Page views"], ["visitor_days", "Visitor-days"], ["bot_views", "Bot views"]]))}
 ${section("games", facts("Funnel", summary["funnel"], [["lobbies_created", "Lobbies created"], ["games_started", "Games started"], ["games_finished", "Games finished"], ["distinct_players", "Distinct players"]]))}
 ${section("games", facts("Games", summary["gameShape"], [["games", "Games"], ["finished", "Finished"], ["avg_duration_seconds", "Avg seconds"], ["avg_rounds", "Avg rounds"], ["avg_players", "Avg players"]]))}
@@ -873,8 +885,11 @@ ${section("cards", table("Best White Card win rate (5+ plays)", summary["whiteBe
 ${section("cards", table("Most played Black Cards", summary["blackCards"], [["black_text", "Card"], ["black_deck_id", "Deck"], ["rounds", "Rounds"], ["avg_duration_seconds", "Avg seconds"]]))}
 ${section("players", table("Top chatters", summary["topChatters"], [["player_name", "Player"], ["messages", "Messages"], ["mentions_sent", "@-mentions sent"]]))}
 <footer>This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com. Visitor identity is a daily-salted hash; raw IP addresses are never stored. Human chat content is never stored.</footer>
-<script>
+<script nonce="${nonce}">
 (function () {
+  document.querySelectorAll('input[name="enabled"]').forEach(function (radio) {
+    radio.addEventListener("change", function () { radio.form.submit(); });
+  });
   var boxes = Array.prototype.slice.call(document.querySelectorAll(".category-checkbox"));
   var summary = document.getElementById("category-summary");
   var KEY = "pot-analytics-categories";
