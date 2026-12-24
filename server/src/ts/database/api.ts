@@ -929,7 +929,10 @@ ${categories
   .radio-option input, .category-option input { width: 1.25rem; height: 1.25rem; accent-color: #f5d90a; flex: none; }
   .apply-button { background: #f5d90a; color: #290062; border: 0; border-radius: 0.6rem; padding: 0.7rem 1.2rem; font-weight: 700; font-size: 1rem; cursor: pointer; min-height: 2.75rem; }
   .category-filter { margin: 1rem 0 0.4rem; }
-  .category-filter summary { background: #290062; border-radius: 0.6rem; padding: 0.7rem 1rem; cursor: pointer; min-height: 2.75rem; box-sizing: border-box; display: flex; align-items: center; font-weight: 700; }
+  .category-filter summary { background: #290062; border-radius: 0.6rem; padding: 0.7rem 1rem; cursor: pointer; min-height: 2.75rem; box-sizing: border-box; display: flex; align-items: center; gap: 0.5rem; font-weight: 700; list-style: none; }
+  .category-filter summary::-webkit-details-marker { display: none; }
+  .category-filter summary::before { content: "▸"; color: #f5d90a; flex: none; }
+  .category-filter[open] summary::before { content: "▾"; }
   .category-options { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.4rem; }
   .category-buttons { display: flex; gap: 0.4rem; }
   .category-buttons .apply-button { flex: 1; }

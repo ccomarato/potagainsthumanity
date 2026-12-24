@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.2 — 2026-12-24
 
+- **Revision v0-7-2-2** (analytics page: the Categories bar now has the same ▸/▾ expand/collapse toggle as the game).
 - **Advanced virtual player picker:** with Retard in Boy's Room on, a small Advanced toggle under Virtual players lets the owner pick specific virtual players for the game; unpicked slots still fill randomly.
 - **Head Hobo auto-scroll:** when your turn as Head Hobo comes up, the page scrolls to the round header so you're ready to judge.
 
