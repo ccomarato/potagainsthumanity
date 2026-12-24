@@ -653,18 +653,26 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                   that includes Retard in Boy&apos;s Room himself. They play cards from their
                   own hand and take their turn as Head Hobo like anyone else — picking the
                   Black Card, revealing the plays, and judging the winner with absolutely no
-                  taste. A game always needs at least three players, so if live players leave
+                  taste.
+                </p>
+                <p className="mt-2">
+                  A game always needs at least three players, so if live players leave
                   or go away and the table gets short-handed, a virtual player will join on
                   their own and announce themselves in the chat. If one of them wins the game,
                   all live players go home in a state of everlasting shame.
                 </p>
-                <p>
-                  Don&apos;t want to leave it to chance? In game settings, under Virtual
-                  players, the Advanced toggle lets the owner pick exactly which virtual
-                  players join the game. Pick fewer than the number of virtual players and
-                  the remaining slots still fill at random; pick none and it&apos;s fully
-                  random, same as always. The virtual players join when the game starts.
-                </p>
+                <details className="group mt-2">
+                  <summary className="cursor-pointer list-none font-bold text-purple-200 [&::-webkit-details-marker]:hidden">
+                    <span aria-hidden className="inline-block w-3 text-yellow-300"><span className="group-open:hidden">▸</span><span className="hidden group-open:inline">▾</span></span> Advanced
+                  </summary>
+                  <p className="mt-2">
+                    Don&apos;t want to leave it to chance? In game settings, under Virtual
+                    players, the Advanced toggle lets the owner pick exactly which virtual
+                    players join the game. Pick fewer than the number of virtual players and
+                    the remaining slots still fill at random; pick none and it&apos;s fully
+                    random, same as always. The virtual players join when the game starts.
+                  </p>
+                </details>
               </li>
               <li>
                 <p className="font-bold text-white">#NoHobo</p>
