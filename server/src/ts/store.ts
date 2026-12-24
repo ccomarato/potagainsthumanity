@@ -109,6 +109,9 @@ export abstract class Store {
   /** Get a list of summaries for all the public lobbies in the store.*/
   public abstract lobbySummaries(): AsyncIterableIterator<Lobby.Summary>;
 
+  /** Summaries for every lobby, public or private (admin use). */
+  public abstract allLobbySummaries(): AsyncIterableIterator<Lobby.Summary>;
+
   /**
    * Get all timed out timeouts from the store.
    */

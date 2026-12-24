@@ -515,13 +515,24 @@ export function GameScreen({
                     handleLeave();
                     return;
                   }
+                  const noGameYet = !sync?.state.game;
                   if (
                     await confirm(
-                      "End the game now? The current score leader will be declared the winner.",
+                      noGameYet
+                        ? "End this game before it starts? The lobby will close."
+                        : "End the game now? The current score leader will be declared the winner.",
                       "End game",
                     )
                   ) {
                     send({ action: "EndGame" });
+                    // No game in progress means no final page to
+                    // land on — ending the lobby goes home.
+                    // (A started game where nobody scored already
+                    // goes home via the nobodyWon effect.)
+                    if (noGameYet) {
+                      disconnect();
+                      onLeave();
+                    }
                   }
                 }}
                 className="rounded-lg border border-red-400/60 px-2.5 py-1 text-xs font-bold text-red-200 hover:bg-red-950"

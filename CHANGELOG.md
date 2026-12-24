@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.3 — 2026-12-24
 
+- **Revision v0-7-3-3** (ending a not-yet-started game closes the lobby and goes home; analytics page lists active games with join links and codes).
 - **Revision v0-7-3-2** (tighter header: score target merged under the game name, slimmer player strip, hidden strip scrollbar).
 - **Game menu cog:** during a game, the code and header buttons (Copy invite link, Sound, Game settings, Mark me away, Spectate, Leave game, End game) hide behind a ⚙ cog in the upper right; tap to show, tap to hide. Settings renamed to Game settings.
 - **Score-limit notice flashes and disappears** after a few seconds instead of sticking on screen; the "First to N Boner Points wins" bar stays.

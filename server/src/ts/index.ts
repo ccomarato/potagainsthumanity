@@ -90,7 +90,16 @@ async function main(): Promise<void> {
     state.database !== undefined &&
     config.database?.adminToken !== undefined
   ) {
-    app.use("/api", ContentApi.router(state.database, config.database.adminToken));
+    app.use(
+      "/api",
+      ContentApi.router(state.database, config.database.adminToken, async () => {
+        const games = [];
+        for await (const summary of state.store.allLobbySummaries()) {
+          games.push(summary);
+        }
+        return games;
+      }),
+    );
   }
 
   app.get("/api/version", async (req, res) => res.json(config.version));

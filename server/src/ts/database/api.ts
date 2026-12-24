@@ -56,9 +56,18 @@ const text = (req: Request, name: string): string | undefined => {
   return typeof value === "string" && value.length > 0 ? value : undefined;
 };
 
+export interface ActiveGame {
+  name: string;
+  gameCode: string;
+  state: string;
+  users: { players: number; spectators: number };
+  password?: boolean;
+}
+
 export const router = (
   database: ContentDatabase,
   adminToken: string,
+  activeGames?: () => Promise<ActiveGame[]>,
 ): express.Router => {
   const api = express.Router();
   api.use(express.urlencoded({ extended: false }));
@@ -802,6 +811,17 @@ export const router = (
     try {
       const days = daysOf(req);
       const summary = await analyticsSummary(days);
+      const liveGames = activeGames ? await activeGames() : [];
+      const liveSection = `<h2>Active games (${liveGames.length})</h2>${
+        liveGames.length === 0
+          ? '<p class="empty">No active games right now.</p>'
+          : `<table><thead><tr><th>Game</th><th>Code</th><th>State</th><th>Players</th><th>Spectators</th></tr></thead><tbody>${liveGames
+              .map(
+                (g) =>
+                  `<tr><td><a href="/?join=${encodeURIComponent(g.gameCode)}">${escapeHtml(g.name)}</a>${g.password ? " 🔒" : ""}</td><td><a href="/?join=${encodeURIComponent(g.gameCode)}">${escapeHtml(g.gameCode)}</a></td><td>${escapeHtml(g.state)}</td><td>${g.users.players}</td><td>${g.users.spectators}</td></tr>`,
+              )
+              .join("")}</tbody></table>`
+      }`;
       const dayLinks = [7, 30, 90, 365]
         .map((option) => {
           const token =
@@ -953,6 +973,7 @@ ${categories
 </style></head><body>
 <h1>PoT Against Humanity — Analytics (last ${days} days)</h1>
 <p>${dayLinks}</p>
+${liveSection}
 ${ntfyControl}
 ${categoryFilter}
 ${section("traffic", facts("Traffic", summary["traffic"], [["views", "Page views"], ["visitor_days", "Visitor-days"], ["bot_views", "Bot views"]]))}

@@ -65,6 +65,13 @@ export class InMemoryStore extends Store {
     }
   }
 
+  public async *allLobbySummaries(): AsyncIterableIterator<Lobby.Summary> {
+    for (const [gameCode, { lobby }] of this.lobbies.entries()) {
+      if (lobby.tornDown === true) continue;
+      yield Lobby.summary(gameCode, lobby);
+    }
+  }
+
   public async newLobby(
     creation: CreateLobby,
     secret: string,

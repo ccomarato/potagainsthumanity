@@ -236,6 +236,10 @@ export class PostgresStore extends Store.Store {
     );
   }
 
+  public async *allLobbySummaries(): AsyncIterableIterator<Lobby.Summary> {
+    yield* this.lobbySummaries();
+  }
+
   private static async *lobbySummariesInternal(
     client: Pg.PoolClient,
   ): AsyncIterableIterator<Lobby.Summary> {
