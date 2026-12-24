@@ -165,14 +165,14 @@ function applyEvent(sync: Sync, event: EventPayload, myUid: string | null): Sync
         ].slice(-20);
       }
       // Only the discarding player receives the replacement card.
-      // New cards go to the front of the hand so they are seen
-      // without scrolling (matches the server's hand order).
+      // It takes the discarded card's hand slot (drawn or
+      // wildcard), matching the server's hand order, so the hand
+      // doesn't jump/scroll.
       if (event.player === myUid && event.replacement && next.hand) {
         const discarded = event.card as ResponseCard | undefined;
         const index = next.hand.findIndex((card) => card.id === discarded?.id);
         if (index < 0) return null;
-        next.hand.splice(index, 1);
-        next.hand.unshift(event.replacement as ResponseCard);
+        next.hand[index] = event.replacement as ResponseCard;
       }
       return next;
     }
