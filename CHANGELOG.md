@@ -6,6 +6,11 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+## v0.7.1 — 2026-12-24
+
+- **Bushwick draws stay in place:** a drawn replacement now takes the discarded card's hand slot, same as a wildcard, instead of landing at the front of the hand.
+- **New virtual player: Nikki Sixx** (shipped as v0.7.0 revision v0-7-0-16), with general, winRound, loseRound, and loseGame lines.
+
 ## v0.7.0 — 2026-12-23
 
 - **Revision v0-7-0-16** (new virtual player: Nikki Sixx, with general, winRound, loseRound, and loseGame lines).

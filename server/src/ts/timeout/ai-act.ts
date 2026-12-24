@@ -722,9 +722,9 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, gameCode, lobby)
         Math.random() < 0.05
       ) {
         const card = pick(player.hand);
-        player.hand = player.hand.filter((c) => c.id !== card.id);
         const [replacement] = game.decks.responses.replace(card);
-        player.hand.unshift(replacement);
+        player.hand[player.hand.findIndex((c) => c.id === card.id)] =
+          replacement;
         server.database?.noteBushwick(gameCode, {
           playerName: user.name,
           isVirtual: true,
