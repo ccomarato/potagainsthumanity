@@ -1247,12 +1247,20 @@ function SyncView({
 
   const livePlayerCount = playerEntries.filter(([, user]) => user.control === "Human").length;
   const virtualPlayerCount = playerEntries.length - livePlayerCount;
+  // Configured virtual players join at Start Game, so they count
+  // toward the table size before they appear in the lobby.
+  const configuredVirtuals =
+    (state.config.rules.houseRules.rando as { number?: number } | undefined)
+      ?.number ?? 0;
+  const effectivePlayerCount =
+    playerEntries.length +
+    Math.max(0, configuredVirtuals - virtualPlayerCount);
 
   const proceedStart = () => {
     // A game needs at least three live + virtual players in the
     // lobby. Short-handed, the owner chooses: add virtual players
     // and start, or wait for more live players to join.
-    if (playerEntries.length < 3) {
+    if (effectivePlayerCount < 3) {
       setShowShortHandedPrompt(true);
       return;
     }
@@ -1265,7 +1273,7 @@ function SyncView({
   };
 
   const addVirtualsAndStart = () => {
-    const target = virtualPlayerCount + (3 - playerEntries.length);
+    const target = configuredVirtuals + (3 - effectivePlayerCount);
     const draft = draftFromConfig(state.config);
     draft.rando = target;
     const change = buildConfigurePatch(state.config, draft);
@@ -1273,11 +1281,9 @@ function SyncView({
     setStartPending(true);
     if (change) {
       send({ action: "Configure", change });
-      // Start once the virtual players have actually joined.
-      setPendingVirtualTarget(target);
-    } else {
-      send({ action: "StartGame" });
     }
+    // Virtual players materialize server-side at Start Game.
+    send({ action: "StartGame" });
   };
 
   useEffect(() => {

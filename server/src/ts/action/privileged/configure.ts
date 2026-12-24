@@ -42,7 +42,9 @@ function applyRando(
   existing: Rando.Rando,
   updated?: Rando.Public,
 ): Result<Rando.Rando> {
-  const events = Rando.change(lobby, existing, updated);
+  const defer =
+    lobby.game === undefined || lobby.game.winner !== undefined;
+  const events = Rando.change(lobby, existing, updated, defer);
   // Computer players added while a game is running get dealt in
   // like a human joining mid-game: a hand and a place in the
   // rotation from the next round on.

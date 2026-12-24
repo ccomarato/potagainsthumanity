@@ -3,6 +3,7 @@ import wu from "wu";
 import type * as Decks from "../games/cards/decks.js";
 import type * as Source from "../games/cards/source.js";
 import { Game } from "../games/game.js";
+import * as Rando from "../games/rules/rando.js";
 import * as AiAct from "../timeout/ai-act.js";
 import type { Lobby } from "../lobby.js";
 import type { Change } from "../lobby/change.js";
@@ -56,12 +57,27 @@ export class StartGame extends Task.TaskBase<Decks.Templates[]> {
     const joinedPlayers = Object.values(lobby.users).filter(
       (u) => u.presence === "Joined" && u.role === "Player",
     );
+    const rando = lobby.config.rules.houseRules.rando;
+    const configuredVirtuals = Math.max(
+      rando.desired ?? 0,
+      rando.current.length,
+    );
+    const joinedVirtuals = joinedPlayers.filter(
+      (u) => u.control === "Computer",
+    ).length;
+    const effectivePlayers =
+      joinedPlayers.length +
+      Math.max(0, configuredVirtuals - joinedVirtuals);
     if (
-      joinedPlayers.length < 3 ||
+      effectivePlayers < 3 ||
       !joinedPlayers.some((u) => u.control === "Human")
     ) {
       return {};
     }
+
+    // Virtual players join now, at Start Game — not while the
+    // owner is still picking them in settings.
+    const randoEvents = [...Rando.materialize(lobby, rando)];
 
     const lobbyGame = Game.start(work, lobby.users, rules);
 
@@ -75,7 +91,7 @@ export class StartGame extends Task.TaskBase<Decks.Templates[]> {
 
     return {
       lobby,
-      events,
+      events: [...randoEvents, ...(events ?? [])],
       timeouts: [
         ...(timeouts ?? []),
         ...AiAct.soloLiveTimeouts(

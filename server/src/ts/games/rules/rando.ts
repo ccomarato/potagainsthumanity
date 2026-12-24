@@ -70,6 +70,12 @@ export interface Rando {
    * or absent means fully random selection.
    */
   selected?: string[];
+  /**
+   * How many virtual players the owner configured. They are not
+   * added to the lobby until the game starts, so picking names
+   * in settings never ghosts anyone.
+   */
+  desired?: number;
 }
 
 /**
@@ -93,15 +99,17 @@ export interface Public {
 /**
  * Get the public view of the given internal model.
  */
-export const censor = (rando: Rando): Public | undefined =>
-  rando.current.length > 0
+export const censor = (rando: Rando): Public | undefined => {
+  const number = Math.max(rando.desired ?? 0, rando.current.length);
+  return number > 0
     ? {
-        number: rando.current.length,
+        number,
         ...(rando.selected !== undefined && rando.selected.length > 0
           ? { names: rando.selected }
           : {}),
       }
     : undefined;
+};
 
 const isId = (ai: User.Id | RegisterUser): ai is User.Id =>
   typeof ai === "string";
@@ -205,13 +213,31 @@ export const empty: () => Rando = () => ({
 /**
  * Create an initial model given some defaults.
  */
-export const create = (inLobby: Lobby.Lobby, initial?: Public): Rando => {
-  const number = initial === undefined ? 0 : initial.number;
+export const create = (_inLobby: Lobby.Lobby, initial?: Public): Rando => {
   const config = empty();
-  // We intentionally ignore the events because we are creating the lobby here, so there won't be any clients connected yet.
-  add(inLobby, config, number);
+  // Virtual players join when the game starts, not when the
+  // lobby is created or settings change.
+  config.desired = initial === undefined ? 0 : Math.min(initial.number, max);
+  config.selected =
+    initial?.names !== undefined && initial.names.length > 0
+      ? initial.names
+      : undefined;
   return config;
 };
+
+/**
+ * Add the configured virtual players to the lobby. Called when
+ * the owner presses Start Game.
+ */
+export function* materialize(
+  inLobby: Lobby.Lobby,
+  config: Rando,
+): Iterable<Event.Distributor> {
+  yield* change(inLobby, config, {
+    number: config.desired ?? config.current.length,
+    ...(config.selected !== undefined ? { names: config.selected } : {}),
+  });
+}
 
 /**
  * Change the internal model to match the given public representation.
@@ -220,13 +246,20 @@ export function* change(
   inLobby: Lobby.Lobby,
   config: Rando,
   changeTo?: Public,
+  defer = false,
 ): Iterable<Event.Distributor> {
   const want = Math.min(changeTo !== undefined ? changeTo.number : 0, max);
+  config.desired = want;
   const valid = new Set([aiName, ...aiNames]);
   const selected = [...new Set(changeTo?.names ?? [])]
     .filter((name) => valid.has(name))
     .slice(0, want);
   config.selected = selected.length > 0 ? selected : undefined;
+  if (defer) {
+    // Setting up (no running game): just record the choice.
+    // Virtuals are added at Start Game, so nobody ghosts.
+    return null;
+  }
   const nameOfCurrent = (ai: User.Id): string =>
     inLobby.users[ai]?.name ?? "";
   // Explicitly picked players who aren't in yet get added first;
@@ -337,7 +370,10 @@ export function* topUp(
 
   while (activeCount() < minPlayers && config.current.length < max) {
     const before = config.current.length;
-    yield* change(inLobby, config, { number: config.current.length + 1 });
+    yield* change(inLobby, config, {
+        number: config.current.length + 1,
+        ...(config.selected !== undefined ? { names: config.selected } : {}),
+      });
     if (config.current.length === before) {
       // No usable name left in the pool; play short-handed rather
       // than spin.
