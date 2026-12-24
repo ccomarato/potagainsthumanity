@@ -341,7 +341,7 @@ export function GameScreen({
   const headerPanelOpen = showHeaderPanel ?? !sync?.state.game;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 py-3 sm:px-4 sm:py-4">
       {mentionAlert ? (
         <div
           role="alert"
@@ -377,11 +377,20 @@ export function GameScreen({
           </button>
         </div>
       ) : null}
-      <header className="relative flex flex-col gap-3 rounded-2xl bg-[#290062]/85 p-4 shadow-lg backdrop-blur">
+      <header className="relative flex flex-col gap-2 rounded-2xl bg-[#290062]/85 px-3 py-2.5 shadow-lg backdrop-blur">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="min-w-0 flex-1 break-words text-2xl font-black leading-tight text-white">
-            {sync ? sync.state.config.name : "Game"}
-          </h1>
+          <div className="min-w-0 flex-1">
+            <h1 className="break-words text-xl font-black leading-tight text-white">
+              {sync ? sync.state.config.name : "Game"}
+            </h1>
+            {sync ? (
+              <p className="text-xs font-black text-yellow-300">
+                {scoreLimit === null
+                  ? "No card limit — the game goes on"
+                  : `First to ${scoreLimit} Boner Point${scoreLimit === 1 ? "" : "s"} wins`}
+              </p>
+            ) : null}
+          </div>
           <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold ${statusPill(status)}`}>
             {status === "connected"
               ? "● Live"
@@ -535,13 +544,6 @@ export function GameScreen({
         ) : null}
       </header>
 
-      {sync ? (
-        <p className="rounded-2xl bg-[#1f0d4d]/85 px-4 py-2 text-center text-sm font-black text-yellow-300 shadow-lg backdrop-blur">
-          {scoreLimit === null
-            ? "No card limit — the game goes on"
-            : `First to ${scoreLimit} Boner Point${scoreLimit === 1 ? "" : "s"} wins`}
-        </p>
-      ) : null}
 
       {scoreLimitNotice ? (
         <div role="status" className="rounded-2xl border border-yellow-300/60 bg-yellow-300 px-4 py-3 text-center text-sm font-black text-purple-950 shadow-lg">
@@ -936,8 +938,8 @@ function PlayerStrip({
   });
 
   return (
-    <section aria-label="Players and scores" className="rounded-2xl bg-[#1f0d4d]/85 p-3 shadow-lg backdrop-blur">
-      <div className="flex gap-2 overflow-x-auto px-1 py-1.5">
+    <section aria-label="Players and scores" className="rounded-2xl bg-[#1f0d4d]/85 p-2 shadow-lg backdrop-blur">
+      <div className="flex gap-2 overflow-x-auto px-0.5 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {orderedIds.map((id) => {
           const user = state.users[id];
           if (!user) return null;
@@ -971,7 +973,7 @@ function PlayerStrip({
               onPointerLeave={moderatable ? clearLongPress : undefined}
               onPointerCancel={moderatable ? clearLongPress : undefined}
               title={moderatable ? "Long-press or right-click for player options" : undefined}
-              className={`relative flex w-max min-w-24 max-w-40 shrink-0 select-none flex-col rounded-2xl px-3 py-2.5 text-center ${
+              className={`relative flex w-max min-w-24 max-w-40 shrink-0 select-none flex-col rounded-xl px-2.5 py-1.5 text-center ${
                 isWinner
                   ? "bg-yellow-300 text-purple-950 ring-4 ring-yellow-100"
                   : isCzar
@@ -991,7 +993,7 @@ function PlayerStrip({
                   </span>
                 ) : null}
               </div>
-              <p className={`mt-auto whitespace-nowrap pt-1 text-[10px] font-bold ${isWinner ? "text-purple-800" : "text-purple-300"}`}>
+              <p className={`mt-auto whitespace-nowrap pt-0.5 text-[10px] leading-tight font-bold ${isWinner ? "text-purple-800" : "text-purple-300"}`}>
                 {isWinner
                   ? "Winner"
                   : isCzar
