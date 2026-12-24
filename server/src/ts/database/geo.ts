@@ -101,8 +101,10 @@ export class GeoLookup {
    * Kicks off the initial load/refresh in the background.
    */
   public static fromEnvironment(): GeoLookup | undefined {
-    const accountId = process.env["MD_MAXMIND_ACCOUNT_ID"];
-    const licenseKey = process.env["MD_MAXMIND_LICENSE_KEY"];
+    // Trim ends only: grouped license keys contain internal
+    // spaces that are part of the key.
+    const accountId = process.env["MD_MAXMIND_ACCOUNT_ID"]?.trim();
+    const licenseKey = process.env["MD_MAXMIND_LICENSE_KEY"]?.trim();
     if (
       accountId === undefined ||
       accountId === "" ||
@@ -114,6 +116,12 @@ export class GeoLookup {
     const cacheDir =
       process.env["MD_MAXMIND_CACHE_DIR"] ??
       path.join(os.tmpdir(), "pot-geoip");
+    // Safe diagnostic: lengths and suffix only, never values.
+    Logging.logger.info(
+      `MaxMind credentials present: account ID length ${accountId.length}, ` +
+        `license key length ${licenseKey.length}, ` +
+        `ends with _mmk: ${licenseKey.endsWith("_mmk")}.`,
+    );
     const geo = new GeoLookup(accountId, licenseKey, cacheDir);
     void geo.ensureFresh();
     const timer = setInterval(() => {
