@@ -76,8 +76,15 @@ class DiscardActions extends Actions.Implementation<
     } else {
       [replacement] = lobby.game.decks.responses.replace(card);
     }
-    player.hand = player.hand.filter((c) => c.id !== action.card);
-    player.hand.unshift(replacement);
+    if (action.customText !== undefined) {
+      // A wildcard replaces the discarded card in its hand slot,
+      // not at the front, so the hand doesn't jump/scroll.
+      const slot = player.hand.findIndex((c) => c.id === action.card);
+      player.hand[slot] = replacement;
+    } else {
+      player.hand = player.hand.filter((c) => c.id !== action.card);
+      player.hand.unshift(replacement);
+    }
     server.database?.noteBushwick(auth.gc, {
       playerName: lobby.users[id]?.name ?? id,
       isVirtual: false,

@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.0 — 2026-12-23
 
+- **Revision v0-7-0-7** (Bushwick wildcard stays in place: a custom response now replaces the discarded card in its hand slot instead of landing at the front of the hand, minimizing scrolling).
 - **Revision v0-7-0-6** (ntfy phone notification when a new game is created, with an on/off toggle on the analytics admin page — no redeploy needed to flip it; analytics house rules now show their current names; card wording: "I bought ____ on Facebook Marketplace.")
 - **Revision v0-7-0-5** (deploy passes secrets via env + parameters file instead of inline shell interpolation, which could mangle values containing spaces; MaxMind credentials trimmed and length-logged for diagnosis).
 - **Revision v0-7-0-4** (redeploy to pick up corrected MaxMind credentials so GeoLite2 geo lookups work).
