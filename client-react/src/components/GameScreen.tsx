@@ -187,6 +187,7 @@ export function GameScreen({
   const isOwner =
     sync && myUid ? sync.state.owner === myUid : session.isOwner;
   const [showSettings, setShowSettings] = useState<boolean | null>(null);
+  const [showHeaderPanel, setShowHeaderPanel] = useState<boolean | null>(null);
   const { confirm, showCopyable } = useGameMessage();
   const [muted, setMuted] = useState(false);
   const [inviteCopied, setInviteCopied] = useState(false);
@@ -216,12 +217,19 @@ export function GameScreen({
           ? "Boner Points to win changed: no limit — the game goes on."
           : `Boner Points to win changed to ${scoreLimit}.`,
       );
-      const timer = window.setTimeout(() => setScoreLimitNotice(null), 8000);
-      previousScoreLimit.current = scoreLimit;
-      return () => window.clearTimeout(timer);
     }
     previousScoreLimit.current = scoreLimit;
-  }, [sync, scoreLimit]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scoreLimit]);
+
+  // Flash the notice for a few seconds, then it goes away. Its
+  // own effect so unrelated sync updates can't cancel the timer
+  // and leave it stuck on screen.
+  useEffect(() => {
+    if (!scoreLimitNotice) return;
+    const timer = window.setTimeout(() => setScoreLimitNotice(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [scoreLimitNotice]);
 
   // Surface each new Bushwick at the top of the screen so nobody
   // has to scroll down to the Bushwicked panel to see who did it.
@@ -328,6 +336,9 @@ export function GameScreen({
   // Settings show by default only in the lobby, before a game
   // starts — not on the final page after a winner.
   const effectiveShowSettings = showSettings ?? !sync?.state.game;
+  // The code/buttons panel hides behind the cog during a game;
+  // it starts open in the lobby so the invite link is handy.
+  const headerPanelOpen = showHeaderPanel ?? !sync?.state.game;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-3 py-4 sm:px-4 sm:py-6">
@@ -366,7 +377,7 @@ export function GameScreen({
           </button>
         </div>
       ) : null}
-      <header className="flex flex-col gap-3 rounded-2xl bg-[#290062]/85 p-4 shadow-lg backdrop-blur">
+      <header className="relative flex flex-col gap-3 rounded-2xl bg-[#290062]/85 p-4 shadow-lg backdrop-blur">
         <div className="flex items-start justify-between gap-3">
           <h1 className="min-w-0 flex-1 break-words text-2xl font-black leading-tight text-white">
             {sync ? sync.state.config.name : "Game"}
@@ -380,7 +391,18 @@ export function GameScreen({
                   ? "○ Reconnecting…"
                   : "○ Disconnected"}
           </span>
+          <button
+            type="button"
+            aria-expanded={headerPanelOpen}
+            aria-label={headerPanelOpen ? "Hide game menu" : "Show game menu"}
+            title="Game menu"
+            onClick={() => setShowHeaderPanel(!headerPanelOpen)}
+            className="shrink-0 rounded-full border border-purple-500 px-2.5 py-1 text-base leading-none text-purple-100 hover:bg-purple-800"
+          >
+            ⚙
+          </button>
         </div>
+        {headerPanelOpen ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-mono text-sm text-purple-200">
             Code: <span className="font-black text-yellow-300">{session.gameCode}</span>
@@ -422,7 +444,7 @@ export function GameScreen({
               }}
               className="rounded-lg border border-purple-500 px-2.5 py-1 text-xs font-bold text-purple-100 hover:bg-purple-800"
             >
-              {effectiveShowSettings ? "Hide settings" : "Settings"}
+              {effectiveShowSettings ? "Hide game settings" : "Game settings"}
             </button>
             {headerMe ? (
               <>
@@ -510,6 +532,7 @@ export function GameScreen({
             )}
           </div>
         </div>
+        ) : null}
       </header>
 
       {sync ? (
@@ -1210,16 +1233,23 @@ function SyncView({
     setStartPending(false);
   }, [round?.id]);
 
-  // When your turn as Head Hobo comes up, scroll to the round
-  // header so you're ready to judge without hunting for it.
+  // At the start of each round, scroll to the round header so
+  // you're ready to go without hunting for it. The Head Hobo
+  // always scrolls; everyone else scrolls unless they're
+  // actively messaging (chat box focused), so a half-typed
+  // message isn't yanked away.
   useEffect(() => {
-    if (isCzar) {
+    if (!round?.id) return;
+    const messaging =
+      document.activeElement?.getAttribute("aria-label") ===
+      "Message everyone";
+    if (isCzar || !messaging) {
       roundHeaderRef.current?.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
     }
-    // Only on a new round, not on every render while judging.
+    // Only on a new round, not on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round?.id]);
 

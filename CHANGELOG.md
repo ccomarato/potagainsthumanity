@@ -6,6 +6,12 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+## v0.7.3 — 2026-12-24
+
+- **Game menu cog:** during a game, the code and header buttons (Copy invite link, Sound, Game settings, Mark me away, Spectate, Leave game, End game) hide behind a ⚙ cog in the upper right; tap to show, tap to hide. Settings renamed to Game settings.
+- **Score-limit notice flashes and disappears** after a few seconds instead of sticking on screen; the "First to N Boner Points wins" bar stays.
+- **Round auto-scroll for everyone:** every player scrolls to the round header at the start of each round, unless they're actively messaging; the Head Hobo scrolls regardless.
+
 ## v0.7.2 — 2026-12-24
 
 - **Revision v0-7-2-8** (About page Retard in Boy's Room entry broken into paragraphs, Advanced explanation behind a yellow-caret toggle).
