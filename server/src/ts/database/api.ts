@@ -807,7 +807,10 @@ ${categories
       `<label class="category-option"><input type="checkbox" class="category-checkbox" value="${id}" checked> ${escapeHtml(label)}</label>`,
   )
   .join("\n")}
+<div class="category-buttons">
+<button type="button" id="category-none" class="apply-button">None</button>
 <button type="button" id="category-all" class="apply-button">All</button>
+</div>
 </div>
 </details>`;
       const section = (category: string, html: string): string =>
@@ -837,6 +840,8 @@ ${categories
   .category-filter { margin: 1rem 0 0.4rem; }
   .category-filter summary { background: #290062; border-radius: 0.6rem; padding: 0.7rem 1rem; cursor: pointer; min-height: 2.75rem; box-sizing: border-box; display: flex; align-items: center; font-weight: 700; }
   .category-options { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.4rem; }
+  .category-buttons { display: flex; gap: 0.4rem; }
+  .category-buttons .apply-button { flex: 1; }
   section[hidden] { display: none; }
   footer { margin-top: 2.5rem; font-size: 0.75rem; color: #b79aff; }
 </style></head><body>
@@ -878,7 +883,7 @@ ${section("players", table("Top chatters", summary["topChatters"], [["player_nam
     document.querySelectorAll("section[data-category]").forEach(function (el) {
       el.hidden = selected.indexOf(el.getAttribute("data-category")) === -1;
     });
-    summary.textContent = "Categories: " + (selected.length === boxes.length ? "All" : selected.length + " of " + boxes.length);
+    summary.textContent = "Categories: " + (selected.length === boxes.length ? "All" : selected.length === 0 ? "None" : selected.length + " of " + boxes.length);
     if (save) { try { localStorage.setItem(KEY, JSON.stringify(selected)); } catch (e) {} }
   }
   try {
@@ -888,6 +893,10 @@ ${section("players", table("Top chatters", summary["topChatters"], [["player_nam
   boxes.forEach(function (b) { b.addEventListener("change", function () { apply(true); }); });
   document.getElementById("category-all").addEventListener("click", function () {
     boxes.forEach(function (b) { b.checked = true; });
+    apply(true);
+  });
+  document.getElementById("category-none").addEventListener("click", function () {
+    boxes.forEach(function (b) { b.checked = false; });
     apply(true);
   });
   apply(false);

@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.0 — 2026-12-23
 
+- **Revision v0-7-0-10** (analytics Categories dropdown now has None and All buttons at the bottom: None hides every category, All shows every category; the choice is remembered on refresh).
 - **Revision v0-7-0-9** (analytics admin page: notifications On/Off radio, On by default and applying immediately; Categories dropdown to show any combination of sections, All by default, selection remembered on refresh).
 - **Revision v0-7-0-8** (PWA manifest declares `handle_links: preferred`, so join links can open in the installed app instead of a browser tab).
 - **Revision v0-7-0-7** (Bushwick wildcard stays in place: a custom response now replaces the discarded card in its hand slot instead of landing at the front of the hand, minimizing scrolling).
