@@ -7,6 +7,30 @@
       "metadata": {
         "description": "Docker Hub personal access token for pulling images. Pass at deploy time with --parameters; never commit the value."
       }
+    },
+    "databaseConnectionString": {
+      "type": "secureString",
+      "metadata": {
+        "description": "Postgres connection string (MD_DATABASE_CONNECTION_STRING). Pass at deploy time; never commit."
+      }
+    },
+    "databaseAdminToken": {
+      "type": "secureString",
+      "metadata": {
+        "description": "Admin API token (MD_DATABASE_ADMIN_TOKEN). Pass at deploy time; never commit."
+      }
+    },
+    "maxmindAccountId": {
+      "type": "secureString",
+      "metadata": {
+        "description": "MaxMind account ID (MD_MAXMIND_ACCOUNT_ID). Pass at deploy time; never commit."
+      }
+    },
+    "maxmindLicenseKey": {
+      "type": "secureString",
+      "metadata": {
+        "description": "MaxMind GeoLite2 license key (MD_MAXMIND_LICENSE_KEY). Pass at deploy time; never commit."
+      }
     }
   },
   "resources": [
@@ -48,15 +72,31 @@
             {
               "name": "dockerio-password",
               "value": "[parameters('dockerioPassword')]"
+            },
+            {
+              "name": "database-connection-string",
+              "value": "[parameters('databaseConnectionString')]"
+            },
+            {
+              "name": "database-admin-token",
+              "value": "[parameters('databaseAdminToken')]"
+            },
+            {
+              "name": "maxmind-account-id",
+              "value": "[parameters('maxmindAccountId')]"
+            },
+            {
+              "name": "maxmind-license-key",
+              "value": "[parameters('maxmindLicenseKey')]"
             }
           ]
         },
         "template": {
-          "revisionSuffix": "v0-6-2-6",
+          "revisionSuffix": "v0-7-0-1",
           "containers": [
             {
               "name": "server",
-              "image": "whiplashpntz/potagainsthumanity:server-0.6.2",
+              "image": "whiplashpntz/potagainsthumanity:server-0.7.0",
               "resources": {
                 "cpu": 0.5,
                 "memory": "1Gi"
@@ -65,12 +105,28 @@
                 {
                   "name": "NODE_ENV",
                   "value": "production"
+                },
+                {
+                  "name": "MD_DATABASE_CONNECTION_STRING",
+                  "secretRef": "database-connection-string"
+                },
+                {
+                  "name": "MD_DATABASE_ADMIN_TOKEN",
+                  "secretRef": "database-admin-token"
+                },
+                {
+                  "name": "MD_MAXMIND_ACCOUNT_ID",
+                  "secretRef": "maxmind-account-id"
+                },
+                {
+                  "name": "MD_MAXMIND_LICENSE_KEY",
+                  "secretRef": "maxmind-license-key"
                 }
               ]
             },
             {
               "name": "client",
-              "image": "whiplashpntz/potagainsthumanity:client-0.6.2",
+              "image": "whiplashpntz/potagainsthumanity:client-0.7.0",
               "resources": {
                 "cpu": 0.25,
                 "memory": "0.5Gi"

@@ -1,3 +1,4 @@
+import { ContentDatabase } from "../../../database/database.js";
 import { InvalidActionError } from "../../../errors/validation.js";
 import * as Event from "../../../event.js";
 import * as CardDiscarded from "../../../events/game-event/card-discarded.js";
@@ -35,6 +36,7 @@ class DiscardActions extends Actions.Implementation<
     auth,
     lobby,
     action,
+    server,
   ) => {
     const bushwick = lobby.game.rules.houseRules.neverHaveIEver;
     if (bushwick === undefined) {
@@ -76,6 +78,13 @@ class DiscardActions extends Actions.Implementation<
     }
     player.hand = player.hand.filter((c) => c.id !== action.card);
     player.hand.unshift(replacement);
+    server.database?.noteBushwick(auth.gc, {
+      playerName: lobby.users[id]?.name ?? id,
+      isVirtual: false,
+      roundNumber: lobby.game.round.id,
+      discarded: ContentDatabase.discardedCardSeen(card),
+      usedWildcard: action.customText !== undefined,
+    });
     const events = Util.asOptionalIterable(
       Event.playerSpecificAddition(CardDiscarded.of(id, card), (to) =>
         id === to ? { replacement } : {},

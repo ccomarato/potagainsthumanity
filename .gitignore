@@ -8,3 +8,8 @@ dist/
 # Package management cruft.
 elm-stuff/
 node_modules/
+
+# MaxMind GeoLite2 database: downloaded at runtime, never committed.
+*.mmdb
+.neon
+.env.local

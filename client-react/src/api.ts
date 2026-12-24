@@ -144,3 +144,31 @@ export async function joinGame(
     body: JSON.stringify(body),
   });
 }
+
+/**
+ * POST /api/analytics/pageview — first-party traffic beacon.
+ * Fire-and-forget via sendBeacon (fetch keepalive as fallback);
+ * no cookies, no identifiers beyond what the server derives
+ * from the request. The server no-ops when analytics is not
+ * configured, and failures here must never affect the game.
+ */
+export function sendPageView(): void {
+  try {
+    const body = JSON.stringify({
+      path: window.location.pathname + window.location.search,
+      referrer: document.referrer || undefined,
+    });
+    const blob = new Blob([body], { type: "application/json" });
+    if (navigator.sendBeacon?.("/api/analytics/pageview", blob)) {
+      return;
+    }
+    void fetch("/api/analytics/pageview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true,
+    }).catch(() => undefined);
+  } catch {
+    // Analytics is best-effort only.
+  }
+}

@@ -226,7 +226,7 @@ export class PostgresStore extends Store.Store {
         `,
         [`${this.config.abandonedTime} milliseconds`],
       );
-      return result.rowCount;
+      return result.rowCount ?? 0;
     });
   }
 
@@ -354,7 +354,7 @@ export class PostgresStore extends Store.Store {
         "SELECT lobby FROM potagainsthumanity.lobbies WHERE id = $1 FOR UPDATE;",
         [lobbyId],
       );
-      if (get.rowCount < 1) {
+      if ((get.rowCount ?? 0) < 1) {
         throw new LobbyClosedError(gameCode);
       }
       const { transaction, result } = write(

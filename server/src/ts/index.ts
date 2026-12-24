@@ -95,6 +95,32 @@ async function main(): Promise<void> {
 
   app.get("/api/version", async (req, res) => res.json(config.version));
 
+  // First-party analytics beacon. Always 204: with no database
+  // configured it is a no-op, and the client never waits on it.
+  // The raw IP is used server-side only to derive a daily-salted
+  // visitor hash and a local GeoLite2 lookup; it is never stored.
+  app.post("/api/analytics/pageview", async (req, res) => {
+    try {
+      const body = (req.body ?? {}) as {
+        path?: unknown;
+        referrer?: unknown;
+      };
+      if (state.database !== undefined && typeof body.path === "string") {
+        state.database.recordPageView({
+          path: body.path,
+          ...(typeof body.referrer === "string"
+            ? { referrer: body.referrer }
+            : {}),
+          userAgent: req.get("user-agent"),
+          ip: req.ip ?? "",
+        });
+      }
+    } catch {
+      // Analytics must never surface an error to a page view.
+    }
+    res.status(HttpStatus.NO_CONTENT).end();
+  });
+
   app.get("/api/config", async (req, res) =>
     res.json({
       version: config.version,
@@ -112,10 +138,16 @@ async function main(): Promise<void> {
   });
 
   app.post("/api/games", async (req, res) => {
+    const creation = CreateLobby.validate(req.body);
     const { gameCode, token, tasks } = await state.store.newLobby(
-      CreateLobby.validate(req.body),
+      creation,
       config.secret,
       config.defaults,
+    );
+    state.database?.noteLobbyCreated(
+      gameCode,
+      creation.name,
+      creation.owner.name,
     );
     for (const task of tasks) {
       state.tasks.enqueue(state, task);

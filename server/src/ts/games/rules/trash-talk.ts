@@ -278,6 +278,7 @@ const players: { [name: string]: PlayerLines } = {
   Pitbull: {
     general: ["Where my big booty Latinas at?"],
     winRound: [
+      "Dale!",
       "Mr. Worldwide is about to be Mr. Winner.",
       "I’m just here to open up doors for all these other cats out here that are trying to do the same thing really.",
       "Patience, passion and perseverance equals success.",

@@ -266,7 +266,7 @@ export class PostgresCache extends Cache.Cache {
         `,
         [source.id(), source.deckId()],
       );
-      if (result.rowCount > 0) {
+      if ((result.rowCount ?? 0) > 0) {
         const row = result.rows[0];
         return {
           cached: {
@@ -303,7 +303,7 @@ export class PostgresCache extends Cache.Cache {
       // pg returns NULL, not undefined: a deck row created by
       // cacheSummary (cards never cached) previously passed this check
       // and returned an empty deck instead of a cache miss.
-      if (about.rowCount > 0 && about.rows[0]["cards_updated"] != null) {
+      if ((about.rowCount ?? 0) > 0 && about.rows[0]["cards_updated"] != null) {
         const calls = new Set<Card.Call>();
         const responses = new Set<Card.Response>();
 

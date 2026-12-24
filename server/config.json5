@@ -187,15 +187,22 @@
     checkAfter: "PT5M",
   },
 
-  // Optional content/logging database (PostgreSQL). Absent (the
-  // default) means: games run exactly as configured above, no
-  // content is seeded, nothing is logged, and the read-only
-  // /api/content + /api/log endpoints do not exist. When present,
-  // content (decks, virtual players/lines, Pope facts, game
-  // names) is seeded into the database and every game started is
-  // logged there, while gameplay still runs from storage above.
+  // Optional content/logging/analytics database (PostgreSQL).
+  // Absent (the default) means: games run exactly as configured
+  // above, no content is seeded, nothing is logged, the
+  // page-view beacon is a no-op, and the read-only /api/content,
+  // /api/log, and /api/analytics endpoints do not exist. When
+  // present, content (decks, virtual players/lines, Pope facts,
+  // game names) is seeded into the database, every game started
+  // is logged there, and thorough analytics are recorded
+  // (traffic, rounds, plays, chat counts, virtual lines), while
+  // gameplay still runs from storage above.
   // Can also be enabled purely from the environment with
   // MD_DATABASE_CONNECTION_STRING and MD_DATABASE_ADMIN_TOKEN.
+  // Optional MaxMind GeoLite2 geo for page views (free account):
+  // MD_MAXMIND_ACCOUNT_ID and MD_MAXMIND_LICENSE_KEY enable the
+  // local database download/refresh; MD_MAXMIND_CACHE_DIR
+  // overrides where it is cached. Without them geo stays null.
   // database: {
   //   connection: {
   //     host: "postgres",
@@ -205,7 +212,8 @@
   //     password: "potagainsthumanity",
   //     // ssl: true, // Managed Postgres (Azure, Neon) requires TLS.
   //   },
-  //   // Enables the token-protected read-only content/log API.
+  //   // Enables the token-protected read-only content/log/
+  //   // analytics API and the /api/analytics admin page.
   //   // Prefer MD_DATABASE_ADMIN_TOKEN over a token in this file.
   //   // adminToken: "change-me",
   //   seedOnStart: true,

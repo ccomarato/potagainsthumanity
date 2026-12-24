@@ -1,4 +1,5 @@
 import * as Event from "../event.js";
+import { ContentDatabase } from "../database/database.js";
 import * as ChatMessage from "../events/lobby-event/chat-message.js";
 import * as TrashTalk from "../games/rules/trash-talk.js";
 import * as Personality from "../games/rules/personality.js";
@@ -437,6 +438,9 @@ export const soloLiveTimeouts = (
         `${firstName}, don't you know that hobos congregate?`,
         4500,
         7000,
+        // Terminal: the line names the first speaker, but the
+        // exchange ends here — they do not answer back.
+        2,
       ),
     );
   }
@@ -626,7 +630,7 @@ const customPrompts: Card.Part[][][] = [
   [["Coming soon to a theater near you: ", {}]],
 ];
 
-export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby) => {
+export const handle: Timeout.Handler<AiAct> = (server, timeout, gameCode, lobby) => {
   if (timeout.ambient !== undefined) {
     return handleAmbient(timeout.ambient, lobby);
   }
@@ -721,6 +725,13 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, _gameCode, lobby
         player.hand = player.hand.filter((c) => c.id !== card.id);
         const [replacement] = game.decks.responses.replace(card);
         player.hand.unshift(replacement);
+        server.database?.noteBushwick(gameCode, {
+          playerName: user.name,
+          isVirtual: true,
+          roundNumber: round.id,
+          discarded: ContentDatabase.discardedCardSeen(card),
+          usedWildcard: false,
+        });
         return {
           lobby,
           events: [

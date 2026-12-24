@@ -672,7 +672,8 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 <p className="font-bold text-white">Chris Brown Rule</p>
                 <p>
                   At the beginning of the round, the Head Hobo draws three Black Cards and
-                  chooses one of them, or has the choice to write their own.
+                  chooses one of them. If custom prompts are allowed, the Head Hobo also has the option
+                  to write their own.
                 </p>
               </li>
               <li>

@@ -15,7 +15,13 @@
  *  - logs custom cards players create: Black Cards written under
  *    the Chris Brown rule (czarChoices custom) and White Cards
  *    written as a wildcard, each with its creator and a
- *    timestamp.
+ *    timestamp, and
+ *  - records thorough analytics: website page views (first-party
+ *    beacon, daily-salted visitor hashes, never raw IPs, geo
+ *    from a local MaxMind GeoLite2 database when configured),
+ *    lobby/game lifecycle, every round and submitted White Card,
+ *    joins/leaves, Bushwicks, chat and @-mention counts (never
+ *    chat content), and virtual-player lines spoken.
  *
  * Logging must never break or stall gameplay: every write is
  * kicked off without awaiting it in the hot path, and failures
@@ -36,6 +42,8 @@ import { popeFacts } from "../games/rules/pope-facts.js";
 import * as Rando from "../games/rules/rando.js";
 import * as TrashTalk from "../games/rules/trash-talk.js";
 import * as Postgres from "../util/postgres.js";
+import * as Analytics from "./analytics.js";
+import { GeoLookup } from "./geo.js";
 import * as RandomGameNames from "./random-game-names.js";
 
 const SCHEMA = "potcontent";
@@ -188,6 +196,218 @@ class To1 extends Postgres.Upgrade<0, 1> {
   }
 }
 
+class To2 extends Postgres.Upgrade<1, 2> {
+  public readonly to = 2;
+
+  public async apply(client: Pg.PoolClient): Promise<2> {
+    // Analytics: website traffic. Visitor identity is a
+    // daily-salted hash; raw IPs are never stored. Geo columns
+    // stay null until MaxMind credentials are configured.
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.web_events (
+        id BIGSERIAL PRIMARY KEY,
+        occurred_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        path TEXT NOT NULL,
+        game_code TEXT,
+        referrer TEXT,
+        referrer_host TEXT,
+        visitor_hash TEXT NOT NULL,
+        device TEXT NOT NULL,
+        browser TEXT NOT NULL,
+        os TEXT NOT NULL,
+        is_bot BOOLEAN NOT NULL DEFAULT FALSE,
+        country TEXT,
+        region TEXT,
+        city TEXT
+      );`);
+    await client.query(
+      `CREATE INDEX web_events_occurred_at
+         ON ${SCHEMA}.web_events (occurred_at DESC);`,
+    );
+    await client.query(
+      `CREATE INDEX web_events_visitor
+         ON ${SCHEMA}.web_events (visitor_hash, occurred_at DESC);`,
+    );
+
+    // Analytics: lobbies created, whether or not a game starts.
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.lobby_log (
+        id BIGSERIAL PRIMARY KEY,
+        game_code TEXT NOT NULL,
+        lobby_name TEXT,
+        created_by TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        game_log_id BIGINT REFERENCES ${SCHEMA}.game_log(id) ON DELETE SET NULL,
+        started_at TIMESTAMPTZ
+      );`);
+    await client.query(
+      `CREATE INDEX lobby_log_created_at
+         ON ${SCHEMA}.lobby_log (created_at DESC);`,
+    );
+    await client.query(
+      `CREATE INDEX lobby_log_code
+         ON ${SCHEMA}.lobby_log (game_code, created_at DESC);`,
+    );
+
+    await client.query(`
+      ALTER TABLE ${SCHEMA}.game_log
+        ADD COLUMN lobby_created_at TIMESTAMPTZ,
+        ADD COLUMN created_by TEXT;`);
+    await client.query(`
+      ALTER TABLE ${SCHEMA}.game_log_players
+        ADD COLUMN final_score INTEGER,
+        ADD COLUMN left_at TIMESTAMPTZ,
+        ADD COLUMN rejoin_count INTEGER NOT NULL DEFAULT 0;`);
+
+    // Analytics: one row per round, finalized when it completes.
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.rounds (
+        id BIGSERIAL PRIMARY KEY,
+        game_log_id BIGINT NOT NULL REFERENCES ${SCHEMA}.game_log(id) ON DELETE CASCADE,
+        game_code TEXT NOT NULL,
+        round_number INTEGER NOT NULL,
+        czar_name TEXT,
+        czar_is_virtual BOOLEAN NOT NULL DEFAULT FALSE,
+        black_deck_id TEXT,
+        black_source TEXT,
+        black_text TEXT,
+        black_pick INTEGER,
+        black_custom BOOLEAN NOT NULL DEFAULT FALSE,
+        player_count INTEGER,
+        started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        ended_at TIMESTAMPTZ,
+        duration_seconds NUMERIC,
+        winner_name TEXT,
+        winner_is_virtual BOOLEAN,
+        winning_cards JSONB,
+        UNIQUE (game_log_id, round_number)
+      );`);
+    await client.query(
+      `CREATE INDEX rounds_started_at
+         ON ${SCHEMA}.rounds (started_at DESC);`,
+    );
+    await client.query(
+      `CREATE INDEX rounds_game
+         ON ${SCHEMA}.rounds (game_log_id, round_number);`,
+    );
+
+    // Analytics: every submitted White Card.
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.plays (
+        id BIGSERIAL PRIMARY KEY,
+        round_id BIGINT NOT NULL REFERENCES ${SCHEMA}.rounds(id) ON DELETE CASCADE,
+        game_log_id BIGINT NOT NULL REFERENCES ${SCHEMA}.game_log(id) ON DELETE CASCADE,
+        player_name TEXT NOT NULL,
+        is_virtual BOOLEAN NOT NULL DEFAULT FALSE,
+        card_position INTEGER NOT NULL,
+        card_text TEXT NOT NULL,
+        deck_id TEXT,
+        source TEXT,
+        episode INTEGER,
+        is_custom BOOLEAN NOT NULL DEFAULT FALSE,
+        likes INTEGER NOT NULL DEFAULT 0,
+        won BOOLEAN NOT NULL DEFAULT FALSE,
+        submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (round_id, player_name, card_position)
+      );`);
+    await client.query(
+      `CREATE INDEX plays_game
+         ON ${SCHEMA}.plays (game_log_id);`,
+    );
+    await client.query(
+      `CREATE INDEX plays_card_text
+         ON ${SCHEMA}.plays (card_text);`,
+    );
+
+    // Analytics: joins, leaves, rejoins, kicks.
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.player_events (
+        id BIGSERIAL PRIMARY KEY,
+        game_log_id BIGINT REFERENCES ${SCHEMA}.game_log(id) ON DELETE SET NULL,
+        game_code TEXT NOT NULL,
+        player_name TEXT NOT NULL,
+        is_virtual BOOLEAN NOT NULL DEFAULT FALSE,
+        role TEXT,
+        event_type TEXT NOT NULL,
+        occurred_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );`);
+    await client.query(
+      `CREATE INDEX player_events_occurred_at
+         ON ${SCHEMA}.player_events (occurred_at DESC);`,
+    );
+    await client.query(
+      `CREATE INDEX player_events_game
+         ON ${SCHEMA}.player_events (game_log_id, occurred_at);`,
+    );
+
+    // Analytics: Bushwick discards (human and virtual).
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.bushwick_events (
+        id BIGSERIAL PRIMARY KEY,
+        game_log_id BIGINT REFERENCES ${SCHEMA}.game_log(id) ON DELETE SET NULL,
+        game_code TEXT NOT NULL,
+        player_name TEXT NOT NULL,
+        is_virtual BOOLEAN NOT NULL DEFAULT FALSE,
+        round_number INTEGER,
+        discarded_text TEXT NOT NULL,
+        discarded_deck_id TEXT,
+        discarded_episode INTEGER,
+        used_wildcard BOOLEAN NOT NULL DEFAULT FALSE,
+        occurred_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );`);
+    await client.query(
+      `CREATE INDEX bushwick_events_occurred_at
+         ON ${SCHEMA}.bushwick_events (occurred_at DESC);`,
+    );
+
+    // Analytics: chat volume. Counts only — message content is
+    // never stored for humans; virtual lines have their own
+    // table below because they are game content, not private chat.
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.chat_events (
+        id BIGSERIAL PRIMARY KEY,
+        game_log_id BIGINT REFERENCES ${SCHEMA}.game_log(id) ON DELETE SET NULL,
+        game_code TEXT NOT NULL,
+        player_name TEXT NOT NULL,
+        is_virtual BOOLEAN NOT NULL DEFAULT FALSE,
+        mention_count INTEGER NOT NULL DEFAULT 0,
+        mentioned_names JSONB NOT NULL DEFAULT '[]'::jsonb,
+        occurred_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );`);
+    await client.query(
+      `CREATE INDEX chat_events_occurred_at
+         ON ${SCHEMA}.chat_events (occurred_at DESC);`,
+    );
+    await client.query(
+      `CREATE INDEX chat_events_game
+         ON ${SCHEMA}.chat_events (game_log_id, occurred_at);`,
+    );
+
+    // Analytics: every line a virtual player says in chat.
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.virtual_lines_spoken (
+        id BIGSERIAL PRIMARY KEY,
+        game_log_id BIGINT REFERENCES ${SCHEMA}.game_log(id) ON DELETE SET NULL,
+        game_code TEXT NOT NULL,
+        virtual_name TEXT NOT NULL,
+        category TEXT NOT NULL,
+        line TEXT NOT NULL,
+        occurred_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );`);
+    await client.query(
+      `CREATE INDEX virtual_lines_spoken_occurred_at
+         ON ${SCHEMA}.virtual_lines_spoken (occurred_at DESC);`,
+    );
+    await client.query(
+      `CREATE INDEX virtual_lines_spoken_name
+         ON ${SCHEMA}.virtual_lines_spoken (virtual_name, category);`,
+    );
+
+    await client.query(`UPDATE ${SCHEMA}.meta SET version = $1;`, [this.to]);
+    return this.to;
+  }
+}
+
 const upgrades: Postgres.Upgrades = (version) => {
   if (version === undefined) {
     return new To0(version);
@@ -196,6 +416,9 @@ const upgrades: Postgres.Upgrades = (version) => {
     return new To1(version);
   }
   if (version === 1) {
+    return new To2(version);
+  }
+  if (version === 2) {
     return undefined;
   }
   throw new Error(`Unknown ${SCHEMA} version ${version}.`);
@@ -252,6 +475,63 @@ interface CustomBlackSeen extends CustomCardSeen {
   pick: number;
 }
 
+/** A card reduced to what analytics stores about it. */
+export interface CardSeen {
+  text: string;
+  deckId?: string;
+  source: string;
+  episode?: number;
+  custom: boolean;
+}
+
+/** One submitted play reduced for analytics diffing. */
+export interface PlaySeen {
+  playedBy: string;
+  cards: CardSeen[];
+  likes: number;
+}
+
+/** The current round reduced for analytics diffing. */
+export interface RoundSeen {
+  id: number;
+  stage: string;
+  czar: string;
+  playerCount: number;
+  call?: CardSeen & { pick: number };
+  plays: PlaySeen[];
+}
+
+/** A completed round from game history, reduced for analytics. */
+export interface CompletedRoundSeen {
+  id: number;
+  czar: string;
+  call: CardSeen & { pick: number };
+  winner?: string;
+  plays: PlaySeen[];
+}
+
+/** A chat message reduced for analytics (text only for virtuals). */
+export interface ChatSeen {
+  id: string;
+  userId: string;
+  name: string;
+  isVirtual: boolean;
+  mentionNames: string[];
+  /** Virtual lines only; human chat content is never retained. */
+  text?: string;
+}
+
+/** Analytics-relevant lobby state, extracted for diffing. */
+export interface AnalyticsSnapshot {
+  round?: RoundSeen;
+  /** Round numbers present in game history (completed rounds). */
+  historyIds: number[];
+  /** The newest completed rounds, full detail (history is newest-first). */
+  recentCompleted: CompletedRoundSeen[];
+  chat: ChatSeen[];
+  scores: { [userId: string]: number };
+}
+
 /** Snapshot of lobby state taken before a change, for log diffing. */
 export interface LobbySnapshot {
   game: object | undefined;
@@ -262,12 +542,15 @@ export interface LobbySnapshot {
       control: string;
       role: string;
       presence: string;
+      leaveReason?: string;
     };
   };
   /** The round's Black Card, when a player wrote it. */
   customBlack: CustomBlackSeen | undefined;
   /** Custom White Cards in hands, by card id. */
   customWhites: { [cardId: string]: CustomCardSeen };
+  /** Analytics extraction of the same moment. */
+  analytics: AnalyticsSnapshot;
 }
 
 /**
@@ -346,6 +629,113 @@ const customWhitesOf = (
   return seen;
 };
 
+const cardSeen = (card: {
+  source: { source: string; id?: string };
+  text?: unknown;
+  parts?: unknown;
+  episode?: number;
+}): CardSeen => ({
+  text:
+    card.parts !== undefined
+      ? (card.parts as unknown[][])
+          .map((line) => plainText(line))
+          .join(" ")
+          .trim()
+      : plainText(card.text).trim(),
+  ...(card.source.source === "BuiltIn" && card.source.id !== undefined
+    ? { deckId: card.source.id }
+    : {}),
+  source: card.source.source,
+  ...(card.episode !== undefined ? { episode: card.episode } : {}),
+  custom: card.source.source === "Custom",
+});
+
+const callSeen = (call: {
+  source: { source: string; id?: string };
+  parts: unknown;
+}): CardSeen & { pick: number } => ({
+  ...cardSeen(call),
+  pick: pickCount(call.parts as unknown[][]),
+});
+
+const playsSeen = (
+  plays: readonly {
+    playedBy: string;
+    play: readonly {
+      source: { source: string; id?: string };
+      text?: unknown;
+      episode?: number;
+    }[];
+    likes: readonly string[];
+  }[],
+): PlaySeen[] =>
+  plays.map((play) => ({
+    playedBy: play.playedBy,
+    cards: play.play.map((card) => cardSeen(card)),
+    likes: play.likes.length,
+  }));
+
+/**
+ * Extract the analytics view of a lobby. Cheap enough to run on
+ * every change: the current round's plays, the newest few
+ * completed rounds in full (older ones are already logged), the
+ * bounded chat history, and scores.
+ */
+export const analyticsSnapshot = (lobby: Lobby): AnalyticsSnapshot => {
+  const game = lobby.game;
+  const chat: ChatSeen[] = (lobby.chat ?? []).map((message) => {
+    const isVirtual =
+      lobby.users[message.user]?.control === "Computer";
+    return {
+      id: message.id,
+      userId: message.user,
+      name: message.name,
+      isVirtual,
+      mentionNames: (message.mentions ?? []).map((m) => m.name),
+      ...(isVirtual ? { text: message.text } : {}),
+    };
+  });
+  if (game === undefined) {
+    return { historyIds: [], recentCompleted: [], chat, scores: {} };
+  }
+  const round = game.round;
+  const roundSeen: RoundSeen = {
+    id: round.id,
+    stage: round.stage,
+    czar: round.czar,
+    playerCount: round.players.size,
+    ...("call" in round ? { call: callSeen(round.call) } : {}),
+    plays: "plays" in round ? playsSeen(round.plays) : [],
+  };
+  const recentCompleted: CompletedRoundSeen[] = game.history
+    .slice(0, 3)
+    .map((complete) => ({
+      id: Number(complete.id),
+      czar: complete.czar,
+      call: callSeen(complete.call),
+      ...(complete.winner !== undefined
+        ? { winner: complete.winner }
+        : {}),
+      plays: Object.values(complete.plays).map((play) => ({
+        playedBy: play.playedBy,
+        cards: play.play.map((card) => cardSeen(card)),
+        likes: play.likes ?? 0,
+      })),
+    }));
+  return {
+    round: roundSeen,
+    historyIds: game.history.map((complete) => Number(complete.id)),
+    recentCompleted,
+    chat,
+    scores: Object.fromEntries(
+      Object.entries(game.players).map(([id, player]) => [
+        id,
+        player.score,
+      ]),
+    ),
+  };
+};
+
 export const snapshot = (lobby: Lobby): LobbySnapshot => ({
   game: lobby.game,
   winnerDefined: lobby.game?.winner !== undefined,
@@ -357,11 +747,15 @@ export const snapshot = (lobby: Lobby): LobbySnapshot => ({
         control: u.control,
         role: u.role,
         presence: u.presence,
+        ...(u.leaveReason !== undefined
+          ? { leaveReason: u.leaveReason }
+          : {}),
       },
     ]),
   ),
   customBlack: customBlackOf(lobby),
   customWhites: customWhitesOf(lobby),
+  analytics: analyticsSnapshot(lobby),
 });
 
 export class ContentDatabase {
@@ -373,10 +767,19 @@ export class ContentDatabase {
   private readonly openGames = new Map<string, Promise<number | undefined>>();
   /** Custom cards already logged, so one creation logs once. */
   private readonly loggedCustomCards = new Set<string>();
+  /** MaxMind geo lookup; undefined until credentials are set. */
+  private readonly geo: GeoLookup | undefined;
+  /** Per-code game serial, so dedupe keys survive Play Again. */
+  private readonly gameSerials = new Map<string, number>();
+  /** When each round was first seen, for round durations. */
+  private readonly roundFirstSeen = new Map<string, number>();
+  /** Analytics rows already written, so diffs log once. */
+  private readonly loggedAnalytics = new Set<string>();
 
   private constructor(config: Config.Parsed, pg: Postgres.Postgres) {
     this.config = config;
     this.pg = pg;
+    this.geo = GeoLookup.fromEnvironment();
   }
 
   /**
@@ -441,6 +844,10 @@ export class ContentDatabase {
       const gameStarted =
         lobby.game !== undefined && lobby.game !== before.game;
       if (gameStarted) {
+        this.gameSerials.set(
+          gameCode,
+          (this.gameSerials.get(gameCode) ?? 0) + 1,
+        );
         const startedBy =
           this.startIntents.get(gameCode) ??
           lobby.users[lobby.owner]?.name;
@@ -466,7 +873,6 @@ export class ContentDatabase {
         );
         this.openGames.set(gameCode, insert);
         this.safely("game started", insert);
-        return;
       }
       if (lobby.game !== undefined) {
         // Joins after the game started: new user ids, or a known
@@ -476,7 +882,7 @@ export class ContentDatabase {
           const joined =
             user.presence === "Joined" &&
             (previous === undefined || previous.presence !== "Joined");
-          if (joined && before.game !== undefined) {
+          if (joined && before.game !== undefined && !gameStarted) {
             this.safely(
               "player joined",
               this.insertJoin(gameCode, {
@@ -500,17 +906,24 @@ export class ContentDatabase {
               player.score,
             ]),
           );
+          const humans = Object.values(lobby.users).filter(
+            (u) => u.control === "Human",
+          );
+          const reason =
+            lobby.tornDown === true
+              ? "ended-by-owner"
+              : !humans.some((u) => u.presence === "Joined")
+                ? "no-live-players"
+                : !humans.some((u) => u.connection === "Connected")
+                  ? "abandoned"
+                  : "score-limit";
           this.safely(
             "game ended",
-            this.finishGameLog(
-              gameCode,
-              winners,
-              scores,
-              lobby.tornDown === true ? "ended-by-owner" : "score-limit",
-            ),
+            this.finishGameLog(gameCode, winners, scores, reason),
           );
         }
       }
+      this.observeAnalytics(gameCode, before, lobby, gameStarted);
     } catch (error) {
       Logging.logException("Game log observer failed:", error as Error);
     }
@@ -566,6 +979,574 @@ export class ContentDatabase {
     }
     this.loggedCustomCards.add(key);
     return true;
+  }
+
+
+  /** Dedupe analytics writes the same way custom cards are deduped. */
+  private markAnalytics(key: string): boolean {
+    if (this.loggedAnalytics.has(key)) {
+      return false;
+    }
+    if (this.loggedAnalytics.size > 50000) {
+      this.loggedAnalytics.clear();
+    }
+    this.loggedAnalytics.add(key);
+    return true;
+  }
+
+  private serialOf(gameCode: string): number {
+    return this.gameSerials.get(gameCode) ?? 0;
+  }
+
+  /**
+   * Analytics diffing: presence transitions, chat volume and
+   * virtual lines, the current round and its plays, and rounds
+   * that just completed. Everything is extracted from the
+   * before/after snapshots and written fire-and-forget; unique
+   * constraints in the schema are the backstop if a diff ever
+   * fires twice (e.g. across a server restart mid-game).
+   */
+  private observeAnalytics(
+    gameCode: GameCode,
+    before: LobbySnapshot,
+    lobby: Lobby,
+    gameStarted: boolean,
+  ): void {
+    const serial = this.serialOf(gameCode);
+    // Captured now, not at write time: a pre-game chat message
+    // whose insert lands after the game starts must not be
+    // attributed to that game.
+    const inGame = lobby.game !== undefined;
+    const nameOf = (id: string): string => lobby.users[id]?.name ?? id;
+    const isVirtual = (id: string): boolean =>
+      lobby.users[id]?.control === "Computer";
+
+    // Presence transitions (joined / left / rejoined / kicked).
+    for (const [id, user] of Object.entries(lobby.users)) {
+      const previous = before.users[id];
+      let eventType: string | undefined;
+      if (
+        user.presence === "Joined" &&
+        (previous === undefined || previous.presence !== "Joined")
+      ) {
+        eventType = previous === undefined ? "joined" : "rejoined";
+      } else if (
+        user.presence === "Left" &&
+        previous !== undefined &&
+        previous.presence === "Joined"
+      ) {
+        eventType = user.leaveReason === "Kicked" ? "kicked" : "left";
+      }
+      if (eventType !== undefined) {
+        this.safely(
+          "player event",
+          this.insertPlayerEvent(gameCode, {
+            name: user.name,
+            isVirtual: user.control === "Computer",
+            role: user.role,
+            eventType,
+            inGame,
+          }),
+        );
+      }
+    }
+
+    // Chat: new messages since the snapshot. Human content is
+    // never stored; virtual lines are game content and are.
+    const beforeChatIds = new Set(before.analytics.chat.map((m) => m.id));
+    const after = analyticsSnapshot(lobby);
+    for (const message of after.chat) {
+      if (beforeChatIds.has(message.id)) {
+        continue;
+      }
+      if (!this.markAnalytics(`${gameCode}:chat:${message.id}`)) {
+        continue;
+      }
+      this.safely(
+        "chat event",
+        this.insertChatEvent(gameCode, message, inGame),
+      );
+      if (message.isVirtual && message.text !== undefined) {
+        this.safely(
+          "virtual line spoken",
+          this.insertVirtualLineSpoken(gameCode, message, inGame),
+        );
+      }
+    }
+
+    if (lobby.game === undefined) {
+      return;
+    }
+
+    // Current round: upsert once its Black Card is known, and
+    // record plays as they are submitted so a round abandoned
+    // mid-play still leaves its plays behind.
+    const round = after.round;
+    if (round !== undefined && round.call !== undefined) {
+      const roundKey = `${gameCode}:${serial}:round:${round.id}`;
+      if (!this.roundFirstSeen.has(roundKey)) {
+        this.roundFirstSeen.set(roundKey, Date.now());
+        if (this.roundFirstSeen.size > 10000) {
+          this.roundFirstSeen.clear();
+          this.roundFirstSeen.set(roundKey, Date.now());
+        }
+      }
+      if (this.markAnalytics(`${roundKey}:seen`)) {
+        this.safely(
+          "round started",
+          this.upsertRound(gameCode, round, {
+            czarName: nameOf(round.czar),
+            czarIsVirtual: isVirtual(round.czar),
+            startedAtMs: this.roundFirstSeen.get(roundKey) ?? Date.now(),
+          }),
+        );
+      }
+      for (const play of round.plays) {
+        const playKey = `${roundKey}:play:${play.playedBy}`;
+        if (this.markAnalytics(playKey)) {
+          this.safely(
+            "plays submitted",
+            this.insertPlays(gameCode, round.id, play, {
+              playerName: nameOf(play.playedBy),
+              isVirtual: isVirtual(play.playedBy),
+            }),
+          );
+        }
+      }
+    }
+
+    // Rounds that just completed: finalize the round row (winner,
+    // duration, winning cards) and mark the winning plays. On a
+    // fresh game start the history is empty, so nothing here can
+    // re-log the previous game's rounds.
+    if (!gameStarted) {
+      const beforeHistory = new Set(before.analytics.historyIds);
+      for (const complete of after.recentCompleted) {
+        if (beforeHistory.has(complete.id)) {
+          continue;
+        }
+        const roundKey = `${gameCode}:${serial}:round:${complete.id}`;
+        if (!this.markAnalytics(`${roundKey}:complete`)) {
+          continue;
+        }
+        const startedAtMs =
+          this.roundFirstSeen.get(roundKey) ?? Date.now();
+        this.safely(
+          "round completed",
+          this.completeRound(gameCode, complete, {
+            czarName: nameOf(complete.czar),
+            czarIsVirtual: isVirtual(complete.czar),
+            startedAtMs,
+            endedAtMs: Date.now(),
+            nameOf,
+            isVirtual,
+          }),
+        );
+      }
+    }
+  }
+
+  private async insertPlayerEvent(
+    gameCode: string,
+    event: {
+      name: string;
+      isVirtual: boolean;
+      role: string;
+      eventType: string;
+      inGame: boolean;
+    },
+  ): Promise<void> {
+    await this.pg.withClient(async (client) => {
+      const gameLogId = event.inGame
+        ? await this.latestGameId(client, gameCode)
+        : undefined;
+      await client.query(
+        `INSERT INTO ${SCHEMA}.player_events
+           (game_log_id, game_code, player_name, is_virtual, role, event_type)
+         VALUES ($1, $2, $3, $4, $5, $6);`,
+        [
+          gameLogId ?? null,
+          gameCode,
+          event.name,
+          event.isVirtual,
+          event.role,
+          event.eventType,
+        ],
+      );
+      if (gameLogId !== undefined && event.eventType === "rejoined") {
+        await client.query(
+          `UPDATE ${SCHEMA}.game_log_players
+           SET rejoin_count = rejoin_count + 1, left_at = NULL
+           WHERE game_log_id = $1 AND player_name = $2;`,
+          [gameLogId, event.name],
+        );
+      }
+      if (
+        gameLogId !== undefined &&
+        (event.eventType === "left" || event.eventType === "kicked")
+      ) {
+        await client.query(
+          `UPDATE ${SCHEMA}.game_log_players
+           SET left_at = NOW()
+           WHERE game_log_id = $1 AND player_name = $2;`,
+          [gameLogId, event.name],
+        );
+      }
+    });
+  }
+
+  private async insertChatEvent(
+    gameCode: string,
+    message: ChatSeen,
+    inGame: boolean,
+  ): Promise<void> {
+    await this.pg.withClient(async (client) => {
+      const gameLogId = inGame
+        ? await this.latestGameId(client, gameCode)
+        : undefined;
+      await client.query(
+        `INSERT INTO ${SCHEMA}.chat_events
+           (game_log_id, game_code, player_name, is_virtual,
+            mention_count, mentioned_names)
+         VALUES ($1, $2, $3, $4, $5, $6);`,
+        [
+          gameLogId ?? null,
+          gameCode,
+          message.name,
+          message.isVirtual,
+          message.mentionNames.length,
+          JSON.stringify(message.mentionNames),
+        ],
+      );
+    });
+  }
+
+  private async insertVirtualLineSpoken(
+    gameCode: string,
+    message: ChatSeen,
+    inGame: boolean,
+  ): Promise<void> {
+    const line = message.text ?? "";
+    await this.pg.withClient(async (client) => {
+      const gameLogId = inGame
+        ? await this.latestGameId(client, gameCode)
+        : undefined;
+      await client.query(
+        `INSERT INTO ${SCHEMA}.virtual_lines_spoken
+           (game_log_id, game_code, virtual_name, category, line)
+         VALUES ($1, $2, $3, $4, $5);`,
+        [
+          gameLogId ?? null,
+          gameCode,
+          message.name,
+          Analytics.classifyVirtualLine(message.name, line),
+          line,
+        ],
+      );
+    });
+  }
+
+  private async upsertRound(
+    gameCode: string,
+    round: RoundSeen,
+    czar: { czarName: string; czarIsVirtual: boolean; startedAtMs: number },
+  ): Promise<void> {
+    if (round.call === undefined) {
+      return;
+    }
+    const call = round.call;
+    await this.pg.withClient(async (client) => {
+      const gameLogId = await this.latestGameId(client, gameCode);
+      if (gameLogId === undefined) {
+        return;
+      }
+      await client.query(
+        `INSERT INTO ${SCHEMA}.rounds
+           (game_log_id, game_code, round_number, czar_name,
+            czar_is_virtual, black_deck_id, black_source, black_text,
+            black_pick, black_custom, player_count, started_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+         ON CONFLICT (game_log_id, round_number) DO NOTHING;`,
+        [
+          gameLogId,
+          gameCode,
+          round.id,
+          czar.czarName,
+          czar.czarIsVirtual,
+          call.deckId ?? null,
+          call.source,
+          call.text,
+          call.pick,
+          call.custom,
+          round.playerCount,
+          new Date(czar.startedAtMs).toISOString(),
+        ],
+      );
+    });
+  }
+
+  private async insertPlays(
+    gameCode: string,
+    roundNumber: number,
+    play: PlaySeen,
+    player: { playerName: string; isVirtual: boolean },
+  ): Promise<void> {
+    await this.pg.withClient(async (client) => {
+      const gameLogId = await this.latestGameId(client, gameCode);
+      if (gameLogId === undefined) {
+        return;
+      }
+      const roundRows = await client.query(
+        `SELECT id FROM ${SCHEMA}.rounds
+         WHERE game_log_id = $1 AND round_number = $2;`,
+        [gameLogId, roundNumber],
+      );
+      const roundId = roundRows.rows[0]?.["id"] as number | undefined;
+      if (roundId === undefined) {
+        return;
+      }
+      for (const [position, card] of play.cards.entries()) {
+        await client.query(
+          `INSERT INTO ${SCHEMA}.plays
+             (round_id, game_log_id, player_name, is_virtual,
+              card_position, card_text, deck_id, source, episode,
+              is_custom, likes)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+           ON CONFLICT (round_id, player_name, card_position)
+           DO UPDATE SET likes = EXCLUDED.likes;`,
+          [
+            roundId,
+            gameLogId,
+            player.playerName,
+            player.isVirtual,
+            position,
+            card.text,
+            card.deckId ?? null,
+            card.source,
+            card.episode ?? null,
+            card.custom,
+            play.likes,
+          ],
+        );
+      }
+    });
+  }
+
+  private async completeRound(
+    gameCode: string,
+    complete: CompletedRoundSeen,
+    context: {
+      czarName: string;
+      czarIsVirtual: boolean;
+      startedAtMs: number;
+      endedAtMs: number;
+      nameOf: (id: string) => string;
+      isVirtual: (id: string) => boolean;
+    },
+  ): Promise<void> {
+    await this.pg.inTransaction(async (client) => {
+      const gameLogId = await this.latestGameId(client, gameCode);
+      if (gameLogId === undefined) {
+        return;
+      }
+      const winnerName =
+        complete.winner !== undefined
+          ? context.nameOf(complete.winner)
+          : null;
+      const winningPlay = complete.plays.find(
+        (play) => play.playedBy === complete.winner,
+      );
+      const roundRows = await client.query(
+        `INSERT INTO ${SCHEMA}.rounds
+           (game_log_id, game_code, round_number, czar_name,
+            czar_is_virtual, black_deck_id, black_source, black_text,
+            black_pick, black_custom, player_count, started_at,
+            ended_at, duration_seconds, winner_name,
+            winner_is_virtual, winning_cards)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
+                 $13, $14, $15, $16, $17)
+         ON CONFLICT (game_log_id, round_number) DO UPDATE SET
+           ended_at = EXCLUDED.ended_at,
+           duration_seconds = EXCLUDED.duration_seconds,
+           winner_name = EXCLUDED.winner_name,
+           winner_is_virtual = EXCLUDED.winner_is_virtual,
+           winning_cards = EXCLUDED.winning_cards
+         RETURNING id;`,
+        [
+          gameLogId,
+          gameCode,
+          complete.id,
+          context.czarName,
+          context.czarIsVirtual,
+          complete.call.deckId ?? null,
+          complete.call.source,
+          complete.call.text,
+          complete.call.pick,
+          complete.call.custom,
+          complete.plays.length,
+          new Date(context.startedAtMs).toISOString(),
+          new Date(context.endedAtMs).toISOString(),
+          Math.max(0, (context.endedAtMs - context.startedAtMs) / 1000),
+          winnerName,
+          complete.winner !== undefined
+            ? context.isVirtual(complete.winner)
+            : null,
+          winningPlay === undefined
+            ? null
+            : JSON.stringify(winningPlay.cards.map((card) => card.text)),
+        ],
+      );
+      const roundId = roundRows.rows[0]?.["id"] as number | undefined;
+      if (roundId === undefined) {
+        return;
+      }
+      // Backfill any plays not seen during the round, then mark
+      // the winner and final like counts.
+      for (const play of complete.plays) {
+        for (const [position, card] of play.cards.entries()) {
+          await client.query(
+            `INSERT INTO ${SCHEMA}.plays
+               (round_id, game_log_id, player_name, is_virtual,
+                card_position, card_text, deck_id, source, episode,
+                is_custom, likes, won)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+             ON CONFLICT (round_id, player_name, card_position)
+             DO UPDATE SET likes = EXCLUDED.likes, won = EXCLUDED.won;`,
+            [
+              roundId,
+              gameLogId,
+              context.nameOf(play.playedBy),
+              context.isVirtual(play.playedBy),
+              position,
+              card.text,
+              card.deckId ?? null,
+              card.source,
+              card.episode ?? null,
+              card.custom,
+              play.likes,
+              play.playedBy === complete.winner,
+            ],
+          );
+        }
+      }
+    });
+  }
+
+  /**
+   * A lobby was created (POST /api/games). Recorded even if no
+   * game ever starts, for the created -> started funnel.
+   */
+  public noteLobbyCreated(
+    gameCode: GameCode,
+    lobbyName: string,
+    createdBy: string | undefined,
+  ): void {
+    this.safely(
+      "lobby created",
+      this.pg.withClient(async (client) => {
+        await client.query(
+          `INSERT INTO ${SCHEMA}.lobby_log
+             (game_code, lobby_name, created_by)
+           VALUES ($1, $2, $3);`,
+          [gameCode, lobbyName, createdBy ?? null],
+        );
+      }),
+    );
+  }
+
+  /**
+   * A Bushwick discard happened (human action or virtual).
+   * Discards are not visible in lobby state after the fact, so
+   * the two discard sites report them directly.
+   */
+  public noteBushwick(
+    gameCode: GameCode,
+    event: {
+      playerName: string;
+      isVirtual: boolean;
+      roundNumber?: number;
+      discarded: CardSeen;
+      usedWildcard: boolean;
+    },
+  ): void {
+    this.safely(
+      "bushwick",
+      this.pg.withClient(async (client) => {
+        const gameLogId = await this.latestGameId(client, gameCode);
+        await client.query(
+          `INSERT INTO ${SCHEMA}.bushwick_events
+             (game_log_id, game_code, player_name, is_virtual,
+              round_number, discarded_text, discarded_deck_id,
+              discarded_episode, used_wildcard)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);`,
+          [
+            gameLogId ?? null,
+            gameCode,
+            event.playerName,
+            event.isVirtual,
+            event.roundNumber ?? null,
+            event.discarded.text,
+            event.discarded.deckId ?? null,
+            event.discarded.episode ?? null,
+            event.usedWildcard,
+          ],
+        );
+      }),
+    );
+  }
+
+  /** CardSeen for a discarded White Card, for noteBushwick callers. */
+  public static discardedCardSeen(card: {
+    source: { source: string; id?: string };
+    text?: unknown;
+    episode?: number;
+  }): CardSeen {
+    return cardSeen(card);
+  }
+
+  /**
+   * Record a first-party page view from the client beacon.
+   * The raw IP is used only to derive the daily-salted visitor
+   * hash and the local GeoLite2 lookup; it is never stored.
+   */
+  public recordPageView(view: {
+    path: string;
+    referrer?: string;
+    userAgent?: string;
+    ip: string;
+  }): void {
+    const ua = Analytics.parseUserAgent(view.userAgent);
+    const geo = this.geo?.lookup(view.ip);
+    const path = view.path.slice(0, 512);
+    this.safely(
+      "page view",
+      this.pg.withClient(async (client) => {
+        await client.query(
+          `INSERT INTO ${SCHEMA}.web_events
+             (path, game_code, referrer, referrer_host, visitor_hash,
+              device, browser, os, is_bot, country, region, city)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);`,
+          [
+            path,
+            Analytics.gameCodeFromPath(path) ?? null,
+            view.referrer?.slice(0, 1024) ?? null,
+            Analytics.referrerHost(view.referrer) ?? null,
+            Analytics.visitorHash(
+              view.ip,
+              view.userAgent ?? "",
+              this.config.secret,
+            ),
+            ua.device,
+            ua.browser,
+            ua.os,
+            ua.isBot,
+            geo?.country ?? null,
+            geo?.region ?? null,
+            geo?.city ?? null,
+          ],
+        );
+      }),
+    );
   }
 
   private async insertCustomBlack(
@@ -656,6 +1637,28 @@ export class ContentDatabase {
         ],
       );
       const id = rows.rows[0]["id"] as number;
+      // Link the lobby this game started from, if its creation
+      // was recorded, and carry the creation time onto the log.
+      const lobbyRows = await client.query(
+        `UPDATE ${SCHEMA}.lobby_log
+         SET game_log_id = $1, started_at = NOW()
+         WHERE id = (
+           SELECT id FROM ${SCHEMA}.lobby_log
+           WHERE game_code = $2 AND game_log_id IS NULL
+           ORDER BY created_at DESC LIMIT 1
+         )
+         RETURNING created_at, created_by;`,
+        [id, gameCode],
+      );
+      const lobby = lobbyRows.rows[0];
+      if (lobby !== undefined) {
+        await client.query(
+          `UPDATE ${SCHEMA}.game_log
+           SET lobby_created_at = $2, created_by = $3
+           WHERE id = $1;`,
+          [id, lobby["created_at"], lobby["created_by"]],
+        );
+      }
       for (const player of players) {
         await client.query(
           `INSERT INTO ${SCHEMA}.game_log_players
@@ -726,6 +1729,14 @@ export class ContentDatabase {
          WHERE id = $1 AND ended_at IS NULL;`,
         [id, JSON.stringify(winners), JSON.stringify(scores), reason],
       );
+      for (const [name, score] of Object.entries(scores)) {
+        await client.query(
+          `UPDATE ${SCHEMA}.game_log_players
+           SET final_score = $3
+           WHERE game_log_id = $1 AND player_name = $2;`,
+          [id, name, score],
+        );
+      }
     });
   }
 

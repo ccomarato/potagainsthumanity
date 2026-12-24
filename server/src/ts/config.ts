@@ -101,10 +101,14 @@ export interface PostgreSqlConnection {
 export interface DatabaseConfig {
   connection: PostgreSqlConnection & { connectionString?: string };
   /**
-   * Token required by the read-only /api/content and /api/log
-   * endpoints. Without it those endpoints are not served at all.
-   * Prefer the MD_DATABASE_ADMIN_TOKEN environment variable over
-   * putting a real token in this file.
+   * Token required by the read-only /api/content, /api/log, and
+   * /api/analytics endpoints. Without it those endpoints are not
+   * served at all. Prefer the MD_DATABASE_ADMIN_TOKEN environment
+   * variable over putting a real token in this file.
+   *
+   * Analytics geo additionally reads MD_MAXMIND_ACCOUNT_ID and
+   * MD_MAXMIND_LICENSE_KEY (free MaxMind account) and optionally
+   * MD_MAXMIND_CACHE_DIR from the environment; see database/geo.ts.
    */
   adminToken?: string;
   /** Seed/sync content from the repo files on server start. */

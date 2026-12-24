@@ -575,8 +575,6 @@ export function GameScreen({
           <details
             className="scroll-mt-4 rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200"
             onToggle={(e) => {
-              // Names sit above the cards now; scroll the panel
-              // header to the top so names are the first thing seen.
               if (e.currentTarget.open) {
                 const panel = e.currentTarget;
                 window.requestAnimationFrame(() => {
@@ -593,17 +591,17 @@ export function GameScreen({
                 </span>
               ) : null}
             </summary>
-            <div className="mt-2 flex snap-x gap-3 overflow-x-auto px-1 pb-1 pt-1">
+            <div className="mt-2 flex snap-x items-start gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-3">
               {[...(sync?.discards ?? [])].reverse().map((discard, index) => (
-                <div
+                <article
                   key={`${discard.card.id}-${index}`}
-                  className="w-[38%] min-w-[128px] max-w-[160px] shrink-0 snap-start sm:w-40"
+                  className="w-[calc((100%-0.5rem)/2)] min-w-0 shrink-0 snap-start rounded-3xl bg-purple-900/60 p-2 shadow-xl sm:w-[calc((100%-0.75rem)/2)] sm:p-3"
                 >
-                  <p className="mb-1.5 text-center text-sm font-black text-yellow-300">
+                  <ResponseCardView card={discard.card} disabled compact />
+                  <p className="mt-3 font-black text-white">
                     {sync?.state.users[discard.player]?.name ?? discard.player}
                   </p>
-                  <ResponseCardView card={discard.card} disabled compact />
-                </div>
+                </article>
               ))}
             </div>
           </details>

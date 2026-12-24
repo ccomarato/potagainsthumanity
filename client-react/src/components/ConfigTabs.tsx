@@ -453,7 +453,7 @@ export function ConfigTabs({
           */}
           <CheckRow
             label="Chris Brown Rule"
-            desc="At the beginning of the round, the Head Hobo draws three Black Cards and chooses one of them, or has the choice to write their own."
+            desc="At the beginning of the round, the Head Hobo draws three Black Cards and chooses one of them. If custom prompts are allowed, the Head Hobo also has the option to write their own."
             checked={draft.czarChoices !== null}
             onChange={(v) =>
               update(

@@ -28,4 +28,8 @@ jobs:
           az deployment group create \
             --resource-group PoT \
             --template-file deployment/containerapp.json \
-            --parameters dockerioPassword='${{ secrets.DOCKERIO_PASSWORD }}'
+            --parameters dockerioPassword='${{ secrets.DOCKERIO_PASSWORD }}' \
+            databaseConnectionString='${{ secrets.MD_DATABASE_CONNECTION_STRING }}' \
+            databaseAdminToken='${{ secrets.MD_DATABASE_ADMIN_TOKEN }}' \
+            maxmindAccountId='${{ secrets.MD_MAXMIND_ACCOUNT_ID }}' \
+            maxmindLicenseKey='${{ secrets.MD_MAXMIND_LICENSE_KEY }}'

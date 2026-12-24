@@ -6,6 +6,17 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+## v0.7.0 — 2026-12-23
+
+- **Revision v0-7-0-1.**
+- **New Pitbull winRound line:** "Dale!"
+- **Bushwicked cards panel** stays a sideways-scrolling row, but cards are now Head Hobo judging-view size at natural height (no stretched whitespace).
+- **Card wording fix:** "I was arrested three times for ____ but never convicted!"
+- **Solo-live-player exchange ends at "hobos congregate"** — the first virtual no longer answers back just because they were named.
+- **New game-name adjectives:** Impaled, Odorous, Overly Dramatic. **New noun:** Hemorrhoids.
+- **Chris Brown Rule wording** now mirrors Bushwick: custom prompts are an "if allowed" option, not a given.
+- **Database and analytics enabled.** The game now logs to a managed PostgreSQL database (Neon): content is seeded there, games and custom cards are logged, and thorough analytics are recorded — first-party page views with daily-salted visitor hashes (raw IPs are never stored; local MaxMind GeoLite2 geo), lobbies created, every round and submitted White Card, joins/leaves/rejoins, Bushwicks and wildcards, chat and @-mention counts (never human chat content), and virtual-player lines spoken — with a token-protected admin stats page at `/api/analytics`. Games still run in memory exactly as before.
+
 ## v0.6.2 — 2026-12-21
 
 - **Card wording fix:** “soakin’ up the Cuban ass juice down in Miami Beach.”

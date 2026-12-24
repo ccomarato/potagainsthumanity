@@ -363,7 +363,7 @@
       ["What did the dreamcatcher catch last night? ", {transform: "Capitalize"}, "."],
     ],
     [
-      ["I was arrested 3 times for ", {}, " but never convicted!"],
+      ["I was arrested three times for ", {}, " but never convicted!"],
     ],
     [
       ["What do you get when you fall in love? ", {transform: "Capitalize"}, "."],

@@ -1,10 +1,13 @@
 /**
- * Read-only content + game-log API.
+ * Read-only content + game-log + analytics API.
  *
  * Mounted only when a database and an admin token are both
  * configured; otherwise these routes do not exist (404). Every
  * request needs the token as `Authorization: Bearer <token>` or
- * `x-admin-token: <token>`, compared in constant time. Nothing
+ * `x-admin-token: <token>`, compared in constant time. The
+ * analytics HTML page additionally accepts `?token=` so it can
+ * be opened in a browser; treat that URL like the token itself.
+ * Nothing
  * here writes, and no lobby passwords or tokens are ever exposed
  * (the game log config snapshot strips them at write time).
  */
@@ -20,10 +23,12 @@ import { SCHEMA } from "./database.js";
 
 const authorized = (req: Request, token: string): boolean => {
   const header = req.get("authorization");
+  const queryToken = req.query["token"];
   const presented =
     header !== undefined && header.startsWith("Bearer ")
       ? header.slice("Bearer ".length)
-      : req.get("x-admin-token");
+      : (req.get("x-admin-token") ??
+        (typeof queryToken === "string" ? queryToken : undefined));
   if (presented === undefined) {
     return false;
   }
@@ -58,7 +63,7 @@ export const router = (
 
   // Scope auth to our own paths only: this router is mounted at
   // /api alongside the game routes, which must stay untouched.
-  api.use(["/content", "/log"], (req: Request, res: Response, next: NextFunction) => {
+  api.use(["/content", "/log", "/analytics"], (req: Request, res: Response, next: NextFunction) => {
     if (!authorized(req, adminToken)) {
       res
         .status(HttpStatus.UNAUTHORIZED)
@@ -99,6 +104,14 @@ export const router = (
         "game_log_players",
         "custom_black_cards",
         "custom_white_cards",
+        "web_events",
+        "lobby_log",
+        "rounds",
+        "plays",
+        "player_events",
+        "bushwick_events",
+        "chat_events",
+        "virtual_lines_spoken",
       ];
       const counts: { [table: string]: number } = {};
       for (const table of tables) {
@@ -404,6 +417,360 @@ export const router = (
     "/log/custom-white-cards",
     handle(customCards("custom_white_cards", "response_text")),
   );
+
+  // ---- Analytics -------------------------------------------------
+  // One summary payload powers both the JSON endpoint and the
+  // server-rendered admin page. `days` bounds every section.
+
+  const daysOf = (req: Request): number => {
+    const parsed = Number(req.query["days"] ?? 30);
+    return Number.isFinite(parsed)
+      ? Math.min(3650, Math.max(1, Math.floor(parsed)))
+      : 30;
+  };
+
+  const analyticsSummary = async (
+    days: number,
+  ): Promise<{ [section: string]: unknown }> => {
+    const since = `NOW() - ($1 || ' days')::interval`;
+    const q = (
+      text: string,
+      values: unknown[] = [days],
+    ): Promise<{ [column: string]: unknown }[]> =>
+      database.query(text, values);
+
+    const traffic = await q(
+      `SELECT COUNT(*)::int AS views,
+              COUNT(*) FILTER (WHERE is_bot)::int AS bot_views,
+              COUNT(DISTINCT (occurred_at::date, visitor_hash))::int
+                AS visitor_days
+       FROM ${SCHEMA}.web_events
+       WHERE occurred_at >= ${since};`,
+    );
+    const funnel = await q(
+      `SELECT
+         (SELECT COUNT(*)::int FROM ${SCHEMA}.lobby_log
+          WHERE created_at >= ${since}) AS lobbies_created,
+         (SELECT COUNT(*)::int FROM ${SCHEMA}.game_log
+          WHERE started_at >= ${since}) AS games_started,
+         (SELECT COUNT(*)::int FROM ${SCHEMA}.game_log
+          WHERE ended_at >= ${since}) AS games_finished,
+         (SELECT COUNT(DISTINCT player_name)::int
+          FROM ${SCHEMA}.player_events
+          WHERE event_type IN ('joined', 'rejoined')
+            AND is_virtual = FALSE
+            AND occurred_at >= ${since}) AS distinct_players;`,
+    );
+    const gamesByDay = await q(
+      `SELECT started_at::date AS day, COUNT(*)::int AS games
+       FROM ${SCHEMA}.game_log
+       WHERE started_at >= ${since}
+       GROUP BY day ORDER BY day;`,
+    );
+    const viewsByDay = await q(
+      `SELECT occurred_at::date AS day, COUNT(*)::int AS views,
+              COUNT(DISTINCT visitor_hash)::int AS uniques
+       FROM ${SCHEMA}.web_events
+       WHERE occurred_at >= ${since} AND is_bot = FALSE
+       GROUP BY day ORDER BY day;`,
+    );
+    const topOf = (column: string, table: string, when: string) =>
+      q(
+        `SELECT ${column} AS label, COUNT(*)::int AS count
+         FROM ${SCHEMA}.${table}
+         WHERE ${when} >= ${since} AND ${column} IS NOT NULL
+         GROUP BY label ORDER BY count DESC, label LIMIT 15;`,
+      );
+    const gameShape = await q(
+      `SELECT COUNT(*)::int AS games,
+              COUNT(ended_at)::int AS finished,
+              ROUND(AVG(EXTRACT(EPOCH FROM (ended_at - started_at))))::int
+                AS avg_duration_seconds,
+              (SELECT ROUND(AVG(rounds), 1) FROM (
+                 SELECT COUNT(*) AS rounds FROM ${SCHEMA}.rounds r
+                 JOIN ${SCHEMA}.game_log g ON g.id = r.game_log_id
+                 WHERE g.started_at >= ${since}
+                 GROUP BY r.game_log_id) per_game) AS avg_rounds,
+              (SELECT ROUND(AVG(players), 1) FROM (
+                 SELECT COUNT(*) AS players
+                 FROM ${SCHEMA}.game_log_players p
+                 JOIN ${SCHEMA}.game_log g ON g.id = p.game_log_id
+                 WHERE g.started_at >= ${since}
+                 GROUP BY p.game_log_id) per_game) AS avg_players
+       FROM ${SCHEMA}.game_log
+       WHERE started_at >= ${since};`,
+    );
+    const endReasons = await q(
+      `SELECT end_reason AS label, COUNT(*)::int AS count
+       FROM ${SCHEMA}.game_log
+       WHERE ended_at >= ${since} AND end_reason IS NOT NULL
+       GROUP BY label ORDER BY count DESC;`,
+    );
+    const houseRules = await q(
+      `SELECT rule AS label, COUNT(*)::int AS count
+       FROM ${SCHEMA}.game_log g,
+            jsonb_array_elements_text(
+              COALESCE(g.config -> 'houseRulesEnabled', '[]'::jsonb)
+            ) AS rule
+       WHERE g.started_at >= ${since}
+       GROUP BY label ORDER BY count DESC, label;`,
+    );
+    const virtuals = await q(
+      `SELECT v.name,
+              (SELECT COUNT(*)::int FROM ${SCHEMA}.game_log g
+               WHERE g.virtual_names @> to_jsonb(v.name)
+                 AND g.started_at >= ${since}) AS games,
+              (SELECT COUNT(*)::int FROM ${SCHEMA}.rounds r
+               WHERE r.winner_name = v.name
+                 AND r.started_at >= ${since}) AS round_wins,
+              (SELECT COUNT(*)::int FROM ${SCHEMA}.game_log g
+               WHERE g.winner_names @> to_jsonb(v.name)
+                 AND g.ended_at >= ${since}) AS game_wins,
+              (SELECT COUNT(*)::int
+               FROM ${SCHEMA}.virtual_lines_spoken l
+               WHERE l.virtual_name = v.name
+                 AND l.occurred_at >= ${since}) AS lines_spoken,
+              (SELECT COUNT(*)::int FROM ${SCHEMA}.bushwick_events b
+               WHERE b.player_name = v.name AND b.is_virtual
+                 AND b.occurred_at >= ${since}) AS bushwicks
+       FROM ${SCHEMA}.virtual_players v
+       ORDER BY games DESC, round_wins DESC, v.name;`,
+    );
+    const lineCategories = await q(
+      `SELECT virtual_name, category, COUNT(*)::int AS count
+       FROM ${SCHEMA}.virtual_lines_spoken
+       WHERE occurred_at >= ${since}
+       GROUP BY virtual_name, category
+       ORDER BY virtual_name, count DESC;`,
+    );
+    const whiteMostPlayed = await q(
+      `SELECT card_text, deck_id, episode,
+              COUNT(*)::int AS plays,
+              COUNT(*) FILTER (WHERE won)::int AS wins
+       FROM ${SCHEMA}.plays
+       WHERE submitted_at >= ${since}
+       GROUP BY card_text, deck_id, episode
+       ORDER BY plays DESC, wins DESC LIMIT 25;`,
+    );
+    const whiteBestWinRate = await q(
+      `SELECT card_text, deck_id, episode,
+              COUNT(*)::int AS plays,
+              COUNT(*) FILTER (WHERE won)::int AS wins,
+              ROUND(100.0 * COUNT(*) FILTER (WHERE won) / COUNT(*))::int
+                AS win_percent
+       FROM ${SCHEMA}.plays
+       WHERE submitted_at >= ${since}
+       GROUP BY card_text, deck_id, episode
+       HAVING COUNT(*) >= 5
+       ORDER BY win_percent DESC, plays DESC LIMIT 25;`,
+    );
+    const whiteNeverPlayed = await q(
+      `SELECT COUNT(*)::int AS never_played,
+              (SELECT COUNT(*)::int FROM ${SCHEMA}.white_cards)
+                AS total_cards
+       FROM ${SCHEMA}.white_cards w
+       WHERE NOT EXISTS (
+         SELECT 1 FROM ${SCHEMA}.plays p
+         WHERE p.card_text = w.text AND p.deck_id = w.deck_id
+       );`,
+      [],
+    );
+    const blackCards = await q(
+      `SELECT black_text, black_deck_id,
+              COUNT(*)::int AS rounds,
+              ROUND(AVG(duration_seconds))::int AS avg_duration_seconds
+       FROM ${SCHEMA}.rounds
+       WHERE started_at >= ${since} AND black_text IS NOT NULL
+       GROUP BY black_text, black_deck_id
+       ORDER BY rounds DESC, avg_duration_seconds DESC NULLS LAST
+       LIMIT 25;`,
+    );
+    const chat = await q(
+      `SELECT COUNT(*)::int AS messages,
+              COALESCE(SUM(mention_count), 0)::int AS mentions,
+              COUNT(*) FILTER (WHERE is_virtual)::int AS virtual_messages
+       FROM ${SCHEMA}.chat_events
+       WHERE occurred_at >= ${since};`,
+    );
+    const topChatters = await q(
+      `SELECT player_name, is_virtual, COUNT(*)::int AS messages,
+              COALESCE(SUM(mention_count), 0)::int AS mentions_sent
+       FROM ${SCHEMA}.chat_events
+       WHERE occurred_at >= ${since}
+       GROUP BY player_name, is_virtual
+       ORDER BY messages DESC LIMIT 15;`,
+    );
+    const bushwicks = await q(
+      `SELECT COUNT(*)::int AS total,
+              COUNT(*) FILTER (WHERE used_wildcard)::int AS wildcards,
+              COUNT(*) FILTER (WHERE is_virtual)::int AS by_virtuals
+       FROM ${SCHEMA}.bushwick_events
+       WHERE occurred_at >= ${since};`,
+    );
+    const topPlayers = await q(
+      `SELECT p.player_name,
+              COUNT(DISTINCT p.game_log_id)::int AS games,
+              COUNT(*) FILTER (
+                WHERE g.winner_names @> to_jsonb(p.player_name)
+              )::int AS game_wins,
+              (SELECT COUNT(*)::int FROM ${SCHEMA}.rounds r
+               WHERE r.winner_name = p.player_name
+                 AND r.started_at >= ${since}) AS round_wins
+       FROM ${SCHEMA}.game_log_players p
+       JOIN ${SCHEMA}.game_log g ON g.id = p.game_log_id
+       WHERE p.is_virtual = FALSE AND g.started_at >= ${since}
+       GROUP BY p.player_name
+       ORDER BY games DESC, game_wins DESC LIMIT 25;`,
+    );
+
+    return {
+      days,
+      traffic: traffic[0],
+      funnel: funnel[0],
+      viewsByDay,
+      gamesByDay,
+      referrers: await topOf("referrer_host", "web_events", "occurred_at"),
+      devices: await topOf("device", "web_events", "occurred_at"),
+      browsers: await topOf("browser", "web_events", "occurred_at"),
+      operatingSystems: await topOf("os", "web_events", "occurred_at"),
+      countries: await topOf("country", "web_events", "occurred_at"),
+      regions: await topOf("region", "web_events", "occurred_at"),
+      cities: await topOf("city", "web_events", "occurred_at"),
+      gameShape: gameShape[0],
+      endReasons,
+      houseRules,
+      virtuals,
+      lineCategories,
+      whiteMostPlayed,
+      whiteBestWinRate,
+      whiteNeverPlayed: whiteNeverPlayed[0],
+      blackCards,
+      chat: chat[0],
+      topChatters,
+      bushwicks: bushwicks[0],
+      topPlayers,
+    };
+  };
+
+  api.get(
+    "/analytics/summary",
+    handle(async (req) => analyticsSummary(daysOf(req))),
+  );
+
+  const escapeHtml = (value: unknown): string =>
+    String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const table = (
+    title: string,
+    rows: unknown,
+    columns: [string, string][],
+  ): string => {
+    const list = Array.isArray(rows) ? rows : [];
+    if (list.length === 0) {
+      return `<h2>${escapeHtml(title)}</h2><p class="empty">No data yet.</p>`;
+    }
+    const head = columns
+      .map(([, label]) => `<th>${escapeHtml(label)}</th>`)
+      .join("");
+    const body = list
+      .map((row) => {
+        const record = row as { [key: string]: unknown };
+        return `<tr>${columns
+          .map(([key]) => `<td>${escapeHtml(record[key])}</td>`)
+          .join("")}</tr>`;
+      })
+      .join("");
+    return `<h2>${escapeHtml(title)}</h2><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  };
+
+  const facts = (
+    title: string,
+    record: unknown,
+    labels: [string, string][],
+  ): string => {
+    const values = (record ?? {}) as { [key: string]: unknown };
+    const items = labels
+      .map(
+        ([key, label]) =>
+          `<div class="fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(values[key] ?? 0)}</strong></div>`,
+      )
+      .join("");
+    return `<h2>${escapeHtml(title)}</h2><div class="facts">${items}</div>`;
+  };
+
+  api.get("/analytics", async (req, res) => {
+    try {
+      const days = daysOf(req);
+      const summary = await analyticsSummary(days);
+      const dayLinks = [7, 30, 90, 365]
+        .map((option) => {
+          const token =
+            typeof req.query["token"] === "string"
+              ? `&token=${encodeURIComponent(req.query["token"])}`
+              : "";
+          return `<a href="?days=${option}${token}">${option}d</a>`;
+        })
+        .join(" · ");
+      res
+        .type("html")
+        .send(
+          `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoT Against Humanity — Analytics</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 1rem auto; max-width: 60rem; padding: 0 1rem; background: #15013d; color: #f3efff; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.05rem; margin-top: 1.6rem; color: #d9c8ff; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid #3a1a7a; vertical-align: top; }
+  th { color: #b79aff; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .fact { background: #290062; border-radius: 0.6rem; padding: 0.6rem 0.9rem; display: flex; flex-direction: column; }
+  .fact span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #b79aff; }
+  .fact strong { font-size: 1.25rem; }
+  .empty { color: #b79aff; } a { color: #f5d90a; }
+  footer { margin-top: 2.5rem; font-size: 0.75rem; color: #b79aff; }
+</style></head><body>
+<h1>PoT Against Humanity — Analytics (last ${days} days)</h1>
+<p>${dayLinks}</p>
+${facts("Traffic", summary["traffic"], [["views", "Page views"], ["visitor_days", "Visitor-days"], ["bot_views", "Bot views"]])}
+${facts("Funnel", summary["funnel"], [["lobbies_created", "Lobbies created"], ["games_started", "Games started"], ["games_finished", "Games finished"], ["distinct_players", "Distinct players"]])}
+${facts("Games", summary["gameShape"], [["games", "Games"], ["finished", "Finished"], ["avg_duration_seconds", "Avg seconds"], ["avg_rounds", "Avg rounds"], ["avg_players", "Avg players"]])}
+${facts("Chat & Bushwick", { ...(summary["chat"] as object), ...(summary["bushwicks"] as object) }, [["messages", "Chat messages"], ["mentions", "@-mentions"], ["virtual_messages", "Virtual messages"], ["total", "Bushwicks"], ["wildcards", "Wildcards"]])}
+${facts("White Cards", summary["whiteNeverPlayed"], [["never_played", "Never played"], ["total_cards", "Total in decks"]])}
+${table("Views by day", summary["viewsByDay"], [["day", "Day"], ["views", "Views"], ["uniques", "Uniques"]])}
+${table("Games by day", summary["gamesByDay"], [["day", "Day"], ["games", "Games"]])}
+${table("Referrers", summary["referrers"], [["label", "Host"], ["count", "Views"]])}
+${table("Devices", summary["devices"], [["label", "Device"], ["count", "Views"]])}
+${table("Browsers", summary["browsers"], [["label", "Browser"], ["count", "Views"]])}
+${table("Operating systems", summary["operatingSystems"], [["label", "OS"], ["count", "Views"]])}
+${table("Countries", summary["countries"], [["label", "Country"], ["count", "Views"]])}
+${table("Regions", summary["regions"], [["label", "Region"], ["count", "Views"]])}
+${table("Cities", summary["cities"], [["label", "City"], ["count", "Views"]])}
+${table("End reasons", summary["endReasons"], [["label", "Reason"], ["count", "Games"]])}
+${table("House rules used", summary["houseRules"], [["label", "Rule"], ["count", "Games"]])}
+${table("Virtual players", summary["virtuals"], [["name", "Virtual"], ["games", "Games"], ["round_wins", "Round wins"], ["game_wins", "Game wins"], ["lines_spoken", "Lines"], ["bushwicks", "Bushwicks"]])}
+${table("Virtual lines by category", summary["lineCategories"], [["virtual_name", "Virtual"], ["category", "Category"], ["count", "Lines"]])}
+${table("Top players", summary["topPlayers"], [["player_name", "Player"], ["games", "Games"], ["game_wins", "Game wins"], ["round_wins", "Round wins"]])}
+${table("Most played White Cards", summary["whiteMostPlayed"], [["card_text", "Card"], ["deck_id", "Deck"], ["episode", "Ep."], ["plays", "Plays"], ["wins", "Wins"]])}
+${table("Best White Card win rate (5+ plays)", summary["whiteBestWinRate"], [["card_text", "Card"], ["deck_id", "Deck"], ["episode", "Ep."], ["plays", "Plays"], ["wins", "Wins"], ["win_percent", "Win %"]])}
+${table("Most played Black Cards", summary["blackCards"], [["black_text", "Card"], ["black_deck_id", "Deck"], ["rounds", "Rounds"], ["avg_duration_seconds", "Avg seconds"]])}
+${table("Top chatters", summary["topChatters"], [["player_name", "Player"], ["messages", "Messages"], ["mentions_sent", "@-mentions sent"]])}
+<footer>This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com. Visitor identity is a daily-salted hash; raw IP addresses are never stored. Human chat content is never stored.</footer>
+</body></html>`,
+        );
+    } catch (error) {
+      res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json({ error: "InternalServerError" });
+      throw error;
+    }
+  });
+
 
   return api;
 };

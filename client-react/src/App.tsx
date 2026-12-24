@@ -4,6 +4,7 @@ import { GameScreen } from "./components/GameScreen";
 import { GameMessageProvider } from "./components/GameMessage";
 import { StartScreen } from "./components/StartScreen";
 import type { Session } from "./components/StartScreen";
+import { sendPageView } from "./api";
 import { SESSION_KEY } from "./session";
 
 /** Read a saved session (survives a tab refresh; cleared on Leave). */
@@ -117,6 +118,13 @@ function useWakeLock(active: boolean) {
 export default function App() {
   const [session, setSession] = useState<Session | null>(loadSession);
   useWakeLock(session !== null);
+
+  // First-party page-view beacon: once on load, and again when
+  // entering/leaving a game (the app's only "route change").
+  const inGame = session !== null;
+  useEffect(() => {
+    sendPageView();
+  }, [inGame]);
 
   const enter = (next: Session) => {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
