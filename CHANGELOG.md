@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.2 — 2026-12-24
 
+- **Revision v0-7-2-7** (game-name adjectives Hammond and Indiana added; Indiana Beef Daddies added to predefined game names).
 - **Revision v0-7-2-6** (About page explains the Advanced virtual-player picker and Head Hobo rotation with Head Hobo's Pick off).
 - **Revision v0-7-2-5** (all expand/collapse carets are the same small yellow ▸/▾ on the left; analytics heatmap coverage note removed; Cold Cocoa added to predefined game names).
 - **Revision v0-7-2-4** (developed virtual players — top and mid tier — only say their own lines or stay silent, never the common list; game-name adjectives Percolating and Undulating added).

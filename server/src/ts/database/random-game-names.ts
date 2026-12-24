@@ -82,6 +82,7 @@ export const adjectives: string[] = [
   "Grumpy",
   "Guilty",
   "Hairy",
+  "Hammond",
   "Haphazard",
   "Hapless",
   "Hard",
@@ -96,6 +97,7 @@ export const adjectives: string[] = [
   "Impaled",
   "Impoverished",
   "Incredible",
+  "Indiana",
   "Inflamed",
   "Inimitable",
   "Intolerant",
@@ -503,5 +505,6 @@ export const predefinedNames: string[] = [
   "Greek Lightning",
   "Caribbean Drag Queens",
   "Cold Cocoa",
+  "Indiana Beef Daddies",
 ];
 

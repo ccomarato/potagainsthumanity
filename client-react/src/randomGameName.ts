@@ -74,6 +74,7 @@ const ADJECTIVES = [
   "Grumpy",
   "Guilty",
   "Hairy",
+  "Hammond",
   "Haphazard",
   "Hapless",
   "Hard",
@@ -88,6 +89,7 @@ const ADJECTIVES = [
   "Impaled",
   "Impoverished",
   "Incredible",
+  "Indiana",
   "Inflamed",
   "Inimitable",
   "Intolerant",
@@ -500,6 +502,7 @@ const PREDEFINED_NAMES = [
   "Greek Lightning",
   "Caribbean Drag Queens",
   "Cold Cocoa",
+  "Indiana Beef Daddies",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */
