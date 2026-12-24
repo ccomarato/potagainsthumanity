@@ -64,6 +64,12 @@ export const router = (
   // Scope auth to our own paths only: this router is mounted at
   // /api alongside the game routes, which must stay untouched.
   api.use(["/content", "/log", "/analytics"], (req: Request, res: Response, next: NextFunction) => {
+    // The pageview beacon is public by design; it is handled by a
+    // route registered after this router, so let it fall through.
+    if (req.path === "/analytics/pageview" || req.url === "/pageview") {
+      next();
+      return;
+    }
     if (!authorized(req, adminToken)) {
       res
         .status(HttpStatus.UNAUTHORIZED)
