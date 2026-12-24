@@ -460,9 +460,12 @@ export function ConfigTabs({
                 type="button"
                 aria-expanded={showAdvancedVirtuals}
                 onClick={() => setShowAdvancedVirtuals((v) => !v)}
-                className="mt-2 text-xs font-bold text-purple-300 underline decoration-dotted underline-offset-2 hover:text-purple-100"
+                className="mt-2 flex items-center gap-1 text-xs font-bold text-purple-300 hover:text-purple-100"
               >
-                Advanced {showAdvancedVirtuals ? "▾" : "▸"}
+                <span aria-hidden className="inline-block w-3 text-yellow-300">
+                  {showAdvancedVirtuals ? "▾" : "▸"}
+                </span>
+                Advanced
                 {draft.randoNames.length > 0
                   ? ` (${draft.randoNames.length} picked)`
                   : ""}

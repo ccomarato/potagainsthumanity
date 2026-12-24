@@ -573,7 +573,7 @@ export function GameScreen({
 
         {(sync?.discards?.length ?? 0) > 0 && !sync?.state.game?.winner ? (
           <details
-            className="scroll-mt-4 rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200"
+            className="group scroll-mt-4 rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200"
             onToggle={(e) => {
               if (e.currentTarget.open) {
                 const panel = e.currentTarget;
@@ -583,8 +583,8 @@ export function GameScreen({
               }
             }}
           >
-            <summary className="cursor-pointer font-black text-purple-100">
-              Bushwicked cards ({sync?.discards?.length ?? 0})
+            <summary className="cursor-pointer list-none font-black text-purple-100 [&::-webkit-details-marker]:hidden">
+              <span aria-hidden className="inline-block w-3 text-yellow-300"><span className="group-open:hidden">▸</span><span className="hidden group-open:inline">▾</span></span> Bushwicked cards ({sync?.discards?.length ?? 0})
               {sync?.discards?.length ? (
                 <span className="font-bold text-yellow-300">
                   {" "}— latest: {sync.state.users[sync.discards[sync.discards.length - 1].player]?.name ?? sync.discards[sync.discards.length - 1].player}
@@ -612,9 +612,9 @@ export function GameScreen({
       ) : null}
 
         {(sync?.state.game?.history ?? []).length > 0 ? (
-          <details className="rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200">
-            <summary className="cursor-pointer font-black text-purple-100">
-              Round history ({(sync?.state.game?.history ?? []).length})
+          <details className="group rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200">
+            <summary className="cursor-pointer list-none font-black text-purple-100 [&::-webkit-details-marker]:hidden">
+              <span aria-hidden className="inline-block w-3 text-yellow-300"><span className="group-open:hidden">▸</span><span className="hidden group-open:inline">▾</span></span> Round history ({(sync?.state.game?.history ?? []).length})
             </summary>
             <ul className="mt-3 flex flex-col gap-2">
               {(sync?.state.game?.history ?? []).map((past) => (
@@ -634,8 +634,8 @@ export function GameScreen({
         ) : null}
 
       {isOwner ? (
-        <details className="rounded-2xl bg-purple-950/60 p-4 text-xs text-purple-300">
-          <summary className="cursor-pointer font-bold text-purple-200">Connection details</summary>
+        <details className="group rounded-2xl bg-purple-950/60 p-4 text-xs text-purple-300">
+          <summary className="cursor-pointer list-none font-bold text-purple-200 [&::-webkit-details-marker]:hidden"><span aria-hidden className="inline-block w-3 text-yellow-300"><span className="group-open:hidden">▸</span><span className="hidden group-open:inline">▾</span></span> Connection details</summary>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span>
               Last event: <span className="font-mono text-purple-100">{lastEvent ?? "none yet"}</span>

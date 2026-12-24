@@ -499,6 +499,7 @@ const PREDEFINED_NAMES = [
   "Ben & Urethra Franklin",
   "Greek Lightning",
   "Caribbean Drag Queens",
+  "Cold Cocoa",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */

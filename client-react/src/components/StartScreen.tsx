@@ -491,7 +491,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 aria-expanded={showJoinPassword}
                 className="mb-1 flex items-center gap-1 text-left text-sm text-purple-200"
               >
-                <span aria-hidden className="inline-block w-3 text-purple-400">
+                <span aria-hidden className="inline-block w-3 text-yellow-300">
                   {showJoinPassword ? "▾" : "▸"}
                 </span>
                 Game password{" "}

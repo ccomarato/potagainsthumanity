@@ -863,7 +863,6 @@ ${categories
         regions: geoPoints.regions ?? [],
         cities: geoPoints.cities ?? [],
       }).replace(/</g, "\\u003c");
-      const geoCoverage = geoPoints.coverage ?? {};
       // Per-country polygons (Natural Earth, embedded): the page
       // script fills in any country with activity in range.
       const countryPaths = WORLD_COUNTRIES.map(
@@ -891,8 +890,7 @@ ${categories
 </div>
 <div id="geo-overlay-slot"></div>
 </div>
-<script type="application/json" id="geo-data">${geoJson}</script>
-<p class="geo-note">${escapeHtml(geoCoverage.mapped ?? 0)} of ${escapeHtml(geoCoverage.total ?? 0)} located views have coordinates and appear on the map. Views recorded before coordinates were captured are excluded unless backfilled by place name.</p>`;
+<script type="application/json" id="geo-data">${geoJson}</script>`;
       // Helmet's default CSP (script-src 'self', script-src-attr 'none')
       // blocks this page's inline script, so the category filter and the
       // radio auto-submit never ran. Allow exactly this response's script

@@ -502,5 +502,6 @@ export const predefinedNames: string[] = [
   "Ben & Urethra Franklin",
   "Greek Lightning",
   "Caribbean Drag Queens",
+  "Cold Cocoa",
 ];
 
