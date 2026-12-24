@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.0 — 2026-12-23
 
+- **Revision v0-7-0-13** (analytics audience heatmap now sits on a world map: Natural Earth landmass outline embedded in the page — no external map tiles — scaling with the pop-out zoom).
 - **Revision v0-7-0-12** (audience geo heatmap on the analytics admin page under Audience & geo: countries, states, and cities as heat blobs sized by views, layer toggles, pop-out view with pinch/wheel/button zoom and drag pan; page views now store MaxMind latitude/longitude, schema v4, with existing located views backfilled by place name).
 - **Revision v0-7-0-11** (analytics Categories None/All buttons and the notifications radio now actually work — the site's Content Security Policy was blocking the admin page's inline script; it now runs under a per-response nonce on that page only. Notifications moved above the Categories selector and is no longer a filterable category).
 - **Revision v0-7-0-10** (analytics Categories dropdown now has None and All buttons at the bottom: None hides every category, All shows every category; the choice is remembered on refresh).

@@ -20,6 +20,7 @@ import HttpStatus from "http-status-codes";
 
 import type { ContentDatabase } from "./database.js";
 import { SCHEMA } from "./database.js";
+import { WORLD_LAND_PATH } from "./world-land.js";
 
 const authorized = (req: Request, token: string): boolean => {
   const header = req.get("authorization");
@@ -868,7 +869,7 @@ ${categories
 <label class="geo-layer"><input type="checkbox" class="geo-layer-toggle" value="cities" checked> Cities</label>
 <button type="button" id="geo-popout" class="apply-button">Pop out</button>
 </div>
-<svg id="geo-map" viewBox="0 0 1000 500" role="img" aria-label="Audience heatmap"></svg>
+<svg id="geo-map" viewBox="0 0 1000 500" role="img" aria-label="Audience heatmap"><path id="geo-land" d="${WORLD_LAND_PATH}" fill="#452583" stroke="#8b6fd8" stroke-width="0.8" vector-effect="non-scaling-stroke" fill-rule="evenodd"></path></svg>
 <p class="geo-note" id="geo-note"></p>
 </div>
 <div class="geo-overlay" id="geo-overlay" hidden>
@@ -967,7 +968,7 @@ ${section("cards", table("Most played White Cards", summary["whiteMostPlayed"], 
 ${section("cards", table("Best White Card win rate (5+ plays)", summary["whiteBestWinRate"], [["card_text", "Card"], ["deck_id", "Deck"], ["episode", "Ep."], ["plays", "Plays"], ["wins", "Wins"], ["win_percent", "Win %"]]))}
 ${section("cards", table("Most played Black Cards", summary["blackCards"], [["black_text", "Card"], ["black_deck_id", "Deck"], ["rounds", "Rounds"], ["avg_duration_seconds", "Avg seconds"]]))}
 ${section("players", table("Top chatters", summary["topChatters"], [["player_name", "Player"], ["messages", "Messages"], ["mentions_sent", "@-mentions sent"]]))}
-<footer>This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com. Visitor identity is a daily-salted hash; raw IP addresses are never stored. Human chat content is never stored.</footer>
+<footer>World map outline from Natural Earth (public domain). This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com. Visitor identity is a daily-salted hash; raw IP addresses are never stored. Human chat content is never stored.</footer>
 <script nonce="${nonce}">
 (function () {
   document.querySelectorAll('input[name="enabled"]').forEach(function (radio) {
@@ -1021,6 +1022,10 @@ ${section("players", table("Top chatters", summary["topChatters"], [["player_nam
     var gy = (90 - lat) / 180 * 500;
     el("line", { x1: 0, y1: gy, x2: 1000, y2: gy, stroke: "#3a1a7a", "stroke-width": 1 }, root);
   }
+  // World landmass basemap (Natural Earth, embedded in the page markup):
+  // move it into the zoomable root above the graticule, below the blobs.
+  var land = document.getElementById("geo-land");
+  if (land) root.appendChild(land);
   var defs = el("defs", {}, svg);
   [["heat-country", "#7c3aed"], ["heat-region", "#f59e0b"], ["heat-city", "#f5d90a"]].forEach(function (pair) {
     var grad = el("radialGradient", { id: pair[0] }, defs);
