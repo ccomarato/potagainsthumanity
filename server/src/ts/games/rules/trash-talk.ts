@@ -3,10 +3,10 @@
  * play. Each virtual player has one entry in `players` below
  * with their own lines: `general` lines that fit any moment,
  * plus lines for winning and losing a round or the game.
- * Empty arrays are slots to build out over time. When a
- * virtual player talks, they prefer their own lines 80% of
- * the time and draw from the shared pools per situation the
- * other 20%. Any line said in a game, own or shared, is
+ * Empty arrays are slots to build out over time. Developed
+ * virtual players (top and mid tier) only ever say their own
+ * lines, or nothing. Only the bottom tier draws from the
+ * shared pools. Any line said in a game, own or shared, is
  * retired for the rest of that game. Every
  * line ends with a period, exclamation point, or question
  * mark, as suitable.
@@ -783,7 +783,10 @@ export const line = (
       ? own[situation as keyof PlayerLines] ?? []
       : []) as string[]),
   ]);
-  const sharedLines = fresh(pools[situation]);
+  // Developed virtuals (everyone above the bottom tier) never
+  // pull from the common list: custom lines or silence.
+  const developed = (talkRates[name] ?? 1) > 0.5;
+  const sharedLines = developed ? [] : fresh(pools[situation]);
   let chosen: string | undefined;
   if (name === "Pope Leo XIV" && chance(0.2)) {
     const facts = fresh(popeFacts);
@@ -791,13 +794,13 @@ export const line = (
       chosen = pick(facts);
     }
   }
-  if (chosen === undefined && situation === "loseRound" && chance(0.08)) {
+  if (!developed && chosen === undefined && situation === "loseRound" && chance(0.08)) {
     const rare = fresh(rareLoseRound);
     if (rare.length > 0) {
       chosen = pick(rare);
     }
   }
-  if (chosen === undefined && situation === "winRound" && chance(0.08)) {
+  if (!developed && chosen === undefined && situation === "winRound" && chance(0.08)) {
     const rare = fresh(rareWinRound);
     if (rare.length > 0) {
       chosen = pick(rare);

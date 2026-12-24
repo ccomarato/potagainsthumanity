@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.2 — 2026-12-24
 
+- **Revision v0-7-2-4** (developed virtual players — top and mid tier — only say their own lines or stay silent, never the common list; game-name adjectives Percolating and Undulating added).
 - **Revision v0-7-2-3** (Advanced virtual-player list is alphabetical; virtual players join only at Start Game, so picking names in settings never ghosts anyone).
 - **Revision v0-7-2-2** (analytics page: the Categories bar now has the same ▸/▾ expand/collapse toggle as the game).
 - **Advanced virtual player picker:** with Retard in Boy's Room on, a small Advanced toggle under Virtual players lets the owner pick specific virtual players for the game; unpicked slots still fill randomly.
