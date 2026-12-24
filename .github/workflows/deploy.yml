@@ -30,6 +30,7 @@ jobs:
           MD_DATABASE_ADMIN_TOKEN: ${{ secrets.MD_DATABASE_ADMIN_TOKEN }}
           MD_MAXMIND_ACCOUNT_ID: ${{ secrets.MD_MAXMIND_ACCOUNT_ID }}
           MD_MAXMIND_LICENSE_KEY: ${{ secrets.MD_MAXMIND_LICENSE_KEY }}
+          MD_NTFY_TOPIC: ${{ secrets.MD_NTFY_TOPIC }}
         run: |
           # Pass secrets via env + a parameters file, never inline
           # shell interpolation: values with spaces or quotes (e.g.
@@ -41,7 +42,8 @@ jobs:
             databaseConnectionString: {value: env.MD_DATABASE_CONNECTION_STRING},
             databaseAdminToken: {value: env.MD_DATABASE_ADMIN_TOKEN},
             maxmindAccountId: {value: env.MD_MAXMIND_ACCOUNT_ID},
-            maxmindLicenseKey: {value: env.MD_MAXMIND_LICENSE_KEY}
+            maxmindLicenseKey: {value: env.MD_MAXMIND_LICENSE_KEY},
+            ntfyTopic: {value: env.MD_NTFY_TOPIC}
           }' > "$params_file"
           az deployment group create \
             --resource-group PoT \

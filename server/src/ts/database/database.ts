@@ -44,6 +44,7 @@ import * as TrashTalk from "../games/rules/trash-talk.js";
 import * as Postgres from "../util/postgres.js";
 import * as Analytics from "./analytics.js";
 import { GeoLookup } from "./geo.js";
+import * as Ntfy from "./ntfy.js";
 import * as RandomGameNames from "./random-game-names.js";
 
 const SCHEMA = "potcontent";
@@ -408,6 +409,28 @@ class To2 extends Postgres.Upgrade<1, 2> {
   }
 }
 
+class To3 extends Postgres.Upgrade<2, 3> {
+  public readonly to = 3;
+
+  public async apply(client: Pg.PoolClient): Promise<3> {
+    // Runtime settings toggled from the admin page without a
+    // redeploy (e.g. ntfy new-game notifications on/off).
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );`);
+    await client.query(
+      `INSERT INTO ${SCHEMA}.settings (key, value)
+       VALUES ('ntfy_enabled', 'true')
+       ON CONFLICT (key) DO NOTHING;`,
+    );
+    await client.query(`UPDATE ${SCHEMA}.meta SET version = $1;`, [this.to]);
+    return this.to;
+  }
+}
+
 const upgrades: Postgres.Upgrades = (version) => {
   if (version === undefined) {
     return new To0(version);
@@ -419,6 +442,9 @@ const upgrades: Postgres.Upgrades = (version) => {
     return new To2(version);
   }
   if (version === 2) {
+    return new To3(version);
+  }
+  if (version === 3) {
     return undefined;
   }
   throw new Error(`Unknown ${SCHEMA} version ${version}.`);
@@ -775,6 +801,8 @@ export class ContentDatabase {
   private readonly roundFirstSeen = new Map<string, number>();
   /** Analytics rows already written, so diffs log once. */
   private readonly loggedAnalytics = new Set<string>();
+  /** Cached ntfy toggle; refreshed on read after the TTL. */
+  private ntfyEnabledCache: { value: boolean; at: number } | undefined;
 
   private constructor(config: Config.Parsed, pg: Postgres.Postgres) {
     this.config = config;
@@ -1452,6 +1480,55 @@ export class ContentDatabase {
         );
       }),
     );
+    if (Ntfy.ntfyTopic() !== undefined) {
+      this.safely(
+        "ntfy notification",
+        this.ntfyEnabled().then((enabled) => {
+          if (enabled) {
+            Ntfy.notifyNewLobby(gameCode, lobbyName, createdBy);
+          }
+        }),
+      );
+    }
+  }
+
+  /** Whether ntfy new-game notifications are toggled on. */
+  public async ntfyEnabled(): Promise<boolean> {
+    const cache = this.ntfyEnabledCache;
+    if (cache !== undefined && Date.now() - cache.at < 15000) {
+      return cache.value;
+    }
+    const value = await this.pg.withClient(async (client) => {
+      const rows = await client.query(
+        `SELECT value FROM ${SCHEMA}.settings WHERE key = 'ntfy_enabled';`,
+      );
+      return rows.rows[0]?.["value"] !== "false";
+    });
+    this.ntfyEnabledCache = { value, at: Date.now() };
+    return value;
+  }
+
+  /** Flip the ntfy toggle; returns the new state. */
+  public async setNtfyEnabled(enabled: boolean): Promise<boolean> {
+    await this.pg.withClient(async (client) => {
+      await client.query(
+        `INSERT INTO ${SCHEMA}.settings (key, value, updated_at)
+         VALUES ('ntfy_enabled', $1, NOW())
+         ON CONFLICT (key) DO UPDATE
+           SET value = EXCLUDED.value, updated_at = NOW();`,
+        [enabled ? "true" : "false"],
+      );
+    });
+    this.ntfyEnabledCache = { value: enabled, at: Date.now() };
+    Logging.logger.info(
+      `ntfy new-game notifications ${enabled ? "enabled" : "disabled"} from admin page.`,
+    );
+    return enabled;
+  }
+
+  /** Whether a ntfy topic is configured (never exposes it). */
+  public ntfyConfigured(): boolean {
+    return Ntfy.ntfyTopic() !== undefined;
   }
 
   /**

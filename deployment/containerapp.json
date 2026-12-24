@@ -31,6 +31,12 @@
       "metadata": {
         "description": "MaxMind GeoLite2 license key (MD_MAXMIND_LICENSE_KEY). Pass at deploy time; never commit."
       }
+    },
+    "ntfyTopic": {
+      "type": "secureString",
+      "metadata": {
+        "description": "ntfy topic for new-game phone notifications (MD_NTFY_TOPIC). Pass at deploy time; never commit."
+      }
     }
   },
   "resources": [
@@ -88,11 +94,15 @@
             {
               "name": "maxmind-license-key",
               "value": "[parameters('maxmindLicenseKey')]"
+            },
+            {
+              "name": "ntfy-topic",
+              "value": "[parameters('ntfyTopic')]"
             }
           ]
         },
         "template": {
-          "revisionSuffix": "v0-7-0-5",
+          "revisionSuffix": "v0-7-0-6",
           "containers": [
             {
               "name": "server",
@@ -121,6 +131,10 @@
                 {
                   "name": "MD_MAXMIND_LICENSE_KEY",
                   "secretRef": "maxmind-license-key"
+                },
+                {
+                  "name": "MD_NTFY_TOPIC",
+                  "secretRef": "ntfy-topic"
                 }
               ]
             },

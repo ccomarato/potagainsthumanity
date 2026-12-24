@@ -60,6 +60,7 @@ export const router = (
   adminToken: string,
 ): express.Router => {
   const api = express.Router();
+  api.use(express.urlencoded({ extended: false }));
 
   // Scope auth to our own paths only: this router is mounted at
   // /api alongside the game routes, which must stay untouched.
@@ -512,15 +513,31 @@ export const router = (
        WHERE ended_at >= ${since} AND end_reason IS NOT NULL
        GROUP BY label ORDER BY count DESC;`,
     );
-    const houseRules = await q(
-      `SELECT rule AS label, COUNT(*)::int AS count
+    const houseRuleNames: Record<string, string> = {
+      winnersPick: "Head Hobo's Pick",
+      rando: "Retard in Boy's Room",
+      packingHeat: "Packing a Blackjack",
+      reboot: "The Crackdown",
+      czarChoices: "Chris Brown Rule",
+      neverHaveIEver: "Bushwick",
+      bushwickCustom: "Bushwick: Allow a custom response",
+      noHobo: "#NoHobo",
+      happyEnding: "Happy Ending",
+    };
+    const houseRules = (
+      await q(
+        `SELECT rule AS label, COUNT(*)::int AS count
        FROM ${SCHEMA}.game_log g,
             jsonb_array_elements_text(
               COALESCE(g.config -> 'houseRulesEnabled', '[]'::jsonb)
             ) AS rule
        WHERE g.started_at >= ${since}
        GROUP BY label ORDER BY count DESC, label;`,
-    );
+      )
+    ).map((row) => ({
+      ...row,
+      label: houseRuleNames[String(row["label"])] ?? row["label"],
+    }));
     const virtuals = await q(
       `SELECT v.name,
               (SELECT COUNT(*)::int FROM ${SCHEMA}.game_log g
@@ -655,6 +672,10 @@ export const router = (
       topChatters,
       bushwicks: bushwicks[0],
       topPlayers,
+      ntfy: {
+        configured: database.ntfyConfigured(),
+        enabled: await database.ntfyEnabled().catch(() => true),
+      },
     };
   };
 
@@ -662,6 +683,37 @@ export const router = (
     "/analytics/summary",
     handle(async (req) => analyticsSummary(daysOf(req))),
   );
+
+  // Runtime toggle for ntfy new-game notifications. Token auth
+  // is enforced by the router middleware above. Accepts a form
+  // POST from the admin page (redirects back) or JSON.
+  api.post("/analytics/ntfy-toggle", async (req, res) => {
+    try {
+      const body = (req.body ?? {}) as { enabled?: unknown };
+      const queryEnabled = req.query["enabled"];
+      const requested =
+        body.enabled !== undefined ? body.enabled : queryEnabled;
+      const enabled =
+        requested === undefined
+          ? !(await database.ntfyEnabled())
+          : requested === true || requested === "true" || requested === "1";
+      const state = await database.setNtfyEnabled(enabled);
+      const token =
+        typeof req.query["token"] === "string" ? req.query["token"] : undefined;
+      if (token !== undefined && req.get("content-type")?.includes("form")) {
+        res.redirect(
+          `/api/analytics?days=${daysOf(req)}&token=${encodeURIComponent(token)}`,
+        );
+        return;
+      }
+      res.json({ configured: database.ntfyConfigured(), enabled: state });
+    } catch (error) {
+      res
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json({ error: "InternalServerError" });
+      throw error;
+    }
+  });
 
   const escapeHtml = (value: unknown): string =>
     String(value ?? "")
@@ -721,6 +773,20 @@ export const router = (
           return `<a href="?days=${option}${token}">${option}d</a>`;
         })
         .join(" · ");
+      const ntfy = (summary["ntfy"] ?? {}) as {
+        configured?: boolean;
+        enabled?: boolean;
+      };
+      const pageToken =
+        typeof req.query["token"] === "string" ? req.query["token"] : "";
+      const ntfyControl = ntfy.configured
+        ? `<h2>New-game phone notifications (ntfy)</h2>
+<p>Status: <strong>${ntfy.enabled ? "ON" : "OFF"}</strong></p>
+<form method="post" action="/api/analytics/ntfy-toggle?days=${days}&token=${encodeURIComponent(pageToken)}">
+<input type="hidden" name="enabled" value="${ntfy.enabled ? "false" : "true"}">
+<button type="submit" style="background:#f5d90a;color:#290062;border:0;border-radius:0.6rem;padding:0.6rem 1.2rem;font-weight:700;font-size:1rem;cursor:pointer">Turn ${ntfy.enabled ? "OFF" : "ON"}</button>
+</form>`
+        : `<h2>New-game phone notifications (ntfy)</h2><p class="empty">Not configured (no topic set).</p>`;
       res
         .type("html")
         .send(
@@ -743,6 +809,7 @@ export const router = (
 </style></head><body>
 <h1>PoT Against Humanity — Analytics (last ${days} days)</h1>
 <p>${dayLinks}</p>
+${ntfyControl}
 ${facts("Traffic", summary["traffic"], [["views", "Page views"], ["visitor_days", "Visitor-days"], ["bot_views", "Bot views"]])}
 ${facts("Funnel", summary["funnel"], [["lobbies_created", "Lobbies created"], ["games_started", "Games started"], ["games_finished", "Games finished"], ["distinct_players", "Distinct players"]])}
 ${facts("Games", summary["gameShape"], [["games", "Games"], ["finished", "Finished"], ["avg_duration_seconds", "Avg seconds"], ["avg_rounds", "Avg rounds"], ["avg_players", "Avg players"]])}

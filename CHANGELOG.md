@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.0 — 2026-12-23
 
+- **Revision v0-7-0-6** (ntfy phone notification when a new game is created, with an on/off toggle on the analytics admin page — no redeploy needed to flip it; analytics house rules now show their current names; card wording: "I bought ____ on Facebook Marketplace.")
 - **Revision v0-7-0-5** (deploy passes secrets via env + parameters file instead of inline shell interpolation, which could mangle values containing spaces; MaxMind credentials trimmed and length-logged for diagnosis).
 - **Revision v0-7-0-4** (redeploy to pick up corrected MaxMind credentials so GeoLite2 geo lookups work).
 - **Revision v0-7-0-3** (server container halved to 0.25 vCPU / 0.5 GiB; a week of metrics showed the whole app peaking under 90 MB).
