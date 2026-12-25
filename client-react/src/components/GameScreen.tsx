@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildConfigurePatch, draftFromConfig } from "../config";
 import { useGameSocket, type ChatMessage } from "../useGameSocket";
@@ -939,8 +940,9 @@ function ChatPanel({
           </button>
         </div>
       </div>
-      {unread > 0 ? (
-        <button
+      {unread > 0
+        ? createPortal(
+            <button
           type="button"
           onClick={() =>
             sectionRef.current?.scrollIntoView({
@@ -950,9 +952,11 @@ function ChatPanel({
           }
           className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full bg-yellow-300 px-4 py-2 text-sm font-black text-purple-950 shadow-xl hover:bg-yellow-200"
         >
-          💬 {unread} new {unread === 1 ? "message" : "messages"} ↓
-        </button>
-      ) : null}
+              💬 {unread} new {unread === 1 ? "message" : "messages"} ↓
+            </button>,
+            document.body,
+          )
+        : null}
     </section>
   );
 }
