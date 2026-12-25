@@ -6,9 +6,13 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
-## v0.7.3 — 2026-12-24
+## v0.7.4 — 2026-12-25
 
 - **UX improvement:** submitted status slimmed to one line, Bushwicked cards moved beneath the chat, and a floating pill shows unread chat messages when chat is off-screen.
+- **Card fix:** “Paramus, NJ” now reads “Paramus, New Jersey.”
+
+## v0.7.3 — 2026-12-24
+
 - **UX improvement:** when judging starts and you are not the Head Hobo, auto-scroll lands in the same place as at the start of a round.
 - **Virtual player fix:** situation lines now surface far more often instead of drowning in general lines.
 - **Virtual player fix:** no virtual player speaks twice in a row; whoever spoke last sits out until another player speaks or the game ends. Creamy Goo added to predefined game names, Goo to the noun pool.
