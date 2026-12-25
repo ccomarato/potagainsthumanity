@@ -303,6 +303,7 @@ export const nouns: string[] = [
   "Glansies",
   "Gobblers",
   "Goblins",
+  "Goo",
   "Gooseberries",
   "Grammys",
   "Grandmas",
@@ -506,5 +507,6 @@ export const predefinedNames: string[] = [
   "Caribbean Drag Queens",
   "Cold Cocoa",
   "Indiana Beef Daddies",
+  "Creamy Goo",
 ];
 

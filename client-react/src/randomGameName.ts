@@ -295,6 +295,7 @@ const NOUNS = [
   "Glansies",
   "Gobblers",
   "Goblins",
+  "Goo",
   "Gooseberries",
   "Grammys",
   "Grandmas",
@@ -503,6 +504,7 @@ const PREDEFINED_NAMES = [
   "Caribbean Drag Queens",
   "Cold Cocoa",
   "Indiana Beef Daddies",
+  "Creamy Goo",
 ] as const;
 
 /** A ridiculous default name for a newly created game. */

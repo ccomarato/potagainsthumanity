@@ -126,6 +126,16 @@ export const ambientTimeouts = (lobby: Lobby.Lobby): Timeout.After[] => {
 /** Speaker weight follows the same chat-rate tiers as reactions. */
 const ambientWeight = (name: string): number => TrashTalk.talkRate(name);
 
+/**
+ * No virtual player speaks twice in a row: whoever spoke last in
+ * chat sits out until some other player (live or virtual) speaks,
+ * or the game ends.
+ */
+const spokeLast = (lobby: Lobby.Lobby, user: string): boolean => {
+  const chat = lobby.chat ?? [];
+  return chat.length > 0 && chat[chat.length - 1]?.user === user;
+};
+
 const handleAmbient = (
   chain: number,
   lobby: Lobby.Lobby,
@@ -154,7 +164,7 @@ const handleAmbient = (
   );
   // Weighted pick, retrying other virtuals if the first pick has
   // no fresh general lines left (retired lines stay retired).
-  const candidates = [...joined];
+  const candidates = joined.filter((id) => !spokeLast(lobby, id));
   while (candidates.length > 0) {
     const weights = candidates.map((id) =>
       ambientWeight(lobby.users[id]?.name ?? ""),
@@ -645,7 +655,8 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, gameCode, lobby)
       speaker.presence !== "Joined" ||
       !humanConnected ||
       (timeout.sayOnlyInGame === true &&
-        (lobby.game === undefined || lobby.game.winner !== undefined))
+        (lobby.game === undefined || lobby.game.winner !== undefined)) ||
+      spokeLast(lobby, timeout.user)
     ) {
       return {};
     }

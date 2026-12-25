@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.3 — 2026-12-24
 
+- **Virtual player fix:** no virtual player speaks twice in a row; whoever spoke last sits out until another player speaks or the game ends. Creamy Goo added to predefined game names, Goo to the noun pool.
 - **End game fix:** ending a not-yet-started game closes the lobby and goes home; analytics page lists active games with join links and codes.
 - **UX improvement:** tighter header, score target merged under the game name, slimmer player strip, hidden strip scrollbar.
 - **UX improvement:** during a game, the code and header buttons (Copy invite link, Sound, Game settings, Mark me away, Spectate, Leave game, End game) hide behind a ⚙ cog in the upper right; tap to show, tap to hide. Settings renamed to Game settings.
