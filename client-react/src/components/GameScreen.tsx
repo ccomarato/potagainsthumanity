@@ -1266,6 +1266,37 @@ function SyncView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round?.id]);
 
+  // Instagram-style haptic tick: while you scroll by hand, a
+  // tiny buzz as the round header passes the exact spot the
+  // round auto-scroll lands on (header top at viewport top).
+  useEffect(() => {
+    let lastTop: number | null = null;
+    let lastTouch = 0;
+    const onTouch = () => {
+      lastTouch = Date.now();
+    };
+    const onScroll = () => {
+      const el = roundHeaderRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      const crossed =
+        lastTop !== null &&
+        ((lastTop > 0 && top <= 0) || (lastTop < 0 && top >= 0));
+      if (crossed && Date.now() - lastTouch < 1500) {
+        navigator.vibrate?.(15);
+      }
+      lastTop = top;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("wheel", onTouch, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("wheel", onTouch);
+    };
+  }, []);
+
   useEffect(() => {
     if (game && !game.winner) setStartPending(false);
   }, [game]);

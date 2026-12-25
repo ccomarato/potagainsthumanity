@@ -471,15 +471,16 @@ export function useGameSocket(
             ? messages
             : [...messages, incoming].slice(-100),
         );
-        // Someone @-mentioned you: buzz and banner it. No sound
-        // effect yet - Christopher has not picked one.
-        if (
-          myUid &&
-          incoming.user !== myUid &&
-          incoming.mentions.some((mention) => mention.user === myUid)
-        ) {
-          navigator.vibrate?.([200, 100, 200]);
-          setMentionAlert(incoming);
+        // A little haptic tap for someone else's chat message;
+        // an @-mention gets the bigger double buzz and banner.
+        // No sound effect yet - Christopher has not picked one.
+        if (myUid && incoming.user !== myUid) {
+          if (incoming.mentions.some((mention) => mention.user === myUid)) {
+            navigator.vibrate?.([200, 100, 200]);
+            setMentionAlert(incoming);
+          } else {
+            navigator.vibrate?.(30);
+          }
         }
         return;
       }

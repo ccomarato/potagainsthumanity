@@ -775,14 +775,19 @@ export const line = (
   const fresh = (lines: readonly string[]): string[] =>
     used === undefined ? [...lines] : lines.filter((l) => !used.has(l));
   const own = players[name];
-  const ownLines = fresh([
-    ...(own?.general ?? []),
-    // For "general" the slot above already is the whole pool;
-    // adding own[situation] again would double-weight every line.
-    ...((own !== undefined && situation !== "general" && situation in own
-      ? own[situation as keyof PlayerLines] ?? []
-      : []) as string[]),
-  ]);
+  const generalLines = fresh(own?.general ?? []);
+  const situationLines =
+    own !== undefined && situation !== "general" && situation in own
+      ? fresh((own[situation as keyof PlayerLines] ?? []) as string[])
+      : [];
+  // Situation lines are the good stuff (Paul's pistol line only
+  // fits a round win), so they must not drown in the general
+  // pool: when both exist, pick a situation line 75% of the time.
+  const ownLines =
+    situationLines.length > 0 &&
+    (generalLines.length === 0 || chance(0.75))
+      ? situationLines
+      : [...generalLines, ...situationLines];
   // Developed virtuals (everyone above the bottom tier) never
   // pull from the common list: custom lines or silence.
   const developed = (talkRates[name] ?? 1) > 0.5;
