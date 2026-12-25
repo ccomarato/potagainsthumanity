@@ -1266,6 +1266,22 @@ function SyncView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round?.id]);
 
+  // When judging starts and you're not the Head Hobo, land in
+  // the same place as at the start of the round.
+  useEffect(() => {
+    if (round?.stage !== "Judging" || isCzar) return;
+    const messaging =
+      document.activeElement?.getAttribute("aria-label") ===
+      "Message everyone";
+    if (!messaging) {
+      roundHeaderRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [round?.id, round?.stage]);
+
   // Instagram-style haptic tick: while you scroll by hand, a
   // tiny buzz as the round header passes the exact spot the
   // round auto-scroll lands on (header top at viewport top).

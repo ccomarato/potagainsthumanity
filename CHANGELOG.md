@@ -8,6 +8,7 @@ under a version heading when that version is tagged.
 
 ## v0.7.3 — 2026-12-24
 
+- **UX improvement:** when judging starts and you are not the Head Hobo, auto-scroll lands in the same place as at the start of a round.
 - **Haptics (Android):** a short tap when someone else chats, and an Instagram-style tick when hand-scrolling past the round auto-scroll spot. Virtual situation lines now surface far more often instead of drowning in general lines.
 - **Virtual player fix:** no virtual player speaks twice in a row; whoever spoke last sits out until another player speaks or the game ends. Creamy Goo added to predefined game names, Goo to the noun pool.
 - **End game fix:** ending a not-yet-started game closes the lobby and goes home; analytics page lists active games with join links and codes.
