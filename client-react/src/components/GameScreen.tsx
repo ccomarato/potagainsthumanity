@@ -607,6 +607,10 @@ export function GameScreen({
         />
       ) : null}
 
+      {sync ? (
+        <ChatPanel messages={chatMessages} myUid={myUid} users={sync.state.users} send={send} />
+      ) : null}
+
         {(sync?.discards?.length ?? 0) > 0 && !sync?.state.game?.winner ? (
           <details
             className="group scroll-mt-4 rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200"
@@ -643,9 +647,6 @@ export function GameScreen({
           </details>
         ) : null}
 
-      {sync ? (
-        <ChatPanel messages={chatMessages} myUid={myUid} users={sync.state.users} send={send} />
-      ) : null}
 
         {(sync?.state.game?.history ?? []).length > 0 ? (
           <details className="group rounded-2xl bg-purple-950/60 p-4 text-sm text-purple-200">
@@ -716,6 +717,34 @@ function ChatPanel({
   const [picked, setPicked] = useState<{ user: string; name: string }[]>([]);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [chatVisible, setChatVisible] = useState(true);
+  const [unread, setUnread] = useState(0);
+  const seenCount = useRef(0);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setChatVisible(Boolean(entry?.isIntersecting)),
+      { threshold: 0.15 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (chatVisible) {
+      seenCount.current = messages.length;
+      setUnread(0);
+    } else {
+      setUnread(
+        messages
+          .slice(seenCount.current)
+          .filter((message) => message.user !== myUid).length,
+      );
+    }
+  }, [messages, chatVisible, myUid]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -794,6 +823,7 @@ function ChatPanel({
 
   return (
     <section
+      ref={sectionRef}
       id="game-chat"
       aria-label="Game chat"
       className="rounded-2xl bg-[#1f0d4d]/85 p-4 shadow-lg backdrop-blur"
@@ -909,6 +939,20 @@ function ChatPanel({
           </button>
         </div>
       </div>
+      {unread > 0 ? (
+        <button
+          type="button"
+          onClick={() =>
+            sectionRef.current?.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            })
+          }
+          className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full bg-yellow-300 px-4 py-2 text-sm font-black text-purple-950 shadow-xl hover:bg-yellow-200"
+        >
+          💬 {unread} new {unread === 1 ? "message" : "messages"} ↓
+        </button>
+      ) : null}
     </section>
   );
 }
@@ -1281,37 +1325,6 @@ function SyncView({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round?.id, round?.stage]);
-
-  // Instagram-style haptic tick: while you scroll by hand, a
-  // tiny buzz as the round header passes the exact spot the
-  // round auto-scroll lands on (header top at viewport top).
-  useEffect(() => {
-    let lastTop: number | null = null;
-    let lastTouch = 0;
-    const onTouch = () => {
-      lastTouch = Date.now();
-    };
-    const onScroll = () => {
-      const el = roundHeaderRef.current;
-      if (!el) return;
-      const top = el.getBoundingClientRect().top;
-      const crossed =
-        lastTop !== null &&
-        ((lastTop > 0 && top <= 0) || (lastTop < 0 && top >= 0));
-      if (crossed && Date.now() - lastTouch < 1500) {
-        navigator.vibrate?.(15);
-      }
-      lastTop = top;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("touchmove", onTouch, { passive: true });
-    window.addEventListener("wheel", onTouch, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("touchmove", onTouch);
-      window.removeEventListener("wheel", onTouch);
-    };
-  }, []);
 
   useEffect(() => {
     if (game && !game.winner) setStartPending(false);
@@ -2020,10 +2033,10 @@ function SyncView({
           ) : null}
 
           {round.stage === "Playing" ? (
-            <div className="rounded-2xl bg-[#1f0d4d]/85 p-3 shadow-lg backdrop-blur">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
+            <div className="rounded-2xl bg-[#1f0d4d]/85 px-3 py-2 shadow-lg backdrop-blur">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
                 <p className="text-sm font-black text-white">
-                  {round.played.length} of {round.players.length} submitted
+                  {round.played.length}/{round.players.length} in
                 </p>
                 <p className="text-xs font-bold text-purple-300">
                   {round.players.map((id, index) => (
@@ -2042,7 +2055,7 @@ function SyncView({
                 <button
                   type="button"
                   onClick={takeBack}
-                  className="w-full rounded-xl bg-yellow-300 px-4 py-3 font-black text-purple-950 hover:bg-yellow-200"
+                  className="mt-2 w-full rounded-xl bg-yellow-300 px-4 py-3 font-black text-purple-950 hover:bg-yellow-200"
                 >
                   Take back my play
                 </button>
