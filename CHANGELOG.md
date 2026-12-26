@@ -6,7 +6,10 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
-## v0.7.4 — 2026-12-25
+## v0.7.4 — 2026-12-26
+
+- **New virtual player: Ozzy** — joins with “Let the madness begin!” and arrives developed, with 38 lines across general, win/lose round, and win/lose game.
+- **Virtual player tiers by line count:** Pope Leo XIV alone at deity tier (1.25x); developed players with 30+ lines at 1.0x; developing players with 10–29 lines at 0.75x; undeveloped players under 10 lines at 0.5x, and only they may pull from the common pool.
 
 - **UX improvement:** submitted status slimmed to one line, Bushwicked cards moved beneath the chat, and a floating pill shows unread chat messages when chat is off-screen.
 - **Card fix:** “Paramus, NJ” now reads “Paramus, New Jersey.”

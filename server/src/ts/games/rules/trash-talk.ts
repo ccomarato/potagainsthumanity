@@ -3,10 +3,12 @@
  * play. Each virtual player has one entry in `players` below
  * with their own lines: `general` lines that fit any moment,
  * plus lines for winning and losing a round or the game.
- * Empty arrays are slots to build out over time. Developed
- * virtual players (top and mid tier) only ever say their own
- * lines, or nothing. Only the bottom tier draws from the
- * shared pools. Any line said in a game, own or shared, is
+ * Empty arrays are slots to build out over time. Tiers follow
+ * line count (see talkRates): deity (Pope, 1.25x), top/developed
+ * (30+ lines, 1.0x), mid/developing (10-29 lines, 0.75x), and
+ * bottom/undeveloped (under 10 lines, 0.5x). Only the bottom
+ * tier draws from the shared pools; everyone else says only
+ * their own lines, or nothing. Any line said in a game, own or shared, is
  * retired for the rest of that game. Every
  * line ends with a period, exclamation point, or question
  * mark, as suitable.
@@ -617,6 +619,56 @@ const players: { [name: string]: PlayerLines } = {
       "The guy has just killed Nikki Sixx from Mötley Crüe.",
     ],
   },
+  Ozzy: {
+    general: [
+      "How the fuck do you feed a tree? Where do you put a ham sandwich by the tree?",
+      "The thing about life is that by the time you’re older and you begin to understand, you die!",
+      "It’s like Doctor fucking Dolittle’s house here.",
+      "I would never piss on a piece of stone at the fucking Alamo at nine o’clock in the morning dressed in a woman’s evening dress sober.",
+      "It took a lot of water to down just that fucking bat’s head, let me tell you. It’s still stuck in my fucking throat, after all these years.",
+      "You know, I can’t remember the fucking Nineties. I remember Waco and the Oklahoma bombing — but I can’t remember the Nineties.",
+      "Fish like cheese… Sometimes. Some fish like cheese.",
+      "Now who would put a fucking balloon in the trash can?! A fucking balloon!",
+      "Drummers are weird people. Anyone that wants to sit behind a drum kit and beat fucking skins is a loony. It’s a weird kind of person. It takes a special kind of person.",
+      "All you have to do is say ‘Fuck off’ when the vagina doctor calls.",
+      "I took 10 tabs of acid then went for a walk in a field. I ended up standing there talking to this horse for about an hour. In the end the horse turned round and told me to fuck off. That was it for me.",
+      "Now me, kill fifteen puppies? I love puppies. I’ve got eighteen of the fucking things at home. I’ve killed a few cows in my time, mind you. And the chickens. I shot the chickens in my house that night.",
+      "When the music went on, the pigs all took a massive shit at the same time… Sixty pigs shitting! I had a pair of brand-new suede boots on, and I never wore them again. I couldn’t get the fucking smell of pig shit out of them.",
+      "Here, Sharon, wear this fucking chandelier!",
+      "Have you tried that vegan stuff? It’s like eating shit. It’s got no fucking taste. The bacon comes and it’s fucking square with pink bits in it. It looked like alien foreskins.",
+    ],
+    winRound: [
+      "If you have a fucking dream, don’t stop believing in it.",
+      "Here, Sharon, wear this fucking chandelier!",
+      "International rock star. Fucking gravy maker extraordinaire.",
+    ],
+    loseRound: [
+      "Bubbles?! Oh, c’mon, Sharon! 🫧",
+      "Of all the things I’ve lost, I miss my mind the most.",
+      "This will end in tears.",
+      "By all accounts, I should have been dead fucking 40 years ago.",
+      "I’m not picking up dog shit. I’m a rock star.",
+      "I think I should get a dog suit, they’re treated better than me.",
+      "Oi! Get away from my fucking burrito, you little bastard!",
+      "Have you tried that vegan stuff? It’s like eating shit. It’s got no fucking taste. The bacon comes and it’s fucking square with pink bits in it. It looked like alien foreskins.",
+      "I don’t want anything to do with bats. I am sick to death of these fucking bats! It’s all my fucking career is about, a fucking bat.",
+      "I sat there with eight tons of fucking testicles and guts on me.",
+    ],
+    winGame: [
+      "If you have a fucking dream, don’t stop believing in it.",
+      "I love you all; I love you more than life itself, but you’re all fucking mad!",
+      "International rock star. Fucking gravy maker extraordinaire.",
+      "Fucking love you guys. Well, here we are. You know what? I can’t believe I’m here myself. Let me get the thank yous out of the way, because I’m not going to bore you with a long, drawn-out fucking monologue.",
+      "I don’t know what to say, man, I’ve been laid up for like six years. You have no idea how I feel — thank you from the bottom of my heart. You’re all … special. Let’s go crazy, come on.",
+      "People say to me, if you could do it all again, knowing what you know now, would you change anything? I’m like, fuck no. If I’d been clean and sober, I wouldn’t be Ozzy. If I’d done normal, sensible things, I wouldn’t be Ozzy.",
+      "Unfortunately, we’ve come to our final song — ever. … Thank you from the bottom of my heart. I love you. We love you.",
+    ],
+    loseGame: [
+      "Bubbles?! Oh, c’mon, Sharon! 🫧",
+      "Of all the things I’ve lost, I miss my mind the most.",
+      "Next thing you know you’re scraping yourself off the garage floor three days later. It’s like having a haunted fucking head.",
+    ],
+  },
 };
 
 const roundStart = [
@@ -913,37 +965,48 @@ export const reactionFor = (
 
 /**
  * How chatty each virtual player is, as a multiplier on the base
- * probability of speaking. The least developed virtual players (one
- * or two lines of their own) talk least, so their few lines and the
- * shared pools do not wear out; the mid-tier talks a little less
- * than default. Everyone else is at the 1.0 default except Pope
- * Leo XIV, who is a little chattier - he has all of scripture and
- * two hundred pope facts to get through.
+ * probability of speaking. Tiers are set by line count
+ * (Christopher, 2026-12-26):
+ * - Deity tier, 1.25x: Pope Leo XIV alone - he has all of
+ *   scripture and two hundred pope facts to get through.
+ * - Top tier, 1.0x: developed players with 30+ lines.
+ * - Mid tier, 0.75x: developing players with 10-29 lines.
+ * - Bottom tier, 0.5x: undeveloped players with under 10 lines.
+ *   They are the only ones who may pull from the common pools;
+ *   everyone else says only their own lines, or nothing.
+ * Re-tier a player when their line count crosses a boundary.
  */
 const talkRates: { [name: string]: number } = {
-  // Bottom of the roster: 0.5x.
-  "Retard In Boy’s Room": 0.5,
-  "Mr. Rake Da Leaves": 0.5,
-  "Diminutive Andrew": 0.5,
-  // Mid-tier: 0.75x.
+  // Deity tier: 1.25x, reserved for the Pope.
+  "Pope Leo XIV": 1.25,
+  // Top tier (30+ lines, developed): 1.0x.
+  "Dave Mustaine": 1.0,
+  "Paul Stanley": 1.0,
+  Ozzy: 1.0,
+  "Herb Bread": 1.0,
+  "Gene Simmons": 1.0,
+  // Mid tier (10-29 lines, developing): 0.75x.
+  "Nikki Sixx": 0.75,
+  "Verdine White": 0.75,
+  "Tito Blackwell": 0.75,
   "Paul Anka": 0.75,
-  "Jack Noseworthy": 0.75,
-  "Dickie Poncho": 0.75,
-  Gerardo: 0.75,
-  "Barry White": 0.75,
-  "The Big Thropper": 0.75,
-  Tooj: 0.75,
-  "Nicardo Joñez": 0.75,
-  "Bruce Kulick": 0.75,
-  "George Michael": 0.75,
-  "Lou Rawls": 0.75,
-  "Tom Jones": 0.75,
   Pitbull: 0.75,
   "Josh Todd": 0.75,
-  "Tito Blackwell": 0.75,
-  "Nikki Sixx": 0.75,
-  // The rest are at the 1.0 default, except the Pope.
-  "Pope Leo XIV": 1.25,
+  "Jack Noseworthy": 0.75,
+  // Bottom tier (under 10 lines, undeveloped): 0.5x.
+  "Tom Jones": 0.5,
+  Gerardo: 0.5,
+  "Barry White": 0.5,
+  "Dickie Poncho": 0.5,
+  "Lou Rawls": 0.5,
+  "George Michael": 0.5,
+  "Mr. Rake Da Leaves": 0.5,
+  Tooj: 0.5,
+  "Nicardo Joñez": 0.5,
+  "Bruce Kulick": 0.5,
+  "Retard In Boy’s Room": 0.5,
+  "The Big Thropper": 0.5,
+  "Diminutive Andrew": 0.5,
 };
 
 /** A virtual player's chat-rate multiplier (1.0 unless tiered). */

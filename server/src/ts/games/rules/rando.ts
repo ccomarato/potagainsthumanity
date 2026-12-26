@@ -23,6 +23,7 @@ export const aiName = "Retard In Boy’s Room";
 export const joinGreetings: { [name: string]: string } = {
   "Pope Leo XIV": "Time for Pope Stuff! \u{1F64C}\u{1F3FC}",
   "Paul Stanley": "WOO! HOW YA DOIN’, PEOPLE!",
+  Ozzy: "Let the madness begin!",
 };
 
 export const aiNames = new Set([
@@ -50,6 +51,7 @@ export const aiNames = new Set([
   "Gene Simmons",
   "Bruce Kulick",
   "Nikki Sixx",
+  "Ozzy",
 ]);
 
 /**

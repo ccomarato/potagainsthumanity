@@ -93,6 +93,7 @@ const tastes: { [name: string]: Partial<{ [theme in Theme]: number }> } = {
   "Gene Simmons": { money: 1.0, showmanship: 0.6, filth: 0.4 },
   "Bruce Kulick": { music: 0.8 },
   "Nikki Sixx": { filth: 0.9, aggression: 0.6, music: 0.5 },
+  Ozzy: { filth: 0.9, aggression: 0.7, music: 0.6 },
   "Lou Rawls": { romance: 1.0, music: 0.5 },
   "Barry White": { romance: 1.0, filth: 0.4 },
   "Tom Jones": { romance: 0.7, showmanship: 0.7 },

@@ -50,6 +50,7 @@ const VIRTUAL_PLAYER_NAMES = [
   "Mr. Rake Da Leaves",
   "Nicardo Joñez",
   "Nikki Sixx",
+  "Ozzy",
   "Paul Anka",
   "Paul Stanley",
   "Pitbull",
