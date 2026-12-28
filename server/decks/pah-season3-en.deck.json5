@@ -27,7 +27,7 @@
       ["Why was Santa asked to leave the mall? ", {transform: "Capitalize"}, "."],
     ],
     [
-      ["I just binge-watched the new show, ", {text: "This is ", style: "Em"}, {transform: "Capitalize"}, "."],
+      ["I just binge-watched the new show, ", {text: "This is ", style: "Em"}, {transform: "TitleCase", style: "Em"}, "."],
     ],
     [
       ["I can't imagine life without ", {}, "."],
@@ -225,7 +225,7 @@
       ["Based solely on the noises I hear, my neighbors must be really into ", {}, "."],
     ],
     [
-      ["There's no porn in space, so astronauts have to masturbate to old copies of \"", {}, "\" magazine."],
+      ["There's no porn in space, so astronauts have to masturbate to old copies of \"", {transform: "TitleCase"}, "\" magazine."],
     ],
     [
       ["I tried out for Miss America but they said ", {}, " isn't really a talent."],
@@ -243,7 +243,7 @@
       ["The world is divided on whether ", {}, " is a good thing or a great thing."],
     ],
     [
-      ["Next on ESPN2, the World Series of ", {}, "."],
+      ["Next on ESPN2, the World Series of ", {transform: "TitleCase"}, "."],
     ],
     [
       ["New translations of ancient Egyptian texts prove the existence of ", {}, "."],
@@ -306,7 +306,7 @@
       ["Gender inequality can be ended with ", {}, "."],
     ],
     [
-      ["Big surprise that they kept \"", {transform: "Capitalize"}, "-Man\" out of the Marvel movies."],
+      ["Big surprise that they kept \"", {transform: "TitleCase"}, "-Man\" out of the Marvel movies."],
     ],
     [
       ["And on the seventh day God made ", {}, "."],
@@ -444,7 +444,7 @@
       ["X-rays revealed that the mass doctors found in my lung was actually ", {}, "."],
     ],
     [
-      ["When Pharaoh remained unmoved, Moses called down a Plague of ", {}, "."],
+      ["When Pharaoh remained unmoved, Moses called down a Plague of ", {transform: "TitleCase"}, "."],
     ],
     [
       ["The hardest part of deleting Facebook for a month was giving up ", {}, "."],
@@ -486,7 +486,7 @@
       ["I try to stay healthy, but sometimes I just gotta have ", {}, "."],
     ],
     [
-      ["With a madman taking over the city, only ", {}, "-Man can save us now."],
+      ["With a madman taking over the city, only ", {transform: "TitleCase"}, "-Man can save us now."],
     ],
     [
       ["Keep your eye out for bear droppings and any signs of ", {}, ". If you see either, you're in big trouble."],
@@ -546,10 +546,10 @@
       ["Next year, our school district will incorporate ", {}, " into the curriculum, so I'm definitely switching to homeschool."],
     ],
     [
-      ["There's a new dance craze sweeping the nation. It's called \"The ", {}, ".\""],
+      ["There's a new dance craze sweeping the nation. It's called \"The ", {transform: "TitleCase"}, ".\""],
     ],
     [
-      ["When I am President of the United States, I will create the Department of ", {}, "."],
+      ["When I am President of the United States, I will create the Department of ", {transform: "TitleCase"}, "."],
     ],
     [
       ["The boys should be in bed by 9. And please, no TV and no ", {}, "."],
@@ -561,7 +561,7 @@
       ["You should have been at this concert, everyone was ", {}, " until the cops came and shut it down."],
     ],
     [
-      ["The theme of this year's Gay Pride parade will be ", {}, "."],
+      ["The theme of this year's Gay Pride parade will be ", {transform: "TitleCase"}, "."],
     ],
     [
       ["You can't control ", {}, "."],

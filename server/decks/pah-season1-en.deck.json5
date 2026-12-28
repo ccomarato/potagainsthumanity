@@ -108,7 +108,7 @@
       ["We broke up over ", {}, ". Can you blame me?"],
     ],
     [
-      ["New York's hottest club is ", {}, "."],
+      ["New York's hottest club is ", {transform: "TitleCase"}, "."],
     ],
     [
       ["That sudden chill you feel? That's not the weather. That's ", {}, "."],
@@ -222,7 +222,7 @@
       ["Don't google \"", {}, "\" unless you want to end up on an FBI watch list."],
     ],
     [
-      ["The new iPhone is rumored to come with a new hookup app called ", {}, "."],
+      ["The new iPhone is rumored to come with a new hookup app called ", {transform: "TitleCase"}, "."],
     ],
     [
       ["You don't have to go out of your way looking for adventure, you can find ", {}, " right in your own backyard!"],
@@ -381,7 +381,7 @@
       ["What are my parents hiding from me? ", {transform: "Capitalize"}, "."],
     ],
     [
-      ["If I had a holiday named after me it would be: ", {transform: "Capitalize"}, " Day."],
+      ["If I had a holiday named after me it would be: ", {transform: "TitleCase"}, " Day."],
     ],
     [
       ["You must come stay at my villa! It's got everything: a hot tub, a live-in chef, ", {}, "!"],
@@ -411,7 +411,7 @@
       ["What will they find when they dig up my body in 100 years? ", {transform: "Capitalize"}, "."],
     ],
     [
-      ["After the break, we'll talk about a frightening new trend among teens called ", {}, "."],
+      ["After the break, we'll talk about a frightening new trend among teens called ", {transform: "TitleCase"}, "."],
     ],
     [
       ["On your deathbed, hopefully you remember a long life, full of ", {}, "."],
@@ -447,7 +447,7 @@
       ["Whenever I think of ", {}, ", my blood pressure spikes."],
     ],
     [
-      ["This season at Steppenwolf, Samuel Beckett’s classic existential play, ", {text: "Waiting for ", style: "Em"}, {transform: "Capitalize", style: "Em"}, "."],
+      ["This season at Steppenwolf, Samuel Beckett’s classic existential play, ", {text: "Waiting for ", style: "Em"}, {transform: "TitleCase", style: "Em"}, "."],
     ],
     [
       ["After four platinum albums and three Grammys, it’s time to get back to my roots, to what inspired me to make music in the first place: ", {}, "."],
@@ -471,7 +471,7 @@
       ["If ", {}, " makes you happy, then why the hell are you so sad?"],
     ],
     [
-      ["My high school sports stadium is known as the Home of the Fighting ", {}, "."],
+      ["My high school sports stadium is known as the Home of the Fighting ", {transform: "TitleCase"}, "."],
     ],
     [
       ["While the United States raced the Soviet Union to the moon, the Mexican government funneled millions of pesos into research on ", {}, "."],
@@ -588,7 +588,7 @@
       ["How did I lose my eye? Well, let's just say that ", {}, " was involved."],
     ],
     [
-      ["Coming to Broadway this season, ", {transform: "Capitalize"}, {text: ": The Musical", style: "Em"}, "."],
+      ["Coming to Broadway this season, ", {transform: "TitleCase", style: "Em"}, {text: ": The Musical", style: "Em"}, "."],
     ],
     [
       ["After I die, I want to be remembered for ", {}, "."],

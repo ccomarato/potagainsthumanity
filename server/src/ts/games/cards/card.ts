@@ -61,7 +61,7 @@ export interface Slot {
   /**
    * Defines a transformation over the content the slot is filled with.
    */
-  transform?: "UpperCase" | "Capitalize";
+  transform?: "UpperCase" | "Capitalize" | "TitleCase";
   style?: Style;
 }
 

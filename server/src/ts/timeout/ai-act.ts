@@ -592,6 +592,7 @@ const withReaction = (
     .filter(
       ({ trigger, candidates }) =>
         candidates.length > 0 &&
+        (!trigger.requiresSpeakerLine || spokenText !== "") &&
         (trigger.chance === undefined || Math.random() < trigger.chance),
     );
   if (options.length === 0) {

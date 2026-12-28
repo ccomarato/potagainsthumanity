@@ -15,6 +15,7 @@ import type {
   CallPart,
   PublicGame,
   ResponseCard,
+  Slot,
   Sync,
   UserId,
 } from "../types";
@@ -83,17 +84,17 @@ const HOUSE_RULE_NAMES: { [key: string]: string } = {
 };
 const HOUSE_RULE_ORDER = Object.keys(HOUSE_RULE_NAMES);
 
-/** The transform on each slot of a call, in slot order. */
-function slotTransforms(call: CallCard): ("UpperCase" | "Capitalize" | undefined)[] {
-  const transforms: ("UpperCase" | "Capitalize" | undefined)[] = [];
+/** The slots of a call, in slot order. */
+function callSlots(call: CallCard): Slot[] {
+  const slots: Slot[] = [];
   for (const line of call.parts) {
     for (const part of line) {
       if (typeof part === "object" && !("text" in part)) {
-        transforms.push(part.transform);
+        slots.push(part);
       }
     }
   }
-  return transforms;
+  return slots;
 }
 
 /** The plain text of a response card, with styling stripped. */
@@ -119,28 +120,72 @@ function renderCardText(text: ResponseCard["text"]) {
   );
 }
 
-/** Apply a slot's transform to the response played into it. */
-function applySlotTransform(
+/** Minor words that stay lowercase in a title (unless first/last). */
+const TITLE_MINOR = new Set([
+  "a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet",
+  "at", "by", "in", "into", "of", "off", "on", "onto", "per", "to",
+  "up", "via", "with", "as",
+]);
+
+/** Title-case: capitalize main words, minor words stay lowercase. */
+function titleCase(text: string): string {
+  const words = text.split(/(\s+)/);
+  const wordIndices = words
+    .map((w, i) => (/\S/.test(w) ? i : -1))
+    .filter((i) => i >= 0);
+  return words
+    .map((word, i) => {
+      if (!/\S/.test(word)) return word;
+      const bare = word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+      const isEdge = i === wordIndices[0] || i === wordIndices[wordIndices.length - 1];
+      if (!isEdge && TITLE_MINOR.has(bare.toLowerCase())) {
+        return word.toLowerCase();
+      }
+      return word.replace(/\p{L}/u, (c) => c.toUpperCase());
+    })
+    .join("");
+}
+
+/** Apply a slot's transform and style to the response played into it. */
+function applySlot(
   text: ResponseCard["text"],
-  transform: "UpperCase" | "Capitalize" | undefined,
+  slot: Slot | undefined,
 ): ResponseCard["text"] {
-  if (transform === undefined) return text;
+  if (slot === undefined || (slot.transform === undefined && slot.style === undefined)) {
+    return text;
+  }
   const segments = typeof text === "string" ? [text] : text;
-  if (transform === "UpperCase") {
+  const styled = (segment: string | { text: string; style?: "Em" | "Strong" }, value: string) =>
+    slot.style !== undefined
+      ? { text: value, style: slot.style }
+      : typeof segment === "string"
+        ? value
+        : { ...segment, text: value };
+  if (slot.transform === "UpperCase") {
     return segments.map((segment) =>
-      typeof segment === "string" ? segment.toUpperCase() : { ...segment, text: segment.text.toUpperCase() },
+      styled(segment, (typeof segment === "string" ? segment : segment.text).toUpperCase()),
     );
   }
-  // Capitalize: uppercase the first character of the first segment.
-  let done = false;
-  return segments.map((segment) => {
-    if (done) return segment;
-    const value = typeof segment === "string" ? segment : segment.text;
-    if (value.length === 0) return segment;
-    done = true;
-    const capitalized = value.charAt(0).toUpperCase() + value.slice(1);
-    return typeof segment === "string" ? capitalized : { ...segment, text: capitalized };
-  });
+  if (slot.transform === "TitleCase") {
+    // Title-case across the whole response, then re-segment.
+    const whole = titleCase(
+      segments.map((s) => (typeof s === "string" ? s : s.text)).join(""),
+    );
+    return slot.style !== undefined ? [{ text: whole, style: slot.style }] : whole;
+  }
+  if (slot.transform === "Capitalize") {
+    // Uppercase the first character of the first segment.
+    let done = false;
+    return segments.map((segment) => {
+      const value = typeof segment === "string" ? segment : segment.text;
+      if (done || value.length === 0) return styled(segment, value);
+      done = true;
+      return styled(segment, value.charAt(0).toUpperCase() + value.slice(1));
+    });
+  }
+  return segments.map((segment) =>
+    styled(segment, typeof segment === "string" ? segment : segment.text),
+  );
 }
 
 function sourceLabel(card: ResponseCard): string {
@@ -1811,7 +1856,7 @@ function SyncView({
                         <ResponseCardView
                           card={{
                             ...card,
-                            text: applySlotTransform(card.text, call ? slotTransforms(call)[index] : undefined),
+                            text: applySlot(card.text, call ? callSlots(call)[index] : undefined),
                           }}
                           selected={!hasSubmitted}
                           submitted={hasSubmitted}
@@ -1863,7 +1908,7 @@ function SyncView({
                             key={card.id}
                             card={{
                               ...card,
-                              text: applySlotTransform(card.text, call ? slotTransforms(call)[cardIndex] : undefined),
+                              text: applySlot(card.text, call ? callSlots(call)[cardIndex] : undefined),
                             }}
                             compact
                           />
@@ -1936,7 +1981,7 @@ function SyncView({
                           key={card.id}
                           card={{
                             ...card,
-                            text: applySlotTransform(card.text, call ? slotTransforms(call)[cardIndex] : undefined),
+                            text: applySlot(card.text, call ? callSlots(call)[cardIndex] : undefined),
                           }}
                           compact
                         />

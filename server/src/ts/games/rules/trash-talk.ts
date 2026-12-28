@@ -995,6 +995,12 @@ export interface Reaction {
    * spoken lines retire for the game).
    */
   chance?: number;
+  /**
+   * Only fire when the speaker actually said a line for the
+   * situation (Christopher, 2026-12-27, Bruce on a Nikki win:
+   * the reaction answers Nikki speaking, not just Nikki winning).
+   */
+  requiresSpeakerLine?: boolean;
 }
 
 export const reactions: Reaction[] = [
@@ -1056,6 +1062,7 @@ export const reactions: Reaction[] = [
       "I could never write a book like *The Dirt* because I’m not a recovering heroin addict or an alcoholic who killed somebody in his car.",
     ],
     chance: 0.35,
+    requiresSpeakerLine: true,
   },
 ];
 

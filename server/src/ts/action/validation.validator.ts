@@ -921,7 +921,7 @@ export const Schema = {
         transform: {
           description:
             "Defines a transformation over the content the slot is filled with.",
-          enum: ["Capitalize", "UpperCase"],
+          enum: ["Capitalize", "UpperCase", "TitleCase"],
           type: "string",
         },
       },

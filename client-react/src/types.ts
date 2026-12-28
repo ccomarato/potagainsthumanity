@@ -42,7 +42,7 @@ export type CardStyle = "Em" | "Strong";
 /** An empty slot on a call card. */
 export interface Slot {
   index?: number;
-  transform?: "UpperCase" | "Capitalize";
+  transform?: "UpperCase" | "Capitalize" | "TitleCase";
   style?: CardStyle;
 }
 

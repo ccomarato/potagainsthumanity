@@ -6,6 +6,12 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+## v0.7.6 — 2026-12-27
+
+- **TitleCase prompts:** responses that become a title or proper name now title-case main words (minor words stay lowercase). Italic title prompts: “____: *The Movie*,” “____: *The Musical*,” “*Waiting for ____*,” “*This is ____*,” and the sex-tape name. TitleCase-only prompts include the hookup app, teen trend, roadtrip game, dance craze, magazine, University/Department of ____, Fighting ____, World Series/Plague of ____, ____ Day, both ____-Man cards, hottest club, and Gay Pride theme.
+- **Reaction fix:** Bruce Kulick’s *The Dirt* line now only answers Nikki Sixx when Nikki actually speaks after winning a round.
+
+
 ## v0.7.5 — 2026-12-27
 
 - **Virtual player development:** Paul Stanley (79 lines), Gene Simmons (60), and Bruce Kulick (20, crossing into developing tier at 0.75x) get big line additions; The Big Thropper gets lose lines. Paul gains a second join greeting, “The rollercoaster is about to begin.”

@@ -336,7 +336,7 @@
       ["One does not simply walk into ", {}, "."],
     ],
     [
-      ["This summer, 11 thieves will try to pull off the heist of the century in ", {}, ": The Movie."],
+      ["This summer, 11 thieves will try to pull off the heist of the century in ", {transform: "TitleCase", style: "Em"}, {text: ": The Movie", style: "Em"}, "."],
     ],
     [
       ["My perfect date? Dinner, a movie, and ", {}, "."],
@@ -459,7 +459,7 @@
       ["My favorite place to go on Sundays with my grandma is International House of ", {}, "."],
     ],
     [
-      ["The name of my sex tape would be ", {}, "."],
+      ["The name of my sex tape would be ", {transform: "TitleCase", style: "Em"}, "."],
     ],
     [
       ["What do you get for the woman who has everything? ", {transform: "Capitalize"}, "."],
@@ -519,7 +519,7 @@
       ["The Girl Scouts of America didn't recognize Lizzy's ", {}, " badge."],
     ],
     [
-      ["I applied to Harvard, but The University of ", {}, " is my safety school."],
+      ["I applied to Harvard, but The University of ", {transform: "TitleCase"}, " is my safety school."],
     ],
     [
       ["Grandma died from an overdose of ", {}, "."],
@@ -594,7 +594,7 @@
       ["You should sign up for ", {}, ". Think of it as a networking opportunity."],
     ],
     [
-      ["On roadtrips, my family plays this game we made up called, \"", {}, ".\""],
+      ["On roadtrips, my family plays this game we made up called, \"", {transform: "TitleCase"}, ".\""],
     ],
     [
       ["You kids don't know how lucky you are. ", {transform: "Capitalize"}, " was unheard of when I was your age!"],
