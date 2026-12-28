@@ -1,6 +1,7 @@
 const ADJECTIVES = [
   "Absurd",
   "Alcoholic",
+  "Ambiguous",
   "Animalistic",
   "Antagonistic",
   "Arrogant",
@@ -90,6 +91,7 @@ const ADJECTIVES = [
   "Impoverished",
   "Incredible",
   "Indiana",
+  "Indiscipherable",
   "Inflamed",
   "Inimitable",
   "Intolerant",

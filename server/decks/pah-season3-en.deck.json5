@@ -135,7 +135,7 @@
       ["I think someone put a curse on me because now I'm ", {}, "."],
     ],
     [
-      ["In the new Disney Channel Original Movie, Hannah Montana struggles with ", {}, " for the first time."],
+      ["In the new Disney Channel Original Movie, ", {text: "Hannah Montana", style: "Em"}, " struggles with ", {}, " for the first time."],
     ],
     [
       ["My new years resolution this year: More ", {}, "!"],
@@ -204,7 +204,7 @@
       ["I'm all for southern hospitality, but ", {}, " seems like too much."],
     ],
     [
-      ["Next from J.K. Rowling: Harry Potter and the Chamber of ", {transform: "Capitalize"}, "."],
+      ["Next from J.K. Rowling: ", {text: "Harry Potter and the Chamber of ", style: "Em"}, {transform: "TitleCase", style: "Em"}, "."],
     ],
     [
       ["Every Disney princess secretly wants ", {}, "."],
@@ -737,7 +737,7 @@
     "a 30 minute play about werewolves and pubes",
     "cock wrestling",
     "Darius Rucker and Dennis Miller playing bags at a Diddy party",
-    "incidental music on a Fat Albert episode",
+    ["incidental music on a ", {text: "Fat Albert", style: "Em"}, " episode"],
     "scalping a casino employee as a disciplinary action",
     "shitting on John Goodman’s lunch tray",
     "a visible thong strap over the left hip",
@@ -750,7 +750,7 @@
     "gelatinous orange bear meat that vegans crave",
     "raw meat being thrown, and hung midgets",
     "the only British woman in history who could cook",
-    "a hitman who resembles Blanche from The Golden Girls",
+    ["a hitman who resembles Blanche from ", {text: "The Golden Girls", style: "Em"}],
     "getting punched in the dick at the Smithsonian",
     "flinging feces as part of a territorial mating ritual",
     "aggression and urination",

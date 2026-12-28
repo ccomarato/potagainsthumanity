@@ -968,7 +968,7 @@
     "a pubic wig known as a merkin",
     ["a book called ", {text: "Cooking With Semen", style: "Em"}],
     "Crusty Clam Crevice Cleaners",
-    "the scene from It’s a Wonderful Life where George gets a boner",
+    ["the scene from ", {text: "It’s a Wonderful Life", style: "Em"}, " where George gets a boner"],
     "bringing back the monocle as a men’s accessory",
     "intentionally injuring yourself as an excuse to call out of work",
     "one flat foot on the devil’s wang",

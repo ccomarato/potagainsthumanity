@@ -83,6 +83,7 @@ type BaseStorage<D extends Duration> = BaseInMemory<D> | BasePostgreSQL<D>;
 export type Storage = BaseStorage<ParsedDuration>;
 
 export interface PostgreSqlConnection {
+  connectionString?: string;
   host?: string;
   port?: number;
   user?: string;
@@ -221,6 +222,23 @@ export const pullFromEnvironment = (config: Parsed): Parsed => {
       seedOnStart: true,
       ...config.database,
       connection: { ...config.database?.connection, connectionString },
+    };
+  }
+  // Game storage can be flipped to PostgreSQL from the environment,
+  // reusing the content/logging database connection, so live games
+  // survive a server restart. MD_GAME_STORAGE=PostgreSQL turns it on;
+  // anything else leaves storage as configured in the file.
+  if (process.env["MD_GAME_STORAGE"] === "PostgreSQL") {
+    if (connectionString === undefined) {
+      throw new Error(
+        "MD_GAME_STORAGE=PostgreSQL requires MD_DATABASE_CONNECTION_STRING.",
+      );
+    }
+    config.storage = {
+      type: "PostgreSQL",
+      connection: { connectionString },
+      abandonedTime: config.storage.abandonedTime,
+      garbageCollectionFrequency: config.storage.garbageCollectionFrequency,
     };
   }
   const adminToken = process.env["MD_DATABASE_ADMIN_TOKEN"];

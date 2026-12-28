@@ -36,7 +36,7 @@
       ["Freedom is the right to laugh at ", {}, "."],
     ],
     [
-      ["The original version of The Little Mermaid had a lot more ", {}, " than the Disney version."],
+      ["The original version of ", {text: "The Little Mermaid", style: "Em"}, " had a lot more ", {}, " than the Disney version."],
     ],
     [
       ["", {transform: "Capitalize"}, " is huge in Japan right now!"],
@@ -90,7 +90,7 @@
       ["A toast! Ladies and gentlemen, raise your goblets to ", {}, "."],
     ],
     [
-      ["The Good, the Bad, and ", {}, "."],
+      [{text: "The Good, the Bad, and ", style: "Em"}, {transform: "TitleCase", style: "Em"}, "."],
     ],
     [
       ["Now, this is a story all about ", {}, "."],
@@ -393,7 +393,7 @@
       ["Every time a bell rings, an angel gets ", {}, "."],
     ],
     [
-      ["According to the High Times Magazine, if you get enough THC, you'll see ", {}, "."],
+      ["According to the ", {text: "High Times", style: "Em"}, " magazine, if you get enough THC, you'll see ", {}, "."],
     ],
     [
       ["", {transform: "Capitalize"}, " had me bedridden for months."],
@@ -842,7 +842,7 @@
     "leg fat actually squeezing out of the cutouts of your leather trousers",
     "Rags, a sailor’s only daughter… and lover of water sports",
     ["the abortion sequence in ", {text: "Fast Times at Ridgemont High", style: "Em"}],
-    "that scene from Rambo II where he gets dipped in the mud pool of leeches",
+    ["that scene from ", {text: "Rambo II", style: "Em"}, " where he gets dipped in the mud pool of leeches"],
     "slit wipes",
     "herb bread",
     "a haven for idiocy",

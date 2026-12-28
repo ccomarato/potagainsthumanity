@@ -142,9 +142,8 @@ export async function applyAndReturn<T>(
   options?: ApplyOptions,
 ): Promise<T> {
   try {
-    const [tasks, returnValue] = await server.store.writeAndReturn(
-      gameCode,
-      (lobby) => {
+    const [tasks, returnValue, committedLobby, events] =
+      await server.store.writeAndReturn(gameCode, (lobby) => {
         const before =
           server.database === undefined
             ? undefined
@@ -155,14 +154,6 @@ export async function applyAndReturn<T>(
           // Fire-and-forget game logging; never blocks gameplay.
           server.database.observe(gameCode, before, result.lobby ?? lobby);
         }
-        if (result.events !== undefined) {
-          Event.send(
-            server.socketManager,
-            gameCode,
-            result.lobby ?? lobby,
-            result.events,
-          );
-        }
         return {
           transaction: {
             lobby: result.lobby,
@@ -170,10 +161,20 @@ export async function applyAndReturn<T>(
             executedTimeout: timeoutId,
             humanActivity: options?.humanActivity,
           },
-          result: [result.tasks, returnValue],
+          result: [
+            result.tasks,
+            returnValue,
+            result.lobby ?? lobby,
+            result.events,
+          ] as const,
         };
-      },
-    );
+      });
+    // Events go out only after the write commits. Sending them inside
+    // the transaction meant a failed commit left clients looking at a
+    // phantom change that never happened.
+    if (events !== undefined) {
+      Event.send(server.socketManager, gameCode, committedLobby, events);
+    }
     if (tasks !== undefined) {
       for (const task of tasks) {
         await server.tasks.enqueue(server, task);
@@ -183,15 +184,20 @@ export async function applyAndReturn<T>(
   } catch (error) {
     // If we get an error we still want to kill the timeout and potentially
     // tell the user about the error.
-    await server.store.write(gameCode, (lobby) => {
+    const errorLobby = await server.store.writeAndReturn(gameCode, (lobby) => {
       if (error instanceof GameStateError) {
         lobby.errors.push(error.details());
-        Event.send(server.socketManager, gameCode, lobby, [
-          Event.targetAll(ErrorEncountered.of(error.details())),
-        ]);
       }
-      return { lobby, executedTimeout: timeoutId };
+      return {
+        transaction: { lobby, executedTimeout: timeoutId },
+        result: lobby,
+      };
     });
+    if (error instanceof GameStateError) {
+      Event.send(server.socketManager, gameCode, errorLobby, [
+        Event.targetAll(ErrorEncountered.of(error.details())),
+      ]);
+    }
     throw error;
   }
 }

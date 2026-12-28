@@ -4,7 +4,12 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
-## Unreleased
+## v0.8.0 — 2026-12-28
+
+- **Games survive server restarts:** live games now store in PostgreSQL instead of memory, so a deploy or crash no longer kills games in progress. Events are sent only after the write commits.
+- **Content seed fix:** scripted reaction lines no longer collide in the database seed, which had been silently rolling back content sync.
+- Edits to cards in the Season 1, Season 2, and Season 3 decks (title italics).
+- Additional random game names added.
 
 ## v0.7.6 — 2026-12-27
 

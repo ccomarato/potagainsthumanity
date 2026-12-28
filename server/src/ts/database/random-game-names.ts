@@ -9,6 +9,7 @@
 export const adjectives: string[] = [
   "Absurd",
   "Alcoholic",
+  "Ambiguous",
   "Animalistic",
   "Antagonistic",
   "Arrogant",
@@ -98,6 +99,7 @@ export const adjectives: string[] = [
   "Impoverished",
   "Incredible",
   "Indiana",
+  "Indiscipherable",
   "Inflamed",
   "Inimitable",
   "Intolerant",

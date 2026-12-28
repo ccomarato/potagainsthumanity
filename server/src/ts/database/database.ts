@@ -1992,12 +1992,21 @@ export class ContentDatabase {
       for (const [position, line] of trash.rareWinRound.entries()) {
         await insertLine("rare", null, "winRound", position, line);
       }
+      // A responder can have several reactions for the same situation
+      // (Bruce answers both Gene wins and Nikki wins), so positions
+      // must keep counting across reactions or the unique key
+      // (scope, virtual, category, position) collides and the whole
+      // seed transaction rolls back.
+      const reactionPositions = new Map<string, number>();
       for (const reaction of trash.reactions) {
         const responders = Array.isArray(reaction.responder)
           ? reaction.responder
           : [reaction.responder];
         for (const responder of responders) {
-          for (const [position, line] of reaction.lines.entries()) {
+          for (const line of reaction.lines) {
+            const key = `${responder}\0${reaction.situation}`;
+            const position = reactionPositions.get(key) ?? 0;
+            reactionPositions.set(key, position + 1);
             await insertLine("reaction", responder, reaction.situation, position, line, {
               speaker: reaction.speaker,
               ...(reaction.spoken === undefined
