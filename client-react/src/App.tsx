@@ -126,6 +126,7 @@ export default function App() {
     sendPageView();
   }, [inGame]);
 
+
   const enter = (next: Session) => {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
     try {

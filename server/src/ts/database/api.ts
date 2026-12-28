@@ -458,9 +458,16 @@ export const router = (
 
     const traffic = await q(
       `SELECT COUNT(*)::int AS views,
-              COUNT(*) FILTER (WHERE is_bot)::int AS bot_views,
+              COUNT(*) FILTER (WHERE is_bot)::int
+                AS bot_views,
               COUNT(DISTINCT (occurred_at::date, visitor_hash))::int
-                AS visitor_days
+                AS visitor_days,
+              COUNT(*) FILTER (
+                WHERE display_mode IN ('standalone', 'minimal-ui', 'fullscreen')
+              )::int AS pwa_views,
+              COUNT(DISTINCT (occurred_at::date, visitor_hash)) FILTER (
+                WHERE display_mode IN ('standalone', 'minimal-ui', 'fullscreen')
+              )::int AS pwa_visitor_days
        FROM ${SCHEMA}.web_events
        WHERE occurred_at >= ${since};`,
     );
@@ -1017,7 +1024,7 @@ ${liveSection}
 ${reportsSection}
 ${ntfyControl}
 ${categoryFilter}
-${section("traffic", facts("Traffic", summary["traffic"], [["views", "Page views"], ["visitor_days", "Visitor-days"], ["bot_views", "Bot views"]]))}
+${section("traffic", facts("Traffic", summary["traffic"], [["views", "Page views"], ["visitor_days", "Visitor-days"], ["bot_views", "Bot views"], ["pwa_views", "PWA page views"], ["pwa_visitor_days", "PWA visitor-days"]]))}
 ${section("games", facts("Funnel", summary["funnel"], [["lobbies_created", "Lobbies created"], ["games_started", "Games started"], ["games_finished", "Games finished"], ["distinct_players", "Distinct players"]]))}
 ${section("games", facts("Games", summary["gameShape"], [["games", "Games"], ["finished", "Finished"], ["avg_duration_seconds", "Avg seconds"], ["avg_rounds", "Avg rounds"], ["avg_players", "Avg players"]]))}
 ${section("players", facts("Chat & Bushwick", { ...(summary["chat"] as object), ...(summary["bushwicks"] as object) }, [["messages", "Chat messages"], ["mentions", "@-mentions"], ["virtual_messages", "Virtual messages"], ["total", "Bushwicks"], ["wildcards", "Wildcards"]]))}

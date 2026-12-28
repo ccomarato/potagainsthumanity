@@ -4,6 +4,13 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.4 — 2026-12-28
+
+- **Tutorial:** new #NoHobo and Chris Brown Rule cards after the Head Hobo card; the settings card is now a short “Other Optional Settings” card (The Crackdown, Decks, Time limits, Privacy), so the tutorial popup is smaller.
+- **Info icons:** Head Hobo ⓘ in the round header, Boner Point ⓘ on the instruction line, Bushwick ⓘ beside the Bushwick button; the orphan glossary line is gone.
+- **Black Card blank:** a yellow underscore instead of the dotted “Blank” box.
+- **Admin console:** Traffic now reports PWA page views and PWA visitor-days (display mode tracked on each page view).
+
 ## v0.8.3 — 2026-12-28
 
 - **Tutorial:** new first card explaining the lobby (join code and invite link); Virtual players card now comes before Game settings and notes they are configurable via the Retard in Boy's Room rule.

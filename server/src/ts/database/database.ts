@@ -494,6 +494,22 @@ class To6 extends Postgres.Upgrade<5, 6> {
   }
 }
 
+class To7 extends Postgres.Upgrade<6, 7> {
+  public readonly to = 7;
+
+  public async apply(client: Pg.PoolClient): Promise<7> {
+    // PWA usage tracking: how the app was displayed for each page
+    // view (standalone/minimal-ui/fullscreen = installed PWA,
+    // browser = tab). Install events are not tracked: iOS Safari
+    // never fires appinstalled, so the count would be misleading.
+    await client.query(`
+      ALTER TABLE ${SCHEMA}.web_events
+        ADD COLUMN IF NOT EXISTS display_mode TEXT;`);
+    await client.query(`UPDATE ${SCHEMA}.meta SET version = $1;`, [this.to]);
+    return this.to;
+  }
+}
+
 const upgrades: Postgres.Upgrades = (version) => {
   if (version === undefined) {
     return new To0(version);
@@ -517,6 +533,9 @@ const upgrades: Postgres.Upgrades = (version) => {
     return new To6(version);
   }
   if (version === 6) {
+    return new To7(version);
+  }
+  if (version === 7) {
     return undefined;
   }
   throw new Error(`Unknown ${SCHEMA} version ${version}.`);
@@ -1701,6 +1720,7 @@ export class ContentDatabase {
   public recordPageView(view: {
     path: string;
     referrer?: string;
+    displayMode?: string;
     userAgent?: string;
     ip: string;
   }): void {
@@ -1714,9 +1734,9 @@ export class ContentDatabase {
           `INSERT INTO ${SCHEMA}.web_events
              (path, game_code, referrer, referrer_host, visitor_hash,
               device, browser, os, is_bot, country, region, city,
-              latitude, longitude, country_code)
+              latitude, longitude, country_code, display_mode)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
-                   $13, $14, $15);`,
+                   $13, $14, $15, $16);`,
           [
             path,
             Analytics.gameCodeFromPath(path) ?? null,
@@ -1737,6 +1757,11 @@ export class ContentDatabase {
             geo?.latitude ?? null,
             geo?.longitude ?? null,
             geo?.countryCode ?? null,
+            ["standalone", "minimal-ui", "fullscreen", "browser"].includes(
+              view.displayMode ?? "",
+            )
+              ? view.displayMode
+              : null,
           ],
         );
       }),

@@ -2,9 +2,7 @@ import type { CallCard, CallPart } from "../types";
 
 /**
  * Render a call card's parts. Plain text and styled text render as
- * text; slots render as a dashed blank. Slot indices come from the
- * server — a call can reuse a slot index, so the blank shows the
- * slot number when there is more than one distinct slot.
+ * text; the slot renders as a yellow underscore blank.
  *
  * The text shown here is live data from the server, not text baked
  * into this client. This scaffold ships no deck card text of its own.
@@ -18,15 +16,6 @@ export function CallCardView({
   compact?: boolean;
   className?: string;
 }) {
-  const slotIndices = new Set<number>();
-  for (const line of call.parts) {
-    for (const part of line) {
-      if (typeof part === "object" && !("text" in part) && part.index !== undefined) {
-        slotIndices.add(part.index);
-      }
-    }
-  }
-  const multiSlot = slotIndices.size > 1;
 
   const isSlot = (part: CallPart): boolean =>
     typeof part === "object" && !("text" in part);
@@ -43,16 +32,17 @@ export function CallCardView({
       <span key={key}>{text}</span>
     );
 
-  const renderSlot = (part: CallPart, key: string, gluedRight: boolean) => (
+  // No pick-multiples in the decks: every call has one blank.
+  const renderSlot = (_part: CallPart, key: string, gluedRight: boolean) => (
     <span
       key={key}
+      role="img"
+      aria-label="Blank"
       className={`${
         gluedRight ? "ml-1" : "mx-1"
-      } inline-block min-w-16 rounded border-2 border-dashed border-yellow-300 bg-yellow-300/10 px-2 py-0.5 text-center align-middle text-sm font-bold text-yellow-200`}
+      } inline-block w-20 border-b-4 border-yellow-300 align-baseline`}
     >
-      {multiSlot && typeof part === "object" && !("text" in part) && part.index !== undefined
-        ? `Blank ${part.index + 1}`
-        : "Blank"}
+      {"\u00a0"}
     </span>
   );
 

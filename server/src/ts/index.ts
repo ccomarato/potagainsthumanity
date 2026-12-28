@@ -118,12 +118,16 @@ async function main(): Promise<void> {
       const body = (req.body ?? {}) as {
         path?: unknown;
         referrer?: unknown;
+        displayMode?: unknown;
       };
       if (state.database !== undefined && typeof body.path === "string") {
         state.database.recordPageView({
           path: body.path,
           ...(typeof body.referrer === "string"
             ? { referrer: body.referrer }
+            : {}),
+          ...(typeof body.displayMode === "string"
+            ? { displayMode: body.displayMode }
             : {}),
           userAgent: req.get("user-agent"),
           ip: req.ip ?? "",

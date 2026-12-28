@@ -158,23 +158,44 @@ export async function joinGame(
  * from the request. The server no-ops when analytics is not
  * configured, and failures here must never affect the game.
  */
-export function sendPageView(): void {
+/** How the app is being displayed: installed PWA vs browser tab. */
+export function displayMode(): string {
   try {
-    const body = JSON.stringify({
-      path: window.location.pathname + window.location.search,
-      referrer: document.referrer || undefined,
-    });
-    const blob = new Blob([body], { type: "application/json" });
+    for (const mode of ["standalone", "minimal-ui", "fullscreen"]) {
+      if (window.matchMedia(`(display-mode: ${mode})`).matches) return mode;
+    }
+    // iOS Safari home-screen apps.
+    if ((navigator as { standalone?: boolean }).standalone) return "standalone";
+  } catch {
+    // Fall through to browser.
+  }
+  return "browser";
+}
+
+function sendBeacon(body: Record<string, unknown>): void {
+  try {
+    const text = JSON.stringify(body);
+    const blob = new Blob([text], { type: "application/json" });
     if (navigator.sendBeacon?.("/api/analytics/pageview", blob)) {
       return;
     }
     void fetch("/api/analytics/pageview", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body,
+      body: text,
       keepalive: true,
     }).catch(() => undefined);
   } catch {
     // Analytics is best-effort only.
   }
 }
+
+export function sendPageView(): void {
+  sendBeacon({
+    path: window.location.pathname + window.location.search,
+    referrer: document.referrer || undefined,
+    displayMode: displayMode(),
+  });
+}
+
+

@@ -74,7 +74,7 @@ export const GLOSSARY: Record<string, string> = {
 };
 
 /** Small circled-i that shows a glossary definition when tapped. */
-export function InfoTip({ term }: { term: string }) {
+export function InfoTip({ term, align, dark }: { term: string; align?: "right"; dark?: boolean }) {
   const [open, setOpen] = useState(false);
   const definition = GLOSSARY[term];
   if (!definition) return null;
@@ -89,12 +89,12 @@ export function InfoTip({ term }: { term: string }) {
           e.stopPropagation();
           setOpen((value) => !value);
         }}
-        className="ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full border border-purple-400/60 text-[10px] font-black italic leading-none text-purple-300/80 hover:border-yellow-300 hover:text-yellow-300"
+        className={`ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full border text-[10px] font-black italic leading-none ${dark ? "border-purple-950/50 text-purple-950/70 hover:border-purple-950 hover:text-purple-950" : "border-purple-400/60 text-purple-300/80 hover:border-yellow-300 hover:text-yellow-300"}`}
       >
         i
       </button>
       {open ? (
-        <span className="absolute left-1/2 top-full z-50 mt-1.5 block w-56 -translate-x-1/2 rounded-xl border border-purple-600 bg-purple-950 px-3 py-2 text-left text-xs font-bold normal-case leading-snug text-purple-100 shadow-2xl">
+        <span className={`absolute top-full z-50 mt-1.5 block w-56 rounded-xl border border-purple-600 bg-purple-950 px-3 py-2 text-left text-xs font-bold normal-case leading-snug text-purple-100 shadow-2xl ${align === "right" ? "right-0" : "left-1/2 -translate-x-1/2"}`}>
           <span className="mb-0.5 block font-black text-yellow-300">{term}</span>
           {definition}
         </span>
@@ -103,15 +103,6 @@ export function InfoTip({ term }: { term: string }) {
   );
 }
 
-/** A term with a small info icon next to it. */
-export function GlossaryTerm({ term }: { term: string }) {
-  return (
-    <span className="inline">
-      {term}
-      <InfoTip term={term} />
-    </span>
-  );
-}
 
 interface TutorialScreen {
   title: string;
@@ -121,7 +112,18 @@ interface TutorialScreen {
 
 const blackCard = (text: string) => (
   <div className="mx-auto w-44 -rotate-2 rounded-2xl bg-gradient-to-b from-[#6d28b8] to-[#4c1d95] p-4 shadow-2xl">
-    <p className="text-lg font-black leading-snug text-white">{text}</p>
+    <p className="text-lg font-black leading-snug text-white">
+      {text.split("____").map((chunk, i, all) => (
+        <span key={i}>
+          {chunk}
+          {i < all.length - 1 ? (
+            <span className="mx-0.5 inline-block w-14 border-b-4 border-yellow-300 align-baseline">
+              {"\u00a0"}
+            </span>
+          ) : null}
+        </span>
+      ))}
+    </p>
   </div>
 );
 
@@ -133,20 +135,14 @@ const whiteCard = (text: string) => (
 
 
 const SETTINGS: [string, string][] = [
-  ["Hand size / Points to win", "Cards in hand; Boner Points to take the game."],
-  ["Retard in Boy's Room", "Adds up to three virtual players; pick who, or leave it random."],
-  ["#NoHobo", "No judge — everyone plays, likes decide the winner."],
-  ["Chris Brown Rule", "Head Hobo picks from three Black Cards, or writes their own if custom prompts are allowed."],
   ["The Crackdown", "Trade a Boner Point to dump your hand and draw fresh."],
-  ["Bushwick", "Discard a card publicly for a replacement; custom response writes a wildcard once per game."],
-  ["Head Hobo's Pick", "Round winner judges the next round."],
   ["Decks", "Which card decks are in the game."],
   ["Time limits", "Clocks for playing, revealing, and judging; soft or hard when time runs out."],
   ["Privacy", "Public listing, audience mode, and a game password."],
 ];
 
 const settingsList = (
-  <ul className="w-full space-y-1.5 text-left text-[13px] leading-snug text-purple-100">
+  <ul className="w-full space-y-1.5 text-left text-base leading-snug text-purple-100">
     {SETTINGS.map(([name, desc]) => (
       <li key={name}>
         <span className="font-black text-yellow-300">{name}:</span> {desc}
@@ -188,6 +184,26 @@ const SCREENS: TutorialScreen[] = [
     ),
   },
   {
+    title: "#NoHobo",
+    body: "Turn on #NoHobo in the game settings and there is no Head Hobo at all: everyone plays a White Card every round, then players and spectators vote with their likes. The most-liked play wins the Boner Point — a tie means nobody scores.",
+    visual: (
+      <div className="text-center text-6xl" aria-hidden>
+        👍
+      </div>
+    ),
+  },
+  {
+    title: "Chris Brown Rule",
+    body: "Turn on the Chris Brown Rule in the game settings and the Head Hobo starts each round by drawing three Black Cards and choosing which one everyone answers. If custom prompts are allowed, the Head Hobo can also write their own.",
+    visual: (
+      <div className="flex items-center justify-center gap-2" aria-hidden>
+        <div className="h-20 w-14 -rotate-6 rounded-xl bg-gradient-to-b from-[#6d28b8] to-[#4c1d95] shadow-2xl" />
+        <div className="h-20 w-14 rounded-xl bg-gradient-to-b from-[#6d28b8] to-[#4c1d95] shadow-2xl ring-2 ring-yellow-300" />
+        <div className="h-20 w-14 rotate-6 rounded-xl bg-gradient-to-b from-[#6d28b8] to-[#4c1d95] shadow-2xl" />
+      </div>
+    ),
+  },
+  {
     title: "Boner Points",
     body: "Win a round, get a Boner Point. First player to the target score wins the game and the glory.",
     visual: (
@@ -212,8 +228,8 @@ const SCREENS: TutorialScreen[] = [
     ),
   },
   {
-    title: "Game settings",
-    body: "The game owner can change all of this from the settings panel, any time:",
+    title: "Other Optional Settings",
+    body: "The game owner can also change these in the settings panel, any time:",
     visual: settingsList,
   },
 ];

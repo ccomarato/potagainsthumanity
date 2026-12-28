@@ -102,11 +102,11 @@
           ]
         },
         "template": {
-          "revisionSuffix": "v0-8-3",
+          "revisionSuffix": "v0-8-4",
           "containers": [
             {
               "name": "server",
-              "image": "whiplashpntz/potagainsthumanity:server-0.8.3",
+              "image": "whiplashpntz/potagainsthumanity:server-0.8.4",
               "resources": {
                 "cpu": 0.25,
                 "memory": "0.5Gi"
@@ -144,7 +144,7 @@
             },
             {
               "name": "client",
-              "image": "whiplashpntz/potagainsthumanity:client-0.8.3",
+              "image": "whiplashpntz/potagainsthumanity:client-0.8.4",
               "resources": {
                 "cpu": 0.25,
                 "memory": "0.5Gi"

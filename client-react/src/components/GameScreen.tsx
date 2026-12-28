@@ -7,7 +7,7 @@ import { useServerNow } from "../serverTime";
 import { CallCardView, slotCount } from "./CallCard";
 import { ConfigTabs } from "./ConfigTabs";
 import { ErrorBanner, useGameMessage } from "./GameMessage";
-import { GlossaryTerm, Hint, InfoTip, hintSeen, type HintId } from "./Onboarding";
+import { Hint, InfoTip, hintSeen, type HintId } from "./Onboarding";
 import { StageTimer } from "./StageTimer";
 import type { Session } from "./StartScreen";
 import type {
@@ -1908,18 +1908,17 @@ function SyncView({
                     : isCzar
                       ? "★ You are the Head Hobo"
                       : `${nameOf(round.czar)} is the Head Hobo`}
+                  {!noHobo ? <InfoTip term="Head Hobo" align="right" dark={isCzar} /> : null}
                 </h2>
               </div>
               <StageTimer round={round} stages={game.rules.stages} serverNow={serverNow} dark={isCzar} />
             </div>
-            <p className="mt-2 font-bold">{stageInstruction}</p>
-            {!noHobo ? (
-              <p className="mt-1 text-xs">
-                <GlossaryTerm term="Head Hobo" />
-                {" · "}
-                <GlossaryTerm term="Boner Point" />
-              </p>
-            ) : null}
+            <p className="mt-2 font-bold">
+              {stageInstruction}
+              {stageInstruction.includes("Boner Point") ? (
+                <InfoTip term="Boner Point" align="right" dark={isCzar} />
+              ) : null}
+            </p>
             {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" && me?.role === "Player" && me?.control === "Human" ? (
               <button
                 type="button"
@@ -2160,16 +2159,19 @@ function SyncView({
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {houseRules.neverHaveIEver ? (
-                    <button
-                      type="button"
-                      disabled={hasSubmitted}
-                      onClick={() => setDiscardMode((value) => !value)}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-black ${
-                        discardMode ? "bg-red-600 text-white" : "border border-purple-500 text-purple-100 hover:bg-purple-800"
-                      } disabled:opacity-40`}
-                    >
-                      {discardMode ? "Tap a card to discard" : "Bushwick a card"}
-                    </button>
+                    <span className="flex items-center">
+                      <button
+                        type="button"
+                        disabled={hasSubmitted}
+                        onClick={() => setDiscardMode((value) => !value)}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-black ${
+                          discardMode ? "bg-red-600 text-white" : "border border-purple-500 text-purple-100 hover:bg-purple-800"
+                        } disabled:opacity-40`}
+                      >
+                        {discardMode ? "Tap a card to discard" : "Bushwick a card"}
+                      </button>
+                      <InfoTip term="Bushwick" align="right" />
+                    </span>
                   ) : null}
                   {reboot ? (
                     <button
