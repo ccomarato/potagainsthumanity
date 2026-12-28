@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 /**
  * First-time onboarding (item 3): contextual hints shown once
@@ -106,7 +106,7 @@ export function InfoTip({ term, align, dark }: { term: string; align?: "right"; 
 
 interface TutorialScreen {
   title: string;
-  body: string;
+  body: ReactNode;
   visual: React.ReactNode;
   /** Render the visual below the title/body (the settings list). */
   visualAfter?: boolean;
@@ -178,7 +178,7 @@ const SCREENS: TutorialScreen[] = [
   },
   {
     title: "The Head Hobo judges",
-    body: "One player each round is the Head Hobo. They don't play a card — they read everyone's answers and pick the winner.",
+    body: <>One player each round is the <em className="text-yellow-300">Head Hobo</em>. They don't play a card — they read everyone's answers and pick the winner.</>,
     visual: (
       <div className="text-center text-6xl" aria-hidden>
         ★
@@ -187,7 +187,7 @@ const SCREENS: TutorialScreen[] = [
   },
   {
     title: "#NoHobo",
-    body: "Turn on #NoHobo in the game settings and there is no Head Hobo at all: everyone plays a White Card every round, then players and spectators vote with their likes. The most-liked play wins the Boner Point — a tie means nobody scores.",
+    body: <>Turn on <em className="text-yellow-300">#NoHobo</em> in the game settings and there is no Head Hobo at all: everyone plays a White Card every round, then players and spectators vote with their likes. The most-liked play wins the Boner Point — a tie means nobody scores.</>,
     visual: (
       <div className="text-center text-6xl" aria-hidden>
         👍
@@ -196,7 +196,7 @@ const SCREENS: TutorialScreen[] = [
   },
   {
     title: "Chris Brown Rule",
-    body: "Turn on the Chris Brown Rule in the game settings and the Head Hobo starts each round by drawing three Black Cards and choosing which one everyone answers. If custom prompts are allowed, the Head Hobo can also write their own.",
+    body: <>Turn on the <em className="text-yellow-300">Chris Brown Rule</em> in the game settings and the Head Hobo starts each round by drawing three Black Cards and choosing which one everyone answers. If custom prompts are allowed, the Head Hobo can also write their own.</>,
     visual: (
       <div className="flex items-center justify-center gap-2" aria-hidden>
         <div className="h-20 w-14 -rotate-6 rounded-xl bg-gradient-to-b from-[#6d28b8] to-[#4c1d95] shadow-2xl" />
@@ -207,7 +207,7 @@ const SCREENS: TutorialScreen[] = [
   },
   {
     title: "Boner Points",
-    body: "Win a round, get a Boner Point. First player to the target score wins the game and the glory.",
+    body: <>Win a round, get a <em className="text-yellow-300">Boner Point</em>. First player to the target score wins the game and the glory.</>,
     visual: (
       <div className="text-center text-6xl" aria-hidden>
         🏆
@@ -216,13 +216,13 @@ const SCREENS: TutorialScreen[] = [
   },
   {
     title: "Bushwick",
-    body: "Stuck with a card you hate? Bushwick it: discard it and draw a replacement, any time. The catch — everyone sees what you tossed.",
+    body: <>Stuck with a card you hate? <em className="text-yellow-300">Bushwick it</em>: discard it and draw a replacement, any time. The catch — everyone sees what you tossed.</>,
     visual: whiteCard("This card. Discard this card."),
   },
 
   {
     title: "Virtual players",
-    body: "Short on humans? Virtual players fill the table — computer opponents with personalities who play, judge, and talk trash in chat. They are configurable via the Retard in Boy's Room rule in the game settings.",
+    body: <>Short on humans? Virtual players fill the table — computer opponents with personalities who play, judge, and talk trash in chat. They are configurable via the <em className="text-yellow-300">Retard in Boy's Room</em> rule in the game settings.</>,
     visual: (
       <div className="text-center text-6xl" aria-hidden>
         🤖
