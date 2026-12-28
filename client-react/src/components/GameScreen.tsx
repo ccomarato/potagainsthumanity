@@ -1903,21 +1903,49 @@ function SyncView({
                   Round {Number(round.id) + 1} · {round.stage}
                 </p>
                 <h2 className="text-xl font-black">
-                  {noHobo
-                    ? "#NoHobo — likes decide"
-                    : isCzar
-                      ? "★ You are the Head Hobo"
-                      : `${nameOf(round.czar)} is the Head Hobo`}
-                  {!noHobo ? <InfoTip term="Head Hobo" align="right" dark={isCzar} /> : null}
+                  {noHobo ? (
+                    "#NoHobo — likes decide"
+                  ) : (
+                    <>
+                      {isCzar ? "★ You are the " : `${nameOf(round.czar)} is the `}
+                      <span className="whitespace-nowrap">
+                        Head Hobo
+                        <InfoTip term="Head Hobo" align="right" dark={isCzar} />
+                      </span>
+                    </>
+                  )}
                 </h2>
               </div>
               <StageTimer round={round} stages={game.rules.stages} serverNow={serverNow} dark={isCzar} />
             </div>
             <p className="mt-2 font-bold">
-              {stageInstruction}
               {stageInstruction.includes("Boner Point") ? (
-                <InfoTip term="Boner Point" align="right" dark={isCzar} />
-              ) : null}
+                <>
+                  {stageInstruction.slice(
+                    0,
+                    stageInstruction.lastIndexOf("Boner Point"),
+                  )}
+                  <span className="whitespace-nowrap">
+                    Boner Point
+                    {stageInstruction[
+                      stageInstruction.lastIndexOf("Boner Point") + 11
+                    ] === "."
+                      ? "."
+                      : ""}
+                    <InfoTip term="Boner Point" align="right" dark={isCzar} />
+                  </span>
+                  {stageInstruction.slice(
+                    stageInstruction.lastIndexOf("Boner Point") +
+                      (stageInstruction[
+                        stageInstruction.lastIndexOf("Boner Point") + 11
+                      ] === "."
+                        ? 12
+                        : 11),
+                  )}
+                </>
+              ) : (
+                stageInstruction
+              )}
             </p>
             {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" && me?.role === "Player" && me?.control === "Human" ? (
               <button

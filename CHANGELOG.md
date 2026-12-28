@@ -4,6 +4,11 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.5 — 2026-12-28
+
+- **Sound engine:** effects now play through WebAudio buffers instead of primed audio elements, which could swallow the game-start doorbell (and, in a bad session, every sound).
+- **Info icons:** superscript, glued to their word so they never orphan on their own line; the redundant Bushwick ⓘ in settings is gone.
+
 ## v0.8.4 — 2026-12-28
 
 - **Tutorial:** new #NoHobo and Chris Brown Rule cards after the Head Hobo card; the settings card is now a short “Other Optional Settings” card (The Crackdown, Decks, Time limits, Privacy), so the tutorial popup is smaller.

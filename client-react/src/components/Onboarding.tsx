@@ -79,7 +79,7 @@ export function InfoTip({ term, align, dark }: { term: string; align?: "right"; 
   const definition = GLOSSARY[term];
   if (!definition) return null;
   return (
-    <span className="relative inline-block align-middle">
+    <span className="relative -top-[0.45em] inline-block whitespace-nowrap align-baseline">
       <button
         type="button"
         aria-label={`What is ${term}?`}
