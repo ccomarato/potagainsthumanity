@@ -465,6 +465,35 @@ class To5 extends Postgres.Upgrade<4, 5> {
   }
 }
 
+class To6 extends Postgres.Upgrade<5, 6> {
+  public readonly to = 6;
+
+  public async apply(client: Pg.PoolClient): Promise<6> {
+    // Player reports (item 2 Phase B). The context snapshot is
+    // the one place human chat/custom-card content is stored,
+    // and only because a report was filed; rows are pruned
+    // after 90 days.
+    await client.query(`
+      CREATE TABLE ${SCHEMA}.player_reports (
+        id BIGSERIAL PRIMARY KEY,
+        game_code TEXT NOT NULL,
+        lobby_name TEXT,
+        reported_name TEXT NOT NULL,
+        reporter_name TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        note TEXT,
+        context JSONB NOT NULL DEFAULT '{}'::jsonb,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );`);
+    await client.query(
+      `CREATE INDEX player_reports_created_idx
+         ON ${SCHEMA}.player_reports (created_at DESC);`,
+    );
+    await client.query(`UPDATE ${SCHEMA}.meta SET version = $1;`, [this.to]);
+    return this.to;
+  }
+}
+
 const upgrades: Postgres.Upgrades = (version) => {
   if (version === undefined) {
     return new To0(version);
@@ -485,6 +514,9 @@ const upgrades: Postgres.Upgrades = (version) => {
     return new To5(version);
   }
   if (version === 5) {
+    return new To6(version);
+  }
+  if (version === 6) {
     return undefined;
   }
   throw new Error(`Unknown ${SCHEMA} version ${version}.`);
@@ -1498,6 +1530,46 @@ export class ContentDatabase {
         }
       }
     });
+  }
+
+  /**
+   * Store a player report (item 2 Phase B), pruning reports
+   * older than 90 days. Fire-and-forget like all logging; the
+   * reported player is never notified.
+   */
+  public recordReport(report: {
+    gameCode: GameCode;
+    lobbyName: string;
+    reportedName: string;
+    reporterName: string;
+    reason: string;
+    note?: string;
+    context: unknown;
+  }): void {
+    this.safely(
+      "player report",
+      this.pg.withClient(async (client) => {
+        await client.query(
+          `DELETE FROM ${SCHEMA}.player_reports
+           WHERE created_at < NOW() - INTERVAL '90 days';`,
+        );
+        await client.query(
+          `INSERT INTO ${SCHEMA}.player_reports
+             (game_code, lobby_name, reported_name, reporter_name,
+              reason, note, context)
+           VALUES ($1, $2, $3, $4, $5, $6, $7);`,
+          [
+            report.gameCode,
+            report.lobbyName,
+            report.reportedName,
+            report.reporterName,
+            report.reason,
+            report.note ?? null,
+            JSON.stringify(report.context),
+          ],
+        );
+      }),
+    );
   }
 
   /**

@@ -4,6 +4,7 @@ import * as Authenticate from "./action/authenticate.js";
 import * as GameAction from "./action/game-action.js";
 import type * as Handler from "./action/handler.js";
 import * as Leave from "./action/leave.js";
+import * as Report from "./action/report.js";
 import * as Privileged from "./action/privileged.js";
 import * as SetUserRole from "./action/set-user-role.js";
 import * as Validation from "./action/validation.validator.js";
@@ -20,6 +21,7 @@ export type Action =
   | Privileged.Privileged
   | SetUserRole.SetUserRole
   | Chat.SendChat
+  | Report.ReportPlayer
   | Leave.Leave;
 
 const allActions = new Actions.PassThroughGroup(
@@ -27,6 +29,7 @@ const allActions = new Actions.PassThroughGroup(
   Privileged.actions,
   SetUserRole.actions,
   Chat.actions,
+  Report.actions,
   Leave.actions,
 );
 

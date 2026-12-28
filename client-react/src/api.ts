@@ -18,6 +18,12 @@ function friendlyError(body: {
   if (body.reason === "InvalidLobbyPassword") {
     return "That game password is not right.";
   }
+  if (body.error === "Registration" && body.reason === "RemovedFromGame") {
+    return "You were removed from this game. You can try joining again in 15 minutes.";
+  }
+  if (body.error === "RateLimited") {
+    return body.reason ?? "Slow down a little — try again in a bit.";
+  }
   if (body.error === "LobbyNotFound") {
     return "No game with that code. Check the code and try again.";
   }

@@ -20,7 +20,12 @@ import * as ServerConfig from "./config.js";
 import * as ContentApi from "./database/api.js";
 import { MassiveDecksError } from "./errors.js";
 import { InvalidLobbyPasswordError } from "./errors/authentication.js";
-import { UsernameAlreadyInUseError } from "./errors/registration.js";
+import {
+  RemovedFromGameError,
+  UsernameAlreadyInUseError,
+} from "./errors/registration.js";
+import { RateLimitedError } from "./errors/validation.js";
+import * as RateLimit from "./util/rate-limit.js";
 import { LobbyDoesNotExistError } from "./errors/lobby.js";
 import * as Event from "./event.js";
 import * as PresenceChanged from "./events/lobby-event/presence-changed.js";
@@ -148,10 +153,16 @@ async function main(): Promise<void> {
 
   app.post("/api/games", async (req, res) => {
     const creation = CreateLobby.validate(req.body);
+    // Broad soft limit: 20 lobbies/hour per hashed IP, no daily cap.
+    const ipHash = RateLimit.hashIp(req.ip ?? "");
+    if (!RateLimit.lobbyCreationLimiter.tryAcquire(ipHash)) {
+      throw new RateLimitedError(RateLimit.SLOW_DOWN_MESSAGE);
+    }
     const { gameCode, token, tasks } = await state.store.newLobby(
       creation,
       config.secret,
       config.defaults,
+      ipHash,
     );
     state.database?.noteLobbyCreated(
       gameCode,
@@ -189,7 +200,12 @@ async function main(): Promise<void> {
 
   app.post("/api/games/:gameCode", async (req, res) => {
     const gameCode: GameCode = req.params.gameCode;
-
+    const ipHash = RateLimit.hashIp(req.ip ?? "");
+    // 30 failed joins/hour per hashed IP (code brute-force guard).
+    if (!RateLimit.failedJoinLimiter.allowed(ipHash)) {
+      throw new RateLimitedError(RateLimit.SLOW_DOWN_MESSAGE);
+    }
+    try {
     const registration = RegisterUser.validate(req.body);
     const id = await Change.applyAndReturn(
       state,
@@ -197,6 +213,31 @@ async function main(): Promise<void> {
       (lobby) => {
         if (lobby.tornDown === true) {
           throw new LobbyDoesNotExistError(gameCode);
+        }
+        // Kick block: a player the owner removed cannot rejoin
+        // this lobby (as player or spectator) for 15 minutes,
+        // matched on user id, display name, or hashed IP. The
+        // owner is never blocked.
+        const now = Date.now();
+        lobby.kickBlocks = (lobby.kickBlocks ?? []).filter(
+          (block) => block.expiresAt > now,
+        );
+        const existingEntry = Object.entries(lobby.users).find(
+          ([, u]) => u.name === registration.name,
+        );
+        const isOwnerRejoin =
+          existingEntry !== undefined && existingEntry[0] === lobby.owner;
+        if (
+          !isOwnerRejoin &&
+          lobby.kickBlocks.some(
+            (block) =>
+              block.name === registration.name ||
+              (existingEntry !== undefined &&
+                block.userId === existingEntry[0]) ||
+              (block.ipHash !== undefined && block.ipHash === ipHash),
+          )
+        ) {
+          throw new RemovedFromGameError();
         }
         if (lobby.config.password !== registration.password) {
           throw new InvalidLobbyPasswordError();
@@ -238,6 +279,7 @@ async function main(): Promise<void> {
                 registration,
                 lobby.config.audienceMode ? "Spectator" : "Player",
               );
+        user.ipHash = ipHash;
         if (existing === undefined) {
           lobby.nextUserId += 1;
           lobby.users[id] = user;
@@ -312,6 +354,10 @@ async function main(): Promise<void> {
       uid: id,
     };
     res.json(Token.create(claims, await state.store.id(), config.secret));
+    } catch (error) {
+      RateLimit.failedJoinLimiter.record(ipHash);
+      throw error;
+    }
   });
 
   app.ws("/api/games/:gameCode", async (socket, req) => {

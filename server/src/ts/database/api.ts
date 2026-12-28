@@ -656,8 +656,23 @@ export const router = (
        ORDER BY games DESC, game_wins DESC LIMIT 25;`,
     );
 
+    // Player reports: newest first, pruned past 90 days on read.
+    await q(
+      `DELETE FROM ${SCHEMA}.player_reports
+       WHERE created_at < NOW() - INTERVAL '90 days';`,
+      [],
+    ).catch(() => []);
+    const reports = await q(
+      `SELECT game_code, lobby_name, reported_name, reporter_name,
+              reason, note, context, created_at
+       FROM ${SCHEMA}.player_reports
+       ORDER BY created_at DESC LIMIT 100;`,
+      [],
+    ).catch(() => []);
+
     return {
       days,
+      reports,
       traffic: traffic[0],
       funnel: funnel[0],
       viewsByDay,
@@ -822,6 +837,31 @@ export const router = (
               )
               .join("")}</tbody></table>`
       }`;
+      const reportRows = Array.isArray(summary["reports"])
+        ? (summary["reports"] as { [key: string]: unknown }[])
+        : [];
+      const reportsSection = `<h2>Reports (${reportRows.length})</h2>${
+        reportRows.length === 0
+          ? '<p class="empty">No reports. Good table manners all around.</p>'
+          : `<table><thead><tr><th>When</th><th>Game</th><th>Reported</th><th>Reporter</th><th>Reason</th><th>Note / context</th></tr></thead><tbody>${reportRows
+              .map((r) => {
+                const context = (r["context"] ?? {}) as {
+                  chat?: string[];
+                  customCards?: string[];
+                };
+                const contextText = [
+                  ...(context.chat ?? []).map((line) => `chat: ${line}`),
+                  ...(context.customCards ?? []).map(
+                    (line) => `card: ${line}`,
+                  ),
+                ].join(" · ");
+                const when = r["created_at"]
+                  ? new Date(String(r["created_at"])).toLocaleString()
+                  : "";
+                return `<tr><td>${escapeHtml(when)}</td><td>${escapeHtml(r["lobby_name"])} (${escapeHtml(r["game_code"])})</td><td>${escapeHtml(r["reported_name"])}</td><td>${escapeHtml(r["reporter_name"])}</td><td>${escapeHtml(r["reason"])}</td><td>${escapeHtml(r["note"] ?? "")}${r["note"] && contextText ? "<br>" : ""}${escapeHtml(contextText)}</td></tr>`;
+              })
+              .join("")}</tbody></table>`
+      }`;
       const dayLinks = [7, 30, 90, 365]
         .map((option) => {
           const token =
@@ -974,6 +1014,7 @@ ${categories
 <h1>PoT Against Humanity — Analytics (last ${days} days)</h1>
 <p>${dayLinks}</p>
 ${liveSection}
+${reportsSection}
 ${ntfyControl}
 ${categoryFilter}
 ${section("traffic", facts("Traffic", summary["traffic"], [["views", "Page views"], ["visitor_days", "Visitor-days"], ["bot_views", "Bot views"]]))}
@@ -1000,7 +1041,7 @@ ${section("cards", table("Most played White Cards", summary["whiteMostPlayed"], 
 ${section("cards", table("Best White Card win rate (5+ plays)", summary["whiteBestWinRate"], [["card_text", "Card"], ["deck_id", "Deck"], ["episode", "Ep."], ["plays", "Plays"], ["wins", "Wins"], ["win_percent", "Win %"]]))}
 ${section("cards", table("Most played Black Cards", summary["blackCards"], [["black_text", "Card"], ["black_deck_id", "Deck"], ["rounds", "Rounds"], ["avg_duration_seconds", "Avg seconds"]]))}
 ${section("players", table("Top chatters", summary["topChatters"], [["player_name", "Player"], ["messages", "Messages"], ["mentions_sent", "@-mentions sent"]]))}
-<footer>World map outline from Natural Earth (public domain). This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com. Visitor identity is a daily-salted hash; raw IP addresses are never stored. Human chat content is never stored.</footer>
+<footer>World map outline from Natural Earth (public domain). This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com. Visitor identity is a daily-salted hash; raw IP addresses are never stored. Human chat content is never stored except the context snapshot captured when a player report is filed (kept 90 days).</footer>
 <script nonce="${nonce}">
 (function () {
   document.querySelectorAll('input[name="enabled"]').forEach(function (radio) {

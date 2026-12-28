@@ -1,4 +1,8 @@
-import { InvalidActionError } from "../errors/validation.js";
+import {
+  InvalidActionError,
+  RateLimitedError,
+} from "../errors/validation.js";
+import * as RateLimit from "../util/rate-limit.js";
 import * as Event from "../event.js";
 import * as ChatMessage from "../events/lobby-event/chat-message.js";
 import type * as Lobby from "../lobby.js";
@@ -41,6 +45,11 @@ class SendChatActions extends Actions.Implementation<
     const text = action.text.trim();
     if (text.length === 0) {
       throw new InvalidActionError("Chat message is empty.");
+    }
+    // Burst of 10, then 1/second sustained. Soft error, never a
+    // disconnect.
+    if (!RateLimit.chatLimiter.tryAcquire(`${auth.gc}:${auth.uid}`)) {
+      throw new RateLimitedError(RateLimit.SLOW_DOWN_MESSAGE);
     }
     if (text.length > MAX_CHAT_LENGTH) {
       throw new InvalidActionError(

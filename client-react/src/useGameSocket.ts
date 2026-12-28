@@ -25,6 +25,8 @@ export interface GameSocket {
   /** Set when a live chat message @-mentions you; dismiss to clear. */
   mentionAlert: ChatMessage | null;
   dismissMentionAlert: () => void;
+  /** Increments each time the server confirms a report was filed. */
+  reportReceivedCount: number;
   /** Force a fresh Sync (close + reconnect). */
   resync: () => void;
   /** Send a raw action object over the socket. */
@@ -238,6 +240,7 @@ export function useGameSocket(
   const [eventLog, setEventLog] = useState<string[]>([]);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [mentionAlert, setMentionAlert] = useState<ChatMessage | null>(null);
+  const [reportReceivedCount, setReportReceivedCount] = useState(0);
 
   const socketRef = useRef<WebSocket | null>(null);
   const syncRef = useRef<Sync | null>(null);
@@ -377,7 +380,9 @@ export function useGameSocket(
           typeof encounteredError === "string"
             ? encounteredError
             : typeof reason === "string"
-              ? `${errorField}: ${reason}`
+              ? errorField === "RateLimited" || errorField === "InvalidAction"
+                ? reason
+                : `${errorField}: ${reason}`
               : String(errorField),
         );
         setLastEvent("Error");
@@ -423,6 +428,10 @@ export function useGameSocket(
       // owner starts (or restarts) the game, so the doorbell rings
       // for the whole table, owner included.
       if (name === "GameStarted") playDoorbell();
+
+      if (name === "ReportReceived") {
+        setReportReceivedCount((count) => count + 1);
+      }
 
       // RoundFinished is broadcast to everyone, but each client picks
       // its own sound from its role in the round that just ended:
@@ -640,6 +649,7 @@ export function useGameSocket(
     chatMessages,
     mentionAlert,
     dismissMentionAlert: () => setMentionAlert(null),
+    reportReceivedCount,
     resync,
     send,
     disconnect,

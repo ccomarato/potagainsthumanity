@@ -76,6 +76,7 @@ export class InMemoryStore extends Store {
     creation: CreateLobby,
     secret: string,
     defaults: LobbyConfig.Defaults,
+    ownerIpHash?: string,
   ): Promise<{
     gameCode: GameCode.GameCode;
     token: Token.Token;
@@ -92,7 +93,7 @@ export class InMemoryStore extends Store {
         581 + Math.floor(Math.random() * (13818 - 581)),
       );
     }
-    const { lobby, tasks } = Lobby.create(gameCode, creation, defaults);
+    const { lobby, tasks } = Lobby.create(gameCode, creation, defaults, ownerIpHash);
     this.lobbies.set(gameCode, {
       lobby,
       lastWrite: Date.now(),

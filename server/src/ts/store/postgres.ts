@@ -264,6 +264,7 @@ export class PostgresStore extends Store.Store {
     creation: CreateLobby,
     secret: string,
     defaults: LobbyConfig.Defaults,
+    ownerIpHash?: string,
   ): Promise<{
     gameCode: GameCode.GameCode;
     token: Token.Token;
@@ -274,12 +275,27 @@ export class PostgresStore extends Store.Store {
         "fake-game-code",
         creation,
         defaults,
+        ownerIpHash,
       );
-      const result = await client.query(
-        "INSERT INTO potagainsthumanity.lobbies (lobby) VALUES ($1) RETURNING id",
-        [lobby],
-      );
-      const gameCode = GameCode.encode(result.rows[0]["id"]);
+      // Random id in the four-character range, same as the in-memory
+      // store: the SERIAL sequence starts at 1, which encodes to
+      // two-character codes and makes codes predictable. Retry on
+      // the rare collision with a live lobby.
+      let gameCode: GameCode.GameCode | undefined;
+      for (let attempt = 0; attempt < 20 && gameCode === undefined; attempt++) {
+        const id = 581 + Math.floor(Math.random() * (13818 - 581));
+        const inserted = await client.query(
+          `INSERT INTO potagainsthumanity.lobbies (id, lobby) VALUES ($1, $2)
+           ON CONFLICT (id) DO NOTHING RETURNING id`,
+          [id, lobby],
+        );
+        if (inserted.rows.length > 0) {
+          gameCode = GameCode.encode(id);
+        }
+      }
+      if (gameCode === undefined) {
+        throw new Error("Could not allocate a game code.");
+      }
       return {
         gameCode,
         token: Token.create(

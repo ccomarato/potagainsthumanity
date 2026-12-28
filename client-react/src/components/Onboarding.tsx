@@ -1,0 +1,308 @@
+import { useRef, useState } from "react";
+
+/**
+ * First-time onboarding (item 3): contextual hints shown once
+ * ever, a tap-for-definition glossary, and an optional guided
+ * tutorial. Hints remember dismissal in localStorage.
+ */
+
+export type HintId = "submit" | "headHobo" | "judging" | "bushwick" | "virtual";
+
+const HINT_TEXT: Record<HintId, string> = {
+  submit: "Pick the White Card that best completes the Black Card.",
+  headHobo: "You're the Head Hobo — you judge this round. Pick the funniest.",
+  judging: "The Head Hobo picks a winner. That player gets a Boner Point.",
+  bushwick: "Bushwick: discard a card you hate for a new one, once per game.",
+  virtual: "Virtual players are computer opponents with personalities.",
+};
+
+const hintKey = (id: HintId): string => `pot-hint-seen-${id}`;
+
+export const hintSeen = (id: HintId): boolean => {
+  try {
+    return window.localStorage.getItem(hintKey(id)) === "1";
+  } catch {
+    return false;
+  }
+};
+
+const markHintSeen = (id: HintId): void => {
+  try {
+    window.localStorage.setItem(hintKey(id), "1");
+  } catch {
+    // Private mode etc.: the hint may show again next time.
+  }
+};
+
+/** One-line contextual hint; dismissing it hides it forever. */
+export function Hint({ id }: { id: HintId }) {
+  const [dismissed, setDismissed] = useState(() => hintSeen(id));
+  if (dismissed) return null;
+  return (
+    <div
+      role="note"
+      className="flex items-center gap-2 rounded-2xl border border-yellow-300/60 bg-[#290062]/90 px-4 py-2.5 text-sm font-bold text-purple-50 shadow-lg"
+    >
+      <span aria-hidden className="shrink-0 text-yellow-300">
+        💡
+      </span>
+      <span className="min-w-0 flex-1">{HINT_TEXT[id]}</span>
+      <button
+        type="button"
+        aria-label="Dismiss hint"
+        onClick={() => {
+          markHintSeen(id);
+          setDismissed(true);
+        }}
+        className="shrink-0 rounded-full px-2 py-0.5 font-black text-yellow-300 hover:bg-purple-800"
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
+export const GLOSSARY: Record<string, string> = {
+  "Head Hobo":
+    "The judge for the round. Everyone else plays a White Card; the Head Hobo picks the funniest and that player scores.",
+  Bushwick:
+    "Discard a White Card you hate, publicly, and draw a replacement. Once per game.",
+  "Boner Point":
+    "A point. Win a round, get a Boner Point. First to the target score wins the game.",
+  "Virtual players":
+    "Computer opponents with personalities. They play cards, judge rounds, and talk trash in chat.",
+};
+
+/** A term that shows its one-line definition when tapped. */
+export function GlossaryTerm({ term }: { term: string }) {
+  const [open, setOpen] = useState(false);
+  const definition = GLOSSARY[term];
+  if (!definition) return <>{term}</>;
+  return (
+    <span className="inline">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="font-black text-yellow-300 underline decoration-dotted underline-offset-2"
+      >
+        {term}
+      </button>
+      {open ? (
+        <span className="mt-1 block rounded-xl bg-purple-950/80 px-3 py-2 text-left text-xs font-bold text-purple-100">
+          {definition}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** Row of tappable glossary terms for rules/settings/about surfaces. */
+export function GlossaryBar() {
+  return (
+    <div className="flex flex-wrap items-start gap-x-3 gap-y-1 text-sm text-purple-200">
+      <span className="font-bold text-purple-300">Tap a term:</span>
+      {Object.keys(GLOSSARY).map((term) => (
+        <GlossaryTerm key={term} term={term} />
+      ))}
+    </div>
+  );
+}
+
+interface TutorialScreen {
+  title: string;
+  body: string;
+  visual: React.ReactNode;
+}
+
+const blackCard = (text: string) => (
+  <div className="mx-auto w-44 -rotate-2 rounded-2xl bg-black p-4 shadow-2xl">
+    <p className="text-lg font-black leading-snug text-white">{text}</p>
+  </div>
+);
+
+const whiteCard = (text: string) => (
+  <div className="mx-auto w-44 rotate-2 rounded-2xl bg-white p-4 shadow-2xl">
+    <p className="text-lg font-black leading-snug text-purple-950">{text}</p>
+  </div>
+);
+
+const SCREENS: TutorialScreen[] = [
+  {
+    title: "The Black Card",
+    body: "Every round starts with a Black Card — a question or a fill-in-the-blank. This is the prompt everyone answers.",
+    visual: blackCard("The secret ingredient is ____."),
+  },
+  {
+    title: "Your hand",
+    body: "You hold ten White Cards. Pick the one that best completes the Black Card and tap it to play. Funniest wins, not most sensible.",
+    visual: whiteCard("A disappointing birthday party."),
+  },
+  {
+    title: "The Head Hobo judges",
+    body: "One player each round is the Head Hobo. They don't play a card — they read everyone's answers and pick the winner.",
+    visual: (
+      <div className="text-center text-6xl" aria-hidden>
+        ★
+      </div>
+    ),
+  },
+  {
+    title: "Boner Points",
+    body: "Win a round, get a Boner Point. First player to the target score wins the game and the glory.",
+    visual: (
+      <div className="text-center text-6xl" aria-hidden>
+        🏆
+      </div>
+    ),
+  },
+  {
+    title: "Bushwick",
+    body: "Stuck with a card you hate? Bushwick it: discard it publicly and draw a replacement. Once per game, so spend it wisely.",
+    visual: whiteCard("This card. Discard this card."),
+  },
+  {
+    title: "Virtual players",
+    body: "Short on humans? Virtual players fill the table — computer opponents with personalities who play, judge, and talk trash in chat.",
+    visual: (
+      <div className="text-center text-6xl" aria-hidden>
+        🤖
+      </div>
+    ),
+  },
+];
+
+/**
+ * Optional guided tutorial: swipeable cards, skippable anytime,
+ * ending with Create / Join actions.
+ */
+export function Tutorial({
+  onClose,
+  onCreate,
+  onJoin,
+}: {
+  onClose: () => void;
+  onCreate: () => void;
+  onJoin: () => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const last = index === SCREENS.length - 1;
+
+  const goTo = (next: number) => {
+    const clamped = Math.max(0, Math.min(SCREENS.length - 1, next));
+    setIndex(clamped);
+    scrollerRef.current?.scrollTo({
+      left: clamped * scrollerRef.current.clientWidth,
+      behavior: "smooth",
+    });
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 px-4"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="How to play"
+        className="w-full max-w-md rounded-3xl border border-purple-700 bg-[#290062] p-5 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onClose();
+          if (e.key === "ArrowRight") goTo(index + 1);
+          if (e.key === "ArrowLeft") goTo(index - 1);
+        }}
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-black text-white">How to play</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full border border-purple-500 px-3 py-1 text-sm font-bold text-purple-100 hover:bg-purple-800"
+          >
+            Skip
+          </button>
+        </div>
+        <div
+          ref={scrollerRef}
+          className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            if (el.clientWidth > 0) {
+              setIndex(Math.round(el.scrollLeft / el.clientWidth));
+            }
+          }}
+        >
+          {SCREENS.map((screen) => (
+            <section
+              key={screen.title}
+              className="flex w-full shrink-0 snap-center flex-col gap-4 px-1 py-2"
+            >
+              <div className="flex min-h-44 items-center justify-center">
+                {screen.visual}
+              </div>
+              <h3 className="text-center text-xl font-black text-yellow-300">
+                {screen.title}
+              </h3>
+              <p className="text-center font-bold text-purple-100">
+                {screen.body}
+              </p>
+            </section>
+          ))}
+        </div>
+        <div
+          className="mt-4 flex justify-center gap-1.5"
+          aria-label={`Step ${index + 1} of ${SCREENS.length}`}
+        >
+          {SCREENS.map((screen, i) => (
+            <button
+              key={screen.title}
+              type="button"
+              aria-label={`Go to ${screen.title}`}
+              onClick={() => goTo(i)}
+              className={`h-2.5 w-2.5 rounded-full ${i === index ? "bg-yellow-300" : "bg-purple-600"}`}
+            />
+          ))}
+        </div>
+        {last ? (
+          <div className="mt-5 flex gap-2">
+            <button
+              type="button"
+              onClick={onCreate}
+              className="flex-1 rounded-xl bg-yellow-300 px-4 py-3 font-black text-purple-950 hover:bg-yellow-200"
+            >
+              Create a game
+            </button>
+            <button
+              type="button"
+              onClick={onJoin}
+              className="flex-1 rounded-xl border border-purple-500 px-4 py-3 font-black text-purple-100 hover:bg-purple-800"
+            >
+              Join a game
+            </button>
+          </div>
+        ) : (
+          <div className="mt-5 flex gap-2">
+            <button
+              type="button"
+              disabled={index === 0}
+              onClick={() => goTo(index - 1)}
+              className="rounded-xl border border-purple-500 px-4 py-3 font-black text-purple-100 hover:bg-purple-800 disabled:opacity-40"
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              onClick={() => goTo(index + 1)}
+              className="flex-1 rounded-xl bg-yellow-300 px-4 py-3 font-black text-purple-950 hover:bg-yellow-200"
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

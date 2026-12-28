@@ -87,6 +87,9 @@ export const Schema = {
         {
           $ref: "#/definitions/Leave",
         },
+        {
+          $ref: "#/definitions/ReportPlayer",
+        },
       ],
     },
     AddOperation: {
@@ -446,6 +449,30 @@ export const Schema = {
         },
       },
       required: ["action", "user"],
+      type: "object",
+    },
+    ReportPlayer: {
+      additionalProperties: false,
+      description:
+        "A player reports another player. Silent: stored for the admin page only; the reported player is never notified.",
+      properties: {
+        action: {
+          enum: ["ReportPlayer"],
+          type: "string",
+        },
+        note: {
+          maxLength: 500,
+          type: "string",
+        },
+        reason: {
+          enum: ["Harassment", "Hate speech", "Spam"],
+          type: "string",
+        },
+        user: {
+          $ref: "#/definitions/Id",
+        },
+      },
+      required: ["action", "user", "reason"],
       type: "object",
     },
     Leave: {

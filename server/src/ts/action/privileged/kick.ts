@@ -35,6 +35,23 @@ export const removeUser = (
     throw new InvalidActionError("Can't do this with AIs.");
   }
 
+  // A kick blocks rejoining this lobby for 15 minutes (matched on
+  // user id, display name, or hashed IP at join). The owner can
+  // never be blocked. Leaving voluntarily blocks nothing.
+  if (leaveReason === "Kicked" && userId !== lobby.owner) {
+    const now = Date.now();
+    lobby.kickBlocks = [
+      ...(lobby.kickBlocks ?? []).filter((block) => block.expiresAt > now),
+      {
+        userId,
+        name: user.name,
+        ...(user.ipHash !== undefined ? { ipHash: user.ipHash } : {}),
+        expiresAt: now + 15 * 60_000,
+      },
+    ];
+  }
+
+
   const allEvents = [
     Event.targetAllAndPotentiallyClose(
       PresenceChanged.left(userId, leaveReason),

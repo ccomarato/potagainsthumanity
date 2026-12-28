@@ -21,3 +21,20 @@ export class InvalidActionError extends Errors.MassiveDecksError<Details> {
     reason: this.reason,
   });
 }
+
+/** Soft abuse rate limit tripped; the player may retry shortly. */
+export class RateLimitedError extends Errors.MassiveDecksError<Details> {
+  public readonly status = HttpStatus.TOO_MANY_REQUESTS;
+  public readonly reason: string;
+
+  public constructor(reason: string) {
+    super(reason);
+    this.reason = reason;
+    Error.captureStackTrace(this, RateLimitedError);
+  }
+
+  public details: () => Details = () => ({
+    error: "RateLimited",
+    reason: this.reason,
+  });
+}

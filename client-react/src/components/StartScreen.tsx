@@ -5,6 +5,7 @@ import { loadSavedSession } from "../session";
 import { randomGameName } from "../randomGameName";
 import type { GameSummary } from "../types";
 import { ErrorBanner, FieldError } from "./GameMessage";
+import { GlossaryBar, Tutorial } from "./Onboarding";
 
 export interface Session {
   gameCode: string;
@@ -176,6 +177,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
     ?.trim()
     .toUpperCase();
   const [activeTab, setActiveTab] = useState<StartTab>(inviteCode ? "join" : "new");
+  const [showTutorial, setShowTutorial] = useState(false);
   const [version, setVersion] = useState<string | null | false>(null);
   const [games, setGames] = useState<GameSummary[]>([]);
   const [gamesError, setGamesError] = useState<string | null>(null);
@@ -443,6 +445,13 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
             Default rules apply. Decks, rules, time limits and privacy are set in the game
             screen once you are in.
           </p>
+          <button
+            type="button"
+            onClick={() => setShowTutorial(true)}
+            className="mt-3 text-sm font-black text-yellow-300 underline decoration-dotted underline-offset-4 hover:text-yellow-200"
+          >
+            New here? Take the tutorial
+          </button>
         </section>
       ) : null}
 
@@ -600,6 +609,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               Republic of Podthundistan as a heavily bastardized fork of the GitHub project
               Massive Decks.
             </p>
+            <GlossaryBar />
             <h3 className="mt-2 text-base font-bold text-white">How to play:</h3>
             <p>Each player has a hand of White Cards.</p>
             <p>
@@ -764,6 +774,20 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
             </p>
           </div>
         </section>
+      ) : null}
+
+      {showTutorial ? (
+        <Tutorial
+          onClose={() => setShowTutorial(false)}
+          onCreate={() => {
+            setShowTutorial(false);
+            setActiveTab("new");
+          }}
+          onJoin={() => {
+            setShowTutorial(false);
+            setActiveTab("join");
+          }}
+        />
       ) : null}
 
       <footer className="text-center text-xs text-purple-400">

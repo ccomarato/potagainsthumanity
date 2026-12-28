@@ -7,6 +7,7 @@ import { useServerNow } from "../serverTime";
 import { CallCardView, slotCount } from "./CallCard";
 import { ConfigTabs } from "./ConfigTabs";
 import { ErrorBanner, useGameMessage } from "./GameMessage";
+import { GlossaryBar, GlossaryTerm, Hint, hintSeen, type HintId } from "./Onboarding";
 import { StageTimer } from "./StageTimer";
 import type { Session } from "./StartScreen";
 import type {
@@ -224,7 +225,7 @@ export function GameScreen({
   session: Session;
   onLeave: () => void;
 }) {
-  const { status, sync, syncReceivedAt, lastEvent, lastError, eventLog, chatMessages, mentionAlert, dismissMentionAlert, resync, send, disconnect } =
+  const { status, sync, syncReceivedAt, lastEvent, lastError, eventLog, chatMessages, mentionAlert, dismissMentionAlert, reportReceivedCount, resync, send, disconnect } =
     useGameSocket(session.gameCode, session.token);
   const serverNow = useServerNow(sync, syncReceivedAt);
   const myUid = decodeUid(session.token);
@@ -385,6 +386,43 @@ export function GameScreen({
   // The code/buttons panel hides behind the cog during a game;
   // it starts open in the lobby so the invite link is handy.
   const headerPanelOpen = showHeaderPanel ?? !sync?.state.game;
+
+  // Contextual first-game hints: one at a time, each shown once
+  // ever (dismissal remembered in localStorage).
+  const hintRound = sync?.state.game?.round;
+  const hintNoHobo =
+    sync?.state.game?.rules.houseRules.noHobo !== undefined;
+  const hintIsCzar = Boolean(
+    !hintNoHobo && myUid && hintRound?.czar === myUid,
+  );
+  const hintCanPlay = Boolean(
+    hintRound?.stage === "Playing" &&
+      myUid &&
+      hintRound.players.includes(myUid) &&
+      !hintIsCzar &&
+      !hintRound.played.includes(myUid) &&
+      headerMe?.role === "Player",
+  );
+  const hintBushwick = Boolean(
+    hintCanPlay &&
+      (sync?.state.game?.rules.houseRules.neverHaveIEver ??
+        sync?.state.config.rules.houseRules.neverHaveIEver),
+  );
+  const virtualSpoke = chatMessages.some(
+    (message) => sync?.state.users[message.user]?.control === "Computer",
+  );
+  const activeHint: HintId | null =
+    hintIsCzar && hintRound && !hintSeen("headHobo")
+      ? "headHobo"
+      : hintCanPlay && !hintSeen("submit")
+        ? "submit"
+        : hintRound?.stage === "Judging" && !hintSeen("judging")
+          ? "judging"
+          : hintBushwick && !hintSeen("bushwick")
+            ? "bushwick"
+            : virtualSpoke && !hintSeen("virtual")
+              ? "virtual"
+              : null;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 py-3 sm:px-4 sm:py-4">
@@ -636,6 +674,8 @@ export function GameScreen({
         </div>
       ) : null}
 
+      {activeHint ? <Hint key={activeHint} id={activeHint} /> : null}
+
       {sync ? (
         <SyncView
           sync={sync}
@@ -649,6 +689,7 @@ export function GameScreen({
           inviteCopied={inviteCopied}
           send={send}
           lastError={lastError}
+          reportReceivedCount={reportReceivedCount}
           onEndGame={handleLeave}
         />
       ) : null}
@@ -1025,14 +1066,31 @@ function PlayerStrip({
   myUid,
   canModerate,
   send,
+  reportReceivedCount,
 }: {
   state: PublicGame;
   game?: ActiveGame;
   myUid: string | null;
   canModerate: boolean;
   send: (action: Record<string, unknown>) => void;
+  reportReceivedCount: number;
 }) {
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState<string>("Harassment");
+  const [reportNote, setReportNote] = useState("");
+  const [reportThanks, setReportThanks] = useState(false);
+  const seenReportCount = useRef(reportReceivedCount);
+  useEffect(() => {
+    if (reportReceivedCount > seenReportCount.current) {
+      seenReportCount.current = reportReceivedCount;
+      setReportThanks(true);
+      setReportOpen(false);
+      setMenuFor(null);
+      const timer = window.setTimeout(() => setReportThanks(false), 6000);
+      return () => window.clearTimeout(timer);
+    }
+  }, [reportReceivedCount]);
   const { confirm } = useGameMessage();
   const longPressTimer = useRef<number | null>(null);
   const clearLongPress = () => {
@@ -1067,11 +1125,23 @@ function PlayerStrip({
           const dimmed = user.presence === "Left" || user.connection === "Disconnected" || player?.presence === "Away";
           const moderatable =
             canModerate && id !== myUid && user.control === "Human" && user.presence === "Joined";
+          // Anyone may report a human player; virtuals cannot be reported.
+          const reportable =
+            id !== myUid && user.control === "Human" && user.presence === "Joined";
+          const hasMenu = moderatable || reportable;
           return (
             <div
               key={id}
+              onClick={
+                hasMenu
+                  ? () => {
+                      setReportOpen(false);
+                      setMenuFor(menuFor === id ? null : id);
+                    }
+                  : undefined
+              }
               onContextMenu={
-                moderatable
+                hasMenu
                   ? (event) => {
                       event.preventDefault();
                       setMenuFor(id);
@@ -1079,17 +1149,17 @@ function PlayerStrip({
                   : undefined
               }
               onPointerDown={
-                moderatable
+                hasMenu
                   ? () => {
                       clearLongPress();
                       longPressTimer.current = window.setTimeout(() => setMenuFor(id), 500);
                     }
                   : undefined
               }
-              onPointerUp={moderatable ? clearLongPress : undefined}
-              onPointerLeave={moderatable ? clearLongPress : undefined}
-              onPointerCancel={moderatable ? clearLongPress : undefined}
-              title={moderatable ? "Long-press or right-click for player options" : undefined}
+              onPointerUp={hasMenu ? clearLongPress : undefined}
+              onPointerLeave={hasMenu ? clearLongPress : undefined}
+              onPointerCancel={hasMenu ? clearLongPress : undefined}
+              title={hasMenu ? "Tap for player options" : undefined}
               className={`relative flex w-max min-w-24 max-w-40 shrink-0 select-none flex-col rounded-xl px-2.5 py-1.5 text-center ${
                 isWinner
                   ? "bg-yellow-300 text-purple-950 ring-4 ring-yellow-100"
@@ -1136,42 +1206,117 @@ function PlayerStrip({
           );
         })}
       </div>
+      {reportThanks ? (
+        <p role="status" className="mt-3 rounded-xl bg-purple-950/80 px-3 py-2 text-sm font-bold text-purple-100">
+          Thanks — we&apos;ll take a look.
+        </p>
+      ) : null}
       {menuFor && menuUser ? (
         <div className="mt-3 rounded-xl bg-purple-950/80 p-3">
           <p className="mb-2 text-sm font-black text-white">{menuUser.name}</p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={async () => {
-                if (await confirm(`Remove ${menuUser.name} from the game?`, "Remove")) {
-                  send({ action: "Kick", user: menuFor });
-                  setMenuFor(null);
-                }
-              }}
-              className="rounded-lg bg-red-600 px-3 py-2 text-sm font-black text-white hover:bg-red-500"
-            >
-              Remove from game
-            </button>
-            {game && menuPlayer && menuPlayer.presence !== "Away" ? (
+          {reportOpen ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-sm font-bold text-purple-200">
+                Report {menuUser.name} for:
+              </p>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Report reason">
+                {["Harassment", "Hate speech", "Spam"].map((reason) => (
+                  <button
+                    key={reason}
+                    type="button"
+                    role="radio"
+                    aria-checked={reportReason === reason}
+                    onClick={() => setReportReason(reason)}
+                    className={`rounded-lg px-3 py-2 text-sm font-black ${
+                      reportReason === reason
+                        ? "bg-yellow-300 text-purple-950"
+                        : "border border-purple-500 text-purple-100 hover:bg-purple-800"
+                    }`}
+                  >
+                    {reason}
+                  </button>
+                ))}
+              </div>
+              <input
+                value={reportNote}
+                onChange={(event) => setReportNote(event.target.value)}
+                maxLength={500}
+                placeholder="Optional note"
+                aria-label="Optional report note"
+                className="w-full rounded-xl border border-purple-600 bg-purple-950/70 px-3 py-2 text-sm font-bold text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
+              />
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    send({
+                      action: "ReportPlayer",
+                      user: menuFor,
+                      reason: reportReason,
+                      ...(reportNote.trim() ? { note: reportNote.trim() } : {}),
+                    });
+                    setReportNote("");
+                  }}
+                  className="rounded-lg bg-red-600 px-3 py-2 text-sm font-black text-white hover:bg-red-500"
+                >
+                  Send report
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReportOpen(false)}
+                  className="rounded-lg border border-purple-500 px-3 py-2 text-sm font-bold text-purple-100 hover:bg-purple-800"
+                >
+                  Back
+                </button>
+              </div>
+              <p className="text-xs text-purple-400">
+                Reports are silent — {menuUser.name} won&apos;t be told.
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  send({ action: "SetPlayerAway", player: menuFor });
-                  setMenuFor(null);
-                }}
-                className="rounded-lg border border-purple-500 px-3 py-2 text-sm font-black text-purple-100 hover:bg-purple-800"
+                onClick={() => setReportOpen(true)}
+                className="rounded-lg border border-red-400/60 px-3 py-2 text-sm font-black text-red-200 hover:bg-red-950"
               >
-                Mark as away
+                Report player
               </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => setMenuFor(null)}
-              className="rounded-lg border border-purple-500 px-3 py-2 text-sm font-bold text-purple-100 hover:bg-purple-800"
-            >
-              Cancel
-            </button>
-          </div>
+              {canModerate ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (await confirm(`Remove ${menuUser.name} from the game?`, "Remove")) {
+                      send({ action: "Kick", user: menuFor });
+                      setMenuFor(null);
+                    }
+                  }}
+                  className="rounded-lg bg-red-600 px-3 py-2 text-sm font-black text-white hover:bg-red-500"
+                >
+                  Remove from game
+                </button>
+              ) : null}
+              {canModerate && game && menuPlayer && menuPlayer.presence !== "Away" ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    send({ action: "SetPlayerAway", player: menuFor });
+                    setMenuFor(null);
+                  }}
+                  className="rounded-lg border border-purple-500 px-3 py-2 text-sm font-black text-purple-100 hover:bg-purple-800"
+                >
+                  Mark as away
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setMenuFor(null)}
+                className="rounded-lg border border-purple-500 px-3 py-2 text-sm font-bold text-purple-100 hover:bg-purple-800"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
         </div>
       ) : null}
     </section>
@@ -1188,6 +1333,9 @@ function ReadOnlySettings({ state }: { state: PublicGame }) {
   return (
     <section className="rounded-2xl bg-purple-900/60 p-5 shadow-lg backdrop-blur">
       <h2 className="mb-3 text-lg font-black text-white">Game settings</h2>
+      <div className="mb-3">
+        <GlossaryBar />
+      </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <dt className="text-purple-300">Hand size</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.handSize}</dd>
@@ -1271,6 +1419,7 @@ function SyncView({
   inviteCopied,
   send,
   lastError,
+  reportReceivedCount,
   onEndGame,
 }: {
   sync: Sync;
@@ -1284,6 +1433,7 @@ function SyncView({
   inviteCopied: boolean;
   send: (action: Record<string, unknown>) => void;
   lastError: string | null;
+  reportReceivedCount: number;
   onEndGame: () => void;
 }) {
   const state = sync.state;
@@ -1633,7 +1783,7 @@ function SyncView({
 
   return (
     <>
-      <PlayerStrip state={state} game={game} myUid={myUid} canModerate={privileged} send={send} />
+      <PlayerStrip state={state} game={game} myUid={myUid} canModerate={privileged} send={send} reportReceivedCount={reportReceivedCount} />
 
       {state.errors && state.errors.length > 0 ? (
         <ErrorBanner
@@ -1766,6 +1916,13 @@ function SyncView({
               <StageTimer round={round} stages={game.rules.stages} serverNow={serverNow} dark={isCzar} />
             </div>
             <p className="mt-2 font-bold">{stageInstruction}</p>
+            {!noHobo ? (
+              <p className="mt-1 text-xs">
+                <GlossaryTerm term="Head Hobo" />
+                {" · "}
+                <GlossaryTerm term="Boner Point" />
+              </p>
+            ) : null}
             {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" && me?.role === "Player" && me?.control === "Human" ? (
               <button
                 type="button"

@@ -10,6 +10,12 @@ export interface User {
   role: Role;
   /** Why the user left, if they did. Internal: kicked users may not resume by name. */
   leaveReason?: "Left" | "Kicked";
+  /**
+   * One-way hash of the IP this user joined from. Internal, never
+   * sent to clients; used only so a kick can block rejoining the
+   * same lobby for 15 minutes. The raw IP is never stored.
+   */
+  ipHash?: string;
 }
 
 /**
@@ -96,6 +102,6 @@ export const create = (
  * Gives a version of the user with only publicly visible properties.
  */
 export const censor: (user: User) => Public = (user) => {
-  const { leaveReason: _leaveReason, ...publicUser } = user;
+  const { leaveReason: _leaveReason, ipHash: _ipHash, ...publicUser } = user;
   return publicUser;
 };

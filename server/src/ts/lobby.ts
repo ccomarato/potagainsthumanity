@@ -35,8 +35,24 @@ export interface Lobby {
    * may hang out on the final page. Internal; not shown to clients.
    */
   tornDown?: boolean;
+  /**
+   * Players the owner kicked, blocked from rejoining this lobby
+   * until `expiresAt` (kick time + 15 minutes). Internal; not
+   * shown to clients. Entries are pruned lazily on join.
+   */
+  kickBlocks?: KickBlock[];
   errors: Errors.Details[];
   chat?: ChatMessage[];
+}
+
+/** A kicked player's rejoin block for one lobby. */
+export interface KickBlock {
+  userId: User.Id;
+  name: User.Name;
+  /** Hashed IP at kick time, if known. Raw IPs are never stored. */
+  ipHash?: string;
+  /** Epoch milliseconds when the block lapses. */
+  expiresAt: number;
 }
 
 export const fromJSON = (object: Lobby): Lobby =>
@@ -126,6 +142,7 @@ export function create(
   gameCode: GameCode,
   creation: CreateLobby,
   defaults: Config.Defaults,
+  ownerIpHash?: string,
 ): {
   lobby: Lobby;
   tasks: LoadDeckSummary[];
@@ -134,7 +151,12 @@ export function create(
   const { config, tasks } = fromDefaults(gameCode, creation.name, defaults);
   const lobby = {
     nextUserId: 1,
-    users: { [ownerId]: User.create(creation.owner, "Player", "Privileged") },
+    users: {
+      [ownerId]: {
+        ...User.create(creation.owner, "Player", "Privileged"),
+        ...(ownerIpHash !== undefined ? { ipHash: ownerIpHash } : {}),
+      },
+    },
     owner: ownerId,
     config: config,
     errors: [],

@@ -4,6 +4,12 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.1 — 2026-12-28
+
+- **Abuse controls:** broad rate limits (20 game creations per hour, chat burst then 1 per second, 30 failed joins per hour) with soft “slow down” errors; player reporting (Harassment, Hate speech, Spam) reviewed silently on the admin page; kicking a player blocks them from rejoining that game for 15 minutes.
+- **First-time onboarding:** one-time contextual hints in your first game, tap-to-define glossary for Head Hobo, Bushwick, Boner Point, and virtual players, and an optional guided tutorial linked from the create page.
+- **Join codes:** random four-character codes again (the database store had briefly issued predictable two-character codes).
+
 ## v0.8.0 — 2026-12-28
 
 - **Games survive server restarts:** live games now store in PostgreSQL instead of memory, so a deploy or crash no longer kills games in progress. Events are sent only after the write commits.

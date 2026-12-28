@@ -2,7 +2,7 @@ import HttpStatus from "http-status-codes";
 
 import * as Errors from "../errors.js";
 
-export type Reason = "UsernameAlreadyInUse";
+export type Reason = "UsernameAlreadyInUse" | "RemovedFromGame";
 
 export interface Details extends Errors.Details {
   error: "Registration";
@@ -48,5 +48,19 @@ export class UsernameAlreadyInUseError extends RegistrationError<UsernameDetails
     return {
       username: this.username,
     };
+  }
+}
+
+/** A kicked player tried to rejoin the same lobby within 15 minutes. */
+export class RemovedFromGameError extends RegistrationError<Record<string, never>> {
+  protected readonly reason = "RemovedFromGame";
+
+  public constructor() {
+    super("You were removed from this game.");
+    Error.captureStackTrace(this, RemovedFromGameError);
+  }
+
+  protected moreDetails(): Record<string, never> {
+    return {};
   }
 }

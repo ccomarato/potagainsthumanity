@@ -24,6 +24,7 @@ import {
 } from "../config";
 import type { PublicConfig } from "../types";
 import { ErrorBanner } from "./GameMessage";
+import { GlossaryBar } from "./Onboarding";
 
 type Tab = "decks" | "rules" | "stages" | "privacy";
 
@@ -412,6 +413,7 @@ export function ConfigTabs({
 
       {tab === "rules" ? (
         <div className="flex flex-col gap-3">
+          <GlossaryBar />
           <div className="grid grid-cols-2 gap-3">
             <NumberField
               label="Hand size"

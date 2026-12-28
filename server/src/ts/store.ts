@@ -68,6 +68,7 @@ export abstract class Store {
     creation: CreateLobby,
     secret: string,
     defaults: LobbyConfig.Defaults,
+    ownerIpHash?: string,
   ): Promise<{ gameCode: GameCode; token: Token; tasks: Iterable<Task> }>;
 
   /**
