@@ -4,6 +4,10 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.6 — 2026-12-28
+
+- **Tutorial:** the Other Optional Settings card now reads title, intro, then the list; Decks wording clarified.
+
 ## v0.8.5 — 2026-12-28
 
 - **Sound engine:** effects now play through WebAudio buffers instead of primed audio elements, which could swallow the game-start doorbell (and, in a bad session, every sound).

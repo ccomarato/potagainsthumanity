@@ -108,6 +108,8 @@ interface TutorialScreen {
   title: string;
   body: string;
   visual: React.ReactNode;
+  /** Render the visual below the title/body (the settings list). */
+  visualAfter?: boolean;
 }
 
 const blackCard = (text: string) => (
@@ -136,7 +138,7 @@ const whiteCard = (text: string) => (
 
 const SETTINGS: [string, string][] = [
   ["The Crackdown", "Trade a Boner Point to dump your hand and draw fresh."],
-  ["Decks", "Which card decks are in the game."],
+  ["Decks", "Select which card decks are in the game."],
   ["Time limits", "Clocks for playing, revealing, and judging; soft or hard when time runs out."],
   ["Privacy", "Public listing, audience mode, and a game password."],
 ];
@@ -231,6 +233,7 @@ const SCREENS: TutorialScreen[] = [
     title: "Other Optional Settings",
     body: "The game owner can also change these in the settings panel, any time:",
     visual: settingsList,
+    visualAfter: true,
   },
 ];
 
@@ -302,15 +305,18 @@ export function Tutorial({
               key={screen.title}
               className="flex w-full shrink-0 snap-center flex-col gap-4 px-1 py-2"
             >
-              <div className="flex min-h-44 items-center justify-center">
-                {screen.visual}
-              </div>
+              {screen.visualAfter ? null : (
+                <div className="flex min-h-44 items-center justify-center">
+                  {screen.visual}
+                </div>
+              )}
               <h3 className="text-center text-xl font-black text-yellow-300">
                 {screen.title}
               </h3>
               <p className="text-center font-bold text-purple-100">
                 {screen.body}
               </p>
+              {screen.visualAfter ? screen.visual : null}
             </section>
           ))}
         </div>
