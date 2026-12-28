@@ -802,25 +802,38 @@ function ChatPanel({
   };
 
   const renderText = (message: ChatMessage) => {
-    if (message.mentions.length === 0) return message.text;
     const names = [...message.mentions]
       .sort((a, b) => b.name.length - a.name.length)
       .map((mention) => mention.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    const parts = message.text.split(new RegExp(`(@(?:${names.join("|")}))`, "g"));
-    return parts.map((part, index) =>
-      part.startsWith("@") &&
-      message.mentions.some((mention) => part === `@${mention.name}`) ? (
-        <span
-          key={index}
-          className="rounded bg-yellow-300/25 px-0.5 font-black text-yellow-200"
-        >
-          {part}
-        </span>
+    const renderMentions = (text: string, keyPrefix: string) => {
+      if (names.length === 0) return text;
+      const parts = text.split(new RegExp(`(@(?:${names.join("|")}))`, "g"));
+      return parts.map((part, index) =>
+        part.startsWith("@") &&
+        message.mentions.some((mention) => part === `@${mention.name}`) ? (
+          <span
+            key={`${keyPrefix}-${index}`}
+            className="rounded bg-yellow-300/25 px-0.5 font-black text-yellow-200"
+          >
+            {part}
+          </span>
+        ) : (
+          <span key={`${keyPrefix}-${index}`}>{part}</span>
+        ),
+      );
+    };
+    // *...* renders italic (book titles in virtual lines).
+    const segments = message.text.split(/(\*[^*]+\*)/g);
+    if (segments.length === 1) return renderMentions(message.text, "m");
+    return segments.map((segment, index) =>
+      segment.startsWith("*") && segment.endsWith("*") && segment.length > 2 ? (
+        <em key={index}>{renderMentions(segment.slice(1, -1), `i${index}`)}</em>
       ) : (
-        <span key={index}>{part}</span>
+        <span key={index}>{renderMentions(segment, `s${index}`)}</span>
       ),
     );
   };
+
 
   return (
     <section

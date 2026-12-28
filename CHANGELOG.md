@@ -6,6 +6,14 @@ under a version heading when that version is tagged.
 
 ## Unreleased
 
+## v0.7.5 — 2026-12-27
+
+- **Virtual player development:** Paul Stanley (79 lines), Gene Simmons (60), and Bruce Kulick (20, crossing into developing tier at 0.75x) get big line additions; The Big Thropper gets lose lines. Paul gains a second join greeting, “The rollercoaster is about to begin.”
+- **Scripted reactions:** Pope Leo XIV answers Paul Stanley’s pope-died line with the John Paul I story when both are at the table; Bruce Kulick and Paul Stanley occasionally comment on Gene Simmons round wins; Bruce occasionally comments on a Nikki Sixx round win. Each at most once per game.
+- **Solo-live fix:** the “hobos congregate” answer can no longer reply to a suppressed opening line; Bruce Kulick walks alone on either side of the exchange.
+- **Chat italics:** *…* in chat now renders italic, so book titles like *The Dirt* slant properly.
+
+
 ## v0.7.4 — 2026-12-26
 
 - **New virtual player: Ozzy** — joins with “Let the madness begin!” and arrives developed, with 38 lines across general, win/lose round, and win/lose game.

@@ -187,7 +187,17 @@ const handleAmbient = (
       return {
         lobby,
         events: [Event.targetAll(message)],
-        timeouts: [...next, ...addressReplyTimeouts(lobby, speaker, text, 0)],
+        timeouts: [
+          ...next,
+          ...addressReplyTimeouts(lobby, speaker, text, 0),
+          ...spokenReactionTimeouts(
+            lobby,
+            speaker,
+            name,
+            text,
+            game.round.id,
+          ),
+        ],
       };
     }
   }
@@ -288,6 +298,57 @@ const ADDRESS_MAX_RESPONDERS = 3;
  * the chain depth of the message being answered (0 for a live
  * player's message or ordinary trash talk).
  */
+/**
+ * Scripted answer to an exact line just spoken (Paul's pope
+ * line -> Pope Leo XIV; Paul's pistol line -> LOVE GUN), fired
+ * only if a responder is actually at the table. Speak-time, so
+ * a line suppressed by the no-two-in-a-row rule triggers
+ * nothing.
+ */
+const spokenReactionTimeouts = (
+  lobby: Lobby.Lobby,
+  speaker: string,
+  speakerName: string,
+  text: string,
+  round: number,
+): Timeout.After[] => {
+  const trigger = TrashTalk.reactions.find(
+    (r) => r.speaker === speakerName && r.spoken === text,
+  );
+  if (trigger === undefined) {
+    return [];
+  }
+  const candidates = Object.entries(lobby.users)
+    .filter(
+      ([id, u]) =>
+        id !== speaker && u.control === "Computer" && u.presence === "Joined",
+    )
+    .filter(([, u]) =>
+      Array.isArray(trigger.responder)
+        ? trigger.responder.includes(u.name)
+        : u.name === trigger.responder,
+    )
+    .map(([id]) => id);
+  if (candidates.length === 0) {
+    return [];
+  }
+  const reaction = TrashTalk.exactReactionFor(speakerName, text, lobby);
+  if (reaction === undefined) {
+    return [];
+  }
+  return [
+    {
+      timeout: {
+        ...of(pick(candidates), round),
+        say: reaction.text,
+        sayOnlyInGame: round >= 0,
+        hop: 2,
+      },
+      after: Math.floor(2500 + Math.random() * 2500),
+    },
+  ];
+};
+
 export const addressReplyTimeouts = (
   lobby: Lobby.Lobby,
   sender: string,
@@ -297,7 +358,17 @@ export const addressReplyTimeouts = (
   if (hop >= ADDRESS_MAX_HOP) {
     return [];
   }
-  const addressed = addressedVirtuals(lobby, sender, text);
+  const senderName = lobby.users[sender]?.name ?? "";
+  const exactTrigger = TrashTalk.reactions.find(
+    (r) => r.speaker === senderName && r.spoken === text,
+  );
+  const addressed = addressedVirtuals(lobby, sender, text).filter(
+    (id) =>
+      exactTrigger === undefined ||
+      (Array.isArray(exactTrigger.responder)
+        ? !exactTrigger.responder.includes(lobby.users[id]?.name ?? "")
+        : lobby.users[id]?.name !== exactTrigger.responder),
+  );
   if (addressed.length === 0) {
     return [];
   }
@@ -416,17 +487,20 @@ export const soloLiveTimeouts = (
   if (live.length !== 1 || joinedVirtuals.length === 0) {
     return [];
   }
-  const speaker = pick(joinedVirtuals);
+  // Whoever spoke last (e.g. a join greeting) sits out as the
+  // first speaker: their line would be suppressed by the
+  // no-two-in-a-row rule, leaving the congregate answer
+  // replying to a line nobody saw.
+  const eligible = joinedVirtuals.filter((id) => !spokeLast(lobby, id));
+  const speaker = pick(eligible.length > 0 ? eligible : joinedVirtuals);
   const name = (live[0] as { name: string }).name;
-  const timeouts = [
-    sayAfter(
-      speaker,
-      round,
-      `You're the only live player, ${name}? Like a hobo, you were born to walk alone!`,
-      2000,
-      4000,
-    ),
-  ];
+  // Christopher, 2026-12-27: Bruce Kulick walks alone too,
+  // whichever side of the exchange he is on.
+  const opener =
+    lobby.users[speaker]?.name === "Bruce Kulick"
+      ? `You're the only live player, ${name}? Like a hobo, you were born to walk alone. I also walk alone. Can't you see?`
+      : `You're the only live player, ${name}? Like a hobo, you were born to walk alone!`;
+  const timeouts = [sayAfter(speaker, round, opener, 2000, 4000)];
   // A second virtual player always answers the first.
   const others = joinedVirtuals.filter((id) => id !== speaker);
   if (others.length > 0) {
@@ -441,11 +515,17 @@ export const soloLiveTimeouts = (
           : speakerName === "Mr. Rake Da Leaves"
             ? "Rake"
             : speakerName.split(" ")[0];
+    const responder = pick(others);
+    // Christopher, 2026-12-27: Bruce Kulick walks alone too.
+    const answer =
+      lobby.users[responder]?.name === "Bruce Kulick"
+        ? `${firstName}, I walk alone, too. Does that make me a hobo? 🤔`
+        : `${firstName}, don't you know that hobos congregate?`;
     timeouts.push(
       sayAfter(
-        pick(others),
+        responder,
         round,
-        `${firstName}, don't you know that hobos congregate?`,
+        answer,
         4500,
         7000,
         // Terminal: the line names the first speaker, but the
@@ -486,53 +566,59 @@ const withReaction = (
   spokenText: string,
   spoken: Timeout.After[],
 ): Timeout.After[] => {
-  // Check a responder is actually at the table before rolling,
-  // so an absent responder does not burn the line for the game.
-  // When several candidates are scripted (Gene or Bruce answering
-  // Paul), whichever are present are in the running and one is
-  // picked at random.
-  const trigger = TrashTalk.reactions.find(
-    (r) =>
-      r.speaker === speakerName &&
-      r.situation === situation &&
-      (r.spoken === undefined || r.spoken === spokenText),
-  );
-  const candidates =
-    trigger === undefined
-      ? []
-      : joined.filter(
-          (id) =>
-            id !== speaker &&
-            (Array.isArray(trigger.responder)
-              ? trigger.responder.includes(lobby.users[id]?.name ?? "")
-              : lobby.users[id]?.name === trigger.responder),
-        );
-  if (candidates.length === 0) {
+  // Exact-line triggers fire at speak time (spokenReactionTimeouts);
+  // scheduling-time reactions are the situation-only ones. Several
+  // may match (Bruce and Paul both answering a Gene win): each
+  // present responder rolls their chance, and at most one speaks.
+  // Absent responders are checked before rolling, so their line
+  // is not burned for the game.
+  const options = TrashTalk.reactions
+    .filter(
+      (r) =>
+        r.speaker === speakerName &&
+        r.situation === situation &&
+        r.spoken === undefined,
+    )
+    .map((trigger) => ({
+      trigger,
+      candidates: joined.filter(
+        (id) =>
+          id !== speaker &&
+          (Array.isArray(trigger.responder)
+            ? trigger.responder.includes(lobby.users[id]?.name ?? "")
+            : lobby.users[id]?.name === trigger.responder),
+      ),
+    }))
+    .filter(
+      ({ trigger, candidates }) =>
+        candidates.length > 0 &&
+        (trigger.chance === undefined || Math.random() < trigger.chance),
+    );
+  if (options.length === 0) {
     return spoken;
   }
-  const responder = pick(candidates);
-  const reaction = TrashTalk.reactionFor(
-    speakerName,
-    situation,
-    lobby,
-    spokenText,
-  );
-  if (reaction === undefined) {
+  const { trigger, candidates } = pick(options);
+  const text = TrashTalk.reactionText(trigger, lobby);
+  if (text === undefined) {
     return spoken;
   }
   return [
     ...spoken,
     {
       timeout: {
-        ...of(responder, round),
-        say: reaction.text,
+        ...of(pick(candidates), round),
+        say: text,
         sayOnlyInGame: true,
         // Terminal: the line names the speaker, but the scripted
         // bit ends here rather than starting an address chain.
         hop: 2,
       },
-      // After the speaker's 1.5-4s line, so it reads as a reply.
-      after: Math.floor(4500 + Math.random() * 2500),
+      // After the speaker's 1.5-4s line, so it reads as a reply;
+      // sooner when the speaker stayed silent.
+      after:
+        spoken.length > 0
+          ? Math.floor(4500 + Math.random() * 2500)
+          : Math.floor(2000 + Math.random() * 2000),
     },
   ];
 };
@@ -556,16 +642,22 @@ export const reactionTimeouts = (
   }
   if (joined.includes(winner)) {
     const name = lobby.users[winner]?.name ?? winner;
-    if (!TrashTalk.chanceFor(name, 0.2)) {
-      return [];
-    }
-    const text = TrashTalk.line(name, "winRound", lobby);
-    if (text === "") {
-      return [];
-    }
-    return withReaction(lobby, joined, round, winner, name, "winRound", text, [
-      sayAfter(winner, round, text, 1500, 4000),
-    ]);
+    // The winner may stay silent and still draw a scripted
+    // reaction (Bruce on a Gene win), so the reaction check
+    // runs either way.
+    const text = TrashTalk.chanceFor(name, 0.2)
+      ? TrashTalk.line(name, "winRound", lobby)
+      : "";
+    return withReaction(
+      lobby,
+      joined,
+      round,
+      winner,
+      name,
+      "winRound",
+      text,
+      text === "" ? [] : [sayAfter(winner, round, text, 1500, 4000)],
+    );
   }
   const complainer = pick(joined);
   const name = lobby.users[complainer]?.name ?? complainer;
@@ -672,12 +764,16 @@ export const handle: Timeout.Handler<AiAct> = (server, timeout, gameCode, lobby)
     return {
       lobby,
       events: [Event.targetAll(message)],
-      timeouts: addressReplyTimeouts(
-        lobby,
-        timeout.user,
-        text,
-        timeout.hop ?? 0,
-      ),
+      timeouts: [
+        ...addressReplyTimeouts(lobby, timeout.user, text, timeout.hop ?? 0),
+        ...spokenReactionTimeouts(
+          lobby,
+          timeout.user,
+          speaker.name,
+          text,
+          timeout.round,
+        ),
+      ],
     };
   }
   const game = lobby.game;

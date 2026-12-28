@@ -1944,7 +1944,7 @@ export class ContentDatabase {
           [
             name,
             trash.talkRates[name] ?? 1,
-            Rando.joinGreetings[name] ?? null,
+            Rando.joinGreetings[name]?.join("\n") ?? null,
             JSON.stringify(personality.tastes[name] ?? {}),
           ],
         );

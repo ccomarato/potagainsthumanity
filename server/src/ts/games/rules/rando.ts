@@ -19,11 +19,17 @@ export const max = 3;
  */
 export const aiName = "Retard In Boy’s Room";
 
-/** Lines a virtual player says the moment they join, by name. */
-export const joinGreetings: { [name: string]: string } = {
-  "Pope Leo XIV": "Time for Pope Stuff! \u{1F64C}\u{1F3FC}",
-  "Paul Stanley": "WOO! HOW YA DOIN’, PEOPLE!",
-  Ozzy: "Let the madness begin!",
+/**
+ * Lines a virtual player may say the moment they join, by name.
+ * One is picked at random each game.
+ */
+export const joinGreetings: { [name: string]: string[] } = {
+  "Pope Leo XIV": ["Time for Pope Stuff! \u{1F64C}\u{1F3FC}"],
+  "Paul Stanley": [
+    "WOO! HOW YA DOIN’, PEOPLE!",
+    "The rollercoaster is about to begin.",
+  ],
+  Ozzy: ["Let the madness begin!"],
 };
 
 export const aiNames = new Set([
@@ -181,8 +187,11 @@ function* add(
     userData.presence = "Joined";
     config.current.push(user);
     yield* events;
-    const greeting = joinGreetings[userData.name];
-    if (greeting !== undefined) {
+    const greetings = joinGreetings[userData.name];
+    if (greetings !== undefined && greetings.length > 0) {
+      const greeting = greetings[
+        Math.floor(Math.random() * greetings.length)
+      ] as string;
       const message = ChatMessage.of(user, userData.name, greeting);
       inLobby.chat = [...(inLobby.chat ?? []), message].slice(-100);
       yield Event.targetAll(message);

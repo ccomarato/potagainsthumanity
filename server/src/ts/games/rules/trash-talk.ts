@@ -35,7 +35,10 @@ const players: { [name: string]: PlayerLines } = {
       "I’m through with wastin’ my time.",
       "Tell me why. I wanna know the reason why.",
     ],
-    winGame: [],
+    winGame: [
+      "I’ve become a committee of one, and I’m comfortable with that.",
+      "I carry that flag.",
+    ],
     loseGame: [],
   },
   "Mr. Rake Da Leaves": {
@@ -348,9 +351,9 @@ const players: { [name: string]: PlayerLines } = {
       "Thropper gonna throp.",
     ],
     winRound: ["I can have it!"],
-    loseRound: [],
+    loseRound: ["I simply can’t relate to you… On any level."],
     winGame: [],
-    loseGame: [],
+    loseGame: ["I simply can’t relate to you… On any level."],
   },
   "Verdine White": {
     general: [
@@ -508,6 +511,15 @@ const players: { [name: string]: PlayerLines } = {
       "If there was a CHANCE of saving lives by wearing a mask… WHY WOULDN’T YOU?",
       "If you saw someone on the street who was clearly disturbed, speaking nonsensically and spewing hate speech, WOULD YOU INTERVIEW THEM ON TV?? We all deserve better.",
       "If you haven’t done your own credible fact-based research, YOU are part of the problem.",
+      "We’ll all get our rocks off.",
+      "This might as well be Ringling Bros.",
+      "I don’t necessarily think that PoT Against Humanity goes hand in hand with family entertainment.",
+      "Anything that shakes up complacency is great.",
+      "Havin’ a big bass pounding up your wazoo while you’re dancin’ — that’s kinda cool.",
+      "We were exposing ourselves.",
+      "I don’t remember who was the last pope, but there was a pope who we never got to see. He became the pope, and a day or two later, the pope died.",
+      "It’s everything you could ever want, and anything you ever thought that a podcast could be and beyond is what Pod of Thunder is.",
+      "Pod of Thunder isn’t a moment, and Pod of Thunder isn’t a fad, and it’s not this year’s trend. It is a life!",
     ],
     winRound: [
       "Honey, that ain’t no pistol that’s my…",
@@ -517,6 +529,13 @@ const players: { [name: string]: PlayerLines } = {
       "Lick it… uppppppppppppppppp!",
       "I wanna hear you shout mercy!",
       "I love shaved beaver.",
+      "If you want to hate us, God love ya. If you want to love us, that’s great, too. If you’re in the middle, get out.",
+      "When you like something, you gotta be willing to stand your ground.",
+      "I know guys now that are lawyers, policemen… All kinds of things, and they’re saying, “Man, you’re what got me through it, and I’m still listening to you.”",
+      "You listen to Emerson, Lake & Palmer. Not me.",
+      "We figured it was a throwaway.",
+      "Anything that shakes up complacency is great.",
+      "When people start to fall into a rut, something that comes along and kicks you in the ass is valid just for that.",
     ],
     loseRound: [
       "That’s real funny.",
@@ -530,13 +549,35 @@ const players: { [name: string]: PlayerLines } = {
       "Please play fair and don’t go to the hospital. Treat the Hoax at home.",
       "It’s unbelievable.",
       "I don’t know what to say. Pass the cheese?",
+      "I don’t give a shit what those people have to say. Ultimately they fall by the wayside.",
+      "If you’re lucky enough to get what you wanted, shutup.",
+      "What some people can come up with and what others can believe is sometimes mind boggling.",
+      "This might as well be Ringling Bros.",
+      "Anything that shakes up complacency is great.",
+      "We were exposing ourselves.",
+      "It’s a very helpless feeling. All you can do is cheer ’em on.",
     ],
-    winGame: ["Boom!", "Lick it… uppppppppppppppppp!", "You people are dynamite! 🧨"],
+    winGame: [
+      "Boom!",
+      "Lick it… uppppppppppppppppp!",
+      "You people are dynamite! 🧨",
+      "If you want to hate us, God love ya. If you want to love us, that’s great, too. If you’re in the middle, get out.",
+      "We pulled the slot machine, and all the fruit lined up.",
+      "There’s a certain attraction that anybody has to power and to fame.",
+      "The preachers, and people like that who have been pointing fingers, ultimately end up behind bars, and we wind up rocking and rolling just like we should.",
+      "Man. You don’t get to do that a lot in your life. That’s pretty cool.",
+      "It’s not something that we would want to do again, but it’s not something that we would want to erase.",
+      "It’s something that sometimes just leaves me speechless.",
+    ],
     loseGame: [
       "What a jerk. Go back to obscurity.",
       "These are TERRORISTS. This is armed insurrection. Shame.",
       "You kicked my ass. It’s over now.",
       "APPALLING. This is despicable. Stupidity is no excuse for being ignorant. Stunned.",
+      "I don’t give a shit what those people have to say. Ultimately they fall by the wayside.",
+      "If somebody fell into a stream that was filled with gold, you could hardly call them brilliant.",
+      "That’s like winning the lottery and complaining about the taxes.",
+      "It’s something that sometimes just leaves me speechless.",
     ],
   },
   "Gene Simmons": {
@@ -551,6 +592,14 @@ const players: { [name: string]: PlayerLines } = {
       "Rock did not die of old age. It was murdered. Rock is finally dead.",
       "Fame is important, but to be rich is more important.",
       "I wanna put my log in your fireplace!",
+      "There’s nothing worse than Santa coming out and saying, “Oh, by the way, you’re feeling great about all this — well it’s all fake.”",
+      "Nothing is sacred.",
+      "It’s like Goontown.",
+      "Why should I let some knucklehead’s ruined life affect my life?",
+      "This guy would hang himself as someone is offering him the keys to the kingdom.",
+      "For me it’s about melody and punch.",
+      "It’s important to play PoT Against Humanity well, but you don’t play with your mind — you play with your dick.",
+      "Mentally I wasn’t there. I looked like a drag queen. I looked like Phyllis Diller’s cousin or something.",
     ],
     winRound: [
       "That’s nice for Daddy.",
@@ -564,6 +613,12 @@ const players: { [name: string]: PlayerLines } = {
       "I’m okay with being labeled or thought of as an asshole, because I know who I am.",
       "The root of all evil isn’t money; rather, it’s not having enough money.",
       "You like that, huh?",
+      "This thing just exploded.",
+      "Life isn’t bad. Life is good.",
+      "This is cool stuff. It happens once in a lifetime.",
+      "Nothing is sacred.",
+      "It’s like Goontown.",
+      "Why should I let some knucklehead’s ruined life affect my life?",
     ],
     loseRound: [
       "Dick.",
@@ -574,23 +629,54 @@ const players: { [name: string]: PlayerLines } = {
       "If I think I’m right, I’ll throw up a finger and dig my heels in and laugh.",
       "Be litigious. Sue everybody. Take their homes, their cars…",
       "I don’t go for that shit.",
+      "That’s OK. Being accepted by aging hippies is not on the top of my priority list.",
+      "I don’t give a fuck what you think. You think that way, but I gotta be me.",
+      "This guy is spaced. He’s out of his mind.",
+      "What the hell are you doing?",
+      "It became a cartoon. It became all things to all people.",
+      "All of a sudden it became sugar-coated stuff.",
+      "Nothing is sacred.",
+      "It’s like Goontown.",
+      "This guy would hang himself as someone is offering him the keys to the kingdom.",
+      "I was bending over and didn’t realize it.",
     ],
-    winGame: [],
+    winGame: [
+      "Life isn’t bad. Life is good.",
+      "This is cool stuff. It happens once in a lifetime.",
+    ],
     loseGame: [
       "Here’s another moron who has never met us and believes he knows things. Idiot. Mic dropped. #gofuckyourself.",
       "Here’s an example of why the word moron exists in the dictionary. Idiot.",
+      "That’s OK. Being accepted by aging hippies is not on the top of my priority list.",
+      "It became a cartoon. It became all things to all people.",
+      "I was bending over and didn’t realize it.",
     ],
   },
   "Bruce Kulick": {
-    general: ["CUT HER OUT!"],
-    winRound: [],
+    general: ["CUT HER OUT!", "I have no reason to trash anybody."],
+    winRound: [
+      "We have the same desires and likes, actually. It’s just I get to play out the fantasy, and believe me, sometimes it’s still a fantasy to me.",
+      "I have no reason to trash anybody.",
+      "I’ve become a committee of one, and I’m comfortable with that.",
+      "I’m no Bob Dylan, but I can get my point across.",
+      "I know to read between the lines.",
+      "I carry that flag.",
+    ],
     loseRound: [
       "You’re ruinin’ it for me!",
       "You don’t play the bluff game with people that don’t give a shit and don’t need you, okay? That’s Business 101.",
       "I totally freaked!",
+      "There are certain things I don’t know. Show me.",
+      "That’s tough competition for me.",
+      "I am a musician, not a Mensa member, you freaks!",
+      "It felt like a hot poker went through my leg.",
     ],
     winGame: [],
-    loseGame: [],
+    loseGame: [
+      "I am a musician, not a Mensa member, you freaks!",
+      "When a door closes, you never really know what the full picture is until some time goes by.",
+      "It came to a screeching halt. It died. It was over. I had to move on.",
+    ],
   },
   "Nikki Sixx": {
     general: [
@@ -630,7 +716,7 @@ const players: { [name: string]: PlayerLines } = {
       "Fish like cheese… Sometimes. Some fish like cheese.",
       "Now who would put a fucking balloon in the trash can?! A fucking balloon!",
       "Drummers are weird people. Anyone that wants to sit behind a drum kit and beat fucking skins is a loony. It’s a weird kind of person. It takes a special kind of person.",
-      "All you have to do is say ‘Fuck off’ when the vagina doctor calls.",
+      "All you have to do is say “Fuck off” when the vagina doctor calls.",
       "I took 10 tabs of acid then went for a walk in a field. I ended up standing there talking to this horse for about an hour. In the end the horse turned round and told me to fuck off. That was it for me.",
       "Now me, kill fifteen puppies? I love puppies. I’ve got eighteen of the fucking things at home. I’ve killed a few cows in my time, mind you. And the chickens. I shot the chickens in my house that night.",
       "When the music went on, the pigs all took a massive shit at the same time… Sixty pigs shitting! I had a pair of brand-new suede boots on, and I never wore them again. I couldn’t get the fucking smell of pig shit out of them.",
@@ -902,6 +988,13 @@ export interface Reaction {
   /** One responder, or several candidates of whom one answers. */
   responder: string | string[];
   lines: string[];
+  /**
+   * Probability the responder speaks when triggered; absent
+   * means always. A failed roll does not burn the line, so a
+   * later trigger in the same game can still fire it (once —
+   * spoken lines retire for the game).
+   */
+  chance?: number;
 }
 
 export const reactions: Reaction[] = [
@@ -922,6 +1015,48 @@ export const reactions: Reaction[] = [
     responder: ["Gene Simmons", "Bruce Kulick"],
     lines: ["LOVE GUN!"],
   },
+  {
+    // Christopher, 2026-12-27: only when Paul says this exact
+    // line, and only if the Pope is at the table.
+    speaker: "Paul Stanley",
+    situation: "general",
+    spoken:
+      "I don’t remember who was the last pope, but there was a pope who we never got to see. He became the pope, and a day or two later, the pope died.",
+    responder: "Pope Leo XIV",
+    lines: [
+      "Ahh, yes my [Star]child. You’re thinking of Pope John Paul I. His papacy lasted only 33 days in 1978.",
+    ],
+  },
+  {
+    // Christopher, 2026-12-27: Bruce occasionally celebrates a
+    // Gene round win, at most once per game.
+    speaker: "Gene Simmons",
+    situation: "winRound",
+    responder: "Bruce Kulick",
+    lines: ["He’s got his brain back!"],
+    chance: 0.35,
+  },
+  {
+    // Christopher, 2026-12-27: same logic, Paul on a Gene win.
+    speaker: "Gene Simmons",
+    situation: "winRound",
+    responder: "Paul Stanley",
+    lines: [
+      "Anything he does has his name written all over it, and it’s heavy duty stuff.",
+    ],
+    chance: 0.35,
+  },
+  {
+    // Christopher, 2026-12-27: Bruce on a Nikki Sixx round win.
+    // *The Dirt* is Nikki's book; asterisks render italic in chat.
+    speaker: "Nikki Sixx",
+    situation: "winRound",
+    responder: "Bruce Kulick",
+    lines: [
+      "I could never write a book like *The Dirt* because I’m not a recovering heroin addict or an alcoholic who killed somebody in his car.",
+    ],
+    chance: 0.35,
+  },
 ];
 
 /**
@@ -931,6 +1066,28 @@ export const reactions: Reaction[] = [
  * trigger matches or every response line is already retired.
  * Presence of the responder is the caller's check.
  */
+/** Fresh line for one trigger, reserving it for this game. */
+export const reactionText = (
+  trigger: Reaction,
+  scope?: object,
+): string | undefined => {
+  const used = scope === undefined ? undefined : usedByGame.get(scope);
+  const fresh =
+    used === undefined
+      ? trigger.lines
+      : trigger.lines.filter((l) => !used.has(l));
+  if (fresh.length === 0) {
+    return undefined;
+  }
+  const text = pick(fresh);
+  if (scope !== undefined) {
+    const set = used ?? new Set<string>();
+    set.add(text);
+    usedByGame.set(scope, set);
+  }
+  return text;
+};
+
 export const reactionFor = (
   speaker: string,
   situation: Situation,
@@ -946,21 +1103,33 @@ export const reactionFor = (
   if (trigger === undefined) {
     return undefined;
   }
-  const used = scope === undefined ? undefined : usedByGame.get(scope);
-  const fresh =
-    used === undefined
-      ? trigger.lines
-      : trigger.lines.filter((l) => !used.has(l));
-  if (fresh.length === 0) {
+  const text = reactionText(trigger, scope);
+  return text === undefined
+    ? undefined
+    : { responder: trigger.responder, text };
+};
+
+/**
+ * Exact-line trigger for a line just spoken, whatever situation
+ * it surfaced in (a general line can come out as ambient chat,
+ * an address reply, or a situation fallback). Fired at speak
+ * time by the caller, so a suppressed line triggers nothing.
+ */
+export const exactReactionFor = (
+  speaker: string,
+  spoken: string,
+  scope?: object,
+): { responder: string | string[]; text: string } | undefined => {
+  const trigger = reactions.find(
+    (r) => r.speaker === speaker && r.spoken === spoken,
+  );
+  if (trigger === undefined) {
     return undefined;
   }
-  const text = pick(fresh);
-  if (scope !== undefined) {
-    const set = used ?? new Set<string>();
-    set.add(text);
-    usedByGame.set(scope, set);
-  }
-  return { responder: trigger.responder, text };
+  const text = reactionText(trigger, scope);
+  return text === undefined
+    ? undefined
+    : { responder: trigger.responder, text };
 };
 
 /**
@@ -993,6 +1162,7 @@ const talkRates: { [name: string]: number } = {
   Pitbull: 0.75,
   "Josh Todd": 0.75,
   "Jack Noseworthy": 0.75,
+  "Bruce Kulick": 0.75,
   // Bottom tier (under 10 lines, undeveloped): 0.5x.
   "Tom Jones": 0.5,
   Gerardo: 0.5,
@@ -1003,7 +1173,6 @@ const talkRates: { [name: string]: number } = {
   "Mr. Rake Da Leaves": 0.5,
   Tooj: 0.5,
   "Nicardo Joñez": 0.5,
-  "Bruce Kulick": 0.5,
   "Retard In Boy’s Room": 0.5,
   "The Big Thropper": 0.5,
   "Diminutive Andrew": 0.5,
