@@ -239,6 +239,7 @@ export function ConfigTabs({
   // edits, or when the version we just applied shows up.
   useEffect(() => {
     if (expectedVersion !== null && config.version === expectedVersion) {
+      inFlight.current = false;
       // The config we just applied arrived. Adopt it only if the
       // draft has not moved on since; edits made while the apply
       // was in flight (e.g. turning Retard in Boy's Room on, then
@@ -264,9 +265,25 @@ export function ConfigTabs({
   };
 
   const appliedDraft = useRef<string | null>(null);
+  // Only one Configure in flight at a time. The debounce timer,
+  // the retry effect, and edits made while an apply is in flight
+  // could otherwise each send a patch built against a stale
+  // config version; the loser got a TestError, cleared the
+  // expected version, and the echo of the winner then overwrote
+  // the newer draft (e.g. virtual players 2 flipping back to 1).
+  const inFlight = useRef(false);
+  const applyBaseVersion = useRef<string | null>(null);
   const apply = () => {
+    if (inFlight.current) return;
     const change = buildConfigurePatch(config, draft);
-    if (!change) return;
+    if (!change) {
+      // Draft already matches the server (a retry after the
+      // winning apply landed): nothing left to save.
+      setDirty(false);
+      return;
+    }
+    inFlight.current = true;
+    applyBaseVersion.current = config.version;
     appliedDraft.current = JSON.stringify(draft);
     setExpectedVersion(String(Number(config.version) + 1));
     send({ action: "Configure", change });
@@ -276,13 +293,26 @@ export function ConfigTabs({
   // added, bumping the version), the patch test fails. Retry once
   // the fresh config arrives instead of showing a raw error.
   useEffect(() => {
+    if (lastError) {
+      // Any rejection ends the in-flight apply; TestError also
+      // retries against the fresh config.
+      inFlight.current = false;
+    }
     if (lastError?.includes("TestError") && dirty) {
       setRetryOnSync(true);
       setExpectedVersion(null);
     }
   }, [lastError, dirty]);
   useEffect(() => {
-    if (retryOnSync && dirty) {
+    // Retry only once a config newer than the failed apply's base
+    // has arrived; retrying against the same stale version just
+    // fails the version test again.
+    if (
+      retryOnSync &&
+      dirty &&
+      !inFlight.current &&
+      config.version !== applyBaseVersion.current
+    ) {
       setRetryOnSync(false);
       apply();
     }

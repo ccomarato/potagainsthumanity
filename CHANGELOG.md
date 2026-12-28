@@ -4,6 +4,10 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.10 — 2026-12-28
+
+- **Settings fix:** changing a setting (e.g. number of virtual players) can no longer flip back to the old value when applies race; only one settings change is in flight at a time and edits made during it re-apply against the fresh config.
+
 ## v0.8.9 — 2026-12-28
 
 - **Settings:** a settings change that races another apply no longer shows a raw “TestError” banner; it retries quietly as intended.
