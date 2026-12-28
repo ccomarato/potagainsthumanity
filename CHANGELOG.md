@@ -4,6 +4,12 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.3 — 2026-12-28
+
+- **Tutorial:** new first card explaining the lobby (join code and invite link); Virtual players card now comes before Game settings and notes they are configurable via the Retard in Boy's Room rule.
+- **Doorbell fix:** the game-start doorbell can no longer be swallowed by sound priming.
+- Card edit in the Season 2 deck (“show-and-tell” lowercase).
+
 ## v0.8.2 — 2026-12-28
 
 - **Bushwick fix:** a Bushwicked card can no longer stay in your hand — the replacement swaps in, or the client resyncs.

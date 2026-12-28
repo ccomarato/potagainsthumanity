@@ -157,6 +157,18 @@ const settingsList = (
 
 const SCREENS: TutorialScreen[] = [
   {
+    title: "The lobby",
+    body: "Create a game and you land in the waiting room with a join code. Tap Copy invite link and send it to your friends — they tap the link to join, or enter the code on the Join tab. Start whenever you're ready; virtual players can fill empty seats.",
+    visual: (
+      <div className="rounded-2xl bg-purple-950/70 px-6 py-4 text-center shadow-2xl">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-yellow-300">
+          Join code
+        </p>
+        <p className="mt-1 text-4xl font-black tracking-[0.2em] text-white">H0B0</p>
+      </div>
+    ),
+  },
+  {
     title: "The Black Card",
     body: "Every round starts with a Black Card — a question or a fill-in-the-blank. This is the prompt everyone answers.",
     visual: blackCard("The secret ingredient is ____."),
@@ -191,18 +203,18 @@ const SCREENS: TutorialScreen[] = [
   },
 
   {
-    title: "Game settings",
-    body: "The game owner can change all of this from the settings panel, any time:",
-    visual: settingsList,
-  },
-  {
     title: "Virtual players",
-    body: "Short on humans? Virtual players fill the table — computer opponents with personalities who play, judge, and talk trash in chat.",
+    body: "Short on humans? Virtual players fill the table — computer opponents with personalities who play, judge, and talk trash in chat. They are configurable via the Retard in Boy's Room rule in the game settings.",
     visual: (
       <div className="text-center text-6xl" aria-hidden>
         🤖
       </div>
     ),
+  },
+  {
+    title: "Game settings",
+    body: "The game owner can change all of this from the settings panel, any time:",
+    visual: settingsList,
   },
 ];
 

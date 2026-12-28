@@ -34,6 +34,9 @@ function pickSoundUrl(name: SoundName): string | null {
 
 const sounds = new Map<SoundName, HTMLAudioElement>();
 let primed = false;
+// Sounds intentionally played while priming was still in flight.
+// Priming must not pause those when its silent play resolves.
+const intentionalPlays = new Set<SoundName>();
 
 // Sound always starts on in a new session; the toggle is not remembered.
 let muted = false;
@@ -86,6 +89,12 @@ function primeSounds() {
     void audio
       .play()
       .then(() => {
+        if (intentionalPlays.has(name)) {
+          // A real play (e.g. the GameStarted doorbell) started
+          // while priming: restore volume and let it ring.
+          audio.volume = volume;
+          return;
+        }
         audio.pause();
         audio.currentTime = 0;
         audio.volume = volume;
@@ -105,6 +114,8 @@ export function playSound(name: SoundName) {
   if (muted) return;
   const audio = getSound(name);
   if (!audio) return;
+  intentionalPlays.add(name);
+  if (audio.volume === 0) audio.volume = 1;
   audio.currentTime = 0;
   void audio.play().catch(() => {
     // Autoplay policy or a missing asset: the game goes on silently.
