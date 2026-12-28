@@ -660,7 +660,7 @@ export function GameScreen({
         </div>
       ) : null}
 
-      {lastError ? (
+      {lastError && !lastError.includes("TestError") ? (
         <ErrorBanner messages={[lastError]} className="rounded-2xl shadow-lg" />
       ) : null}
 

@@ -4,6 +4,10 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.9 — 2026-12-28
+
+- **Settings:** a settings change that races another apply no longer shows a raw “TestError” banner; it retries quietly as intended.
+
 ## v0.8.8 — 2026-12-28
 
 - **Tutorial:** the key term on six cards (Head Hobo, #NoHobo, Chris Brown Rule, Boner Point, Bushwick it, Retard in Boy's Room) is now italic yellow.
