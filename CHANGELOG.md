@@ -4,6 +4,11 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.7 — 2026-12-28
+
+- **Postgres audit fixes:** human Bushwick discards now persist (the replacement card could revert on resync); enforcing a soft time limit works again; kick/leave/go-away during the Chris Brown prompt pick no longer roll back; ambient virtual trash talk is back, virtual lines retire per game again (no more repeats), and the @-mention reply cooldown applies; the round timer no longer resets on reconnect; admin Active games includes private games; timeout polling can't double-fire.
+- **Info icons:** the Boner Point ⓘ on the instruction line is gone.
+
 ## v0.8.6 — 2026-12-28
 
 - **Tutorial:** the Other Optional Settings card now reads title, intro, then the list; Decks wording clarified.

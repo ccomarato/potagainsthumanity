@@ -93,7 +93,7 @@ class DiscardActions extends Actions.Implementation<
         id === to ? { replacement } : {},
       ),
     );
-    return { events };
+    return { lobby, events };
   };
 }
 

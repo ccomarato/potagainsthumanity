@@ -116,7 +116,10 @@ export const handle: Timeout.Handler<RoundStageTimerDone> = (
   gameRound.timedOut = true;
   switch (stages.timeLimitMode) {
     case "Soft":
+      // lobby must be returned so the timedOut flag is persisted;
+      // without it EnforceTimeLimit sees a timer that never finished.
       return {
+        lobby,
         events: [
           Event.targetAll(StageTimerDone.of(timeout.round, timeout.stage)),
         ],

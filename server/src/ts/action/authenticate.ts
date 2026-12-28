@@ -56,6 +56,7 @@ export async function handle(
       user.connection = "Connected";
       delete lobby.humansGoneSince;
       return {
+        lobby,
         events: [Event.targetAll(ConnectionChanged.connected(claims.uid))],
       };
     } else {

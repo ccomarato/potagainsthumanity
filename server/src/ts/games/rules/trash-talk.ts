@@ -898,18 +898,31 @@ const pools: { [s in Situation]: string[] } = {
 };
 
 /**
- * Lines already used in each game (keyed by the lobby object), so
- * no virtual player repeats a line in a game, and a general line
- * used by one virtual player is not used by another in that game.
+ * Lines already used in each game, stored on the lobby itself
+ * (persisted in its JSON) so no virtual player repeats a line in
+ * a game, and a general line used by one virtual player is not
+ * used by another in that game. Callers must return the lobby in
+ * their Change for the retirement to stick.
  */
-const usedByGame = new WeakMap<object, Set<string>>();
+export interface LineScope {
+  usedVirtualLines?: string[];
+}
+
+const usedSet = (scope?: LineScope): Set<string> | undefined =>
+  scope === undefined ? undefined : new Set(scope.usedVirtualLines ?? []);
+
+const retire = (scope: LineScope | undefined, used: Set<string> | undefined, text: string) => {
+  if (scope === undefined || used === undefined) return;
+  used.add(text);
+  scope.usedVirtualLines = [...used];
+};
 
 export const line = (
   name: string,
   situation: Situation,
-  scope?: object,
+  scope?: LineScope,
 ): string => {
-  const used = scope === undefined ? undefined : usedByGame.get(scope);
+  const used = usedSet(scope);
   const fresh = (lines: readonly string[]): string[] =>
     used === undefined ? [...lines] : lines.filter((l) => !used.has(l));
   const own = players[name];
@@ -964,11 +977,7 @@ export const line = (
     // Everything fitting is retired; say nothing rather than repeat.
     return "";
   }
-  if (scope !== undefined) {
-    const set = used ?? new Set<string>();
-    set.add(chosen);
-    usedByGame.set(scope, set);
-  }
+  retire(scope, used, chosen);
   return chosen;
 };
 
@@ -1076,9 +1085,9 @@ export const reactions: Reaction[] = [
 /** Fresh line for one trigger, reserving it for this game. */
 export const reactionText = (
   trigger: Reaction,
-  scope?: object,
+  scope?: LineScope,
 ): string | undefined => {
-  const used = scope === undefined ? undefined : usedByGame.get(scope);
+  const used = usedSet(scope);
   const fresh =
     used === undefined
       ? trigger.lines
@@ -1087,18 +1096,14 @@ export const reactionText = (
     return undefined;
   }
   const text = pick(fresh);
-  if (scope !== undefined) {
-    const set = used ?? new Set<string>();
-    set.add(text);
-    usedByGame.set(scope, set);
-  }
+  retire(scope, used, text);
   return text;
 };
 
 export const reactionFor = (
   speaker: string,
   situation: Situation,
-  scope?: object,
+  scope?: LineScope,
   spoken?: string,
 ): { responder: string | string[]; text: string } | undefined => {
   const trigger = reactions.find(
@@ -1125,7 +1130,7 @@ export const reactionFor = (
 export const exactReactionFor = (
   speaker: string,
   spoken: string,
-  scope?: object,
+  scope?: LineScope,
 ): { responder: string | string[]; text: string } | undefined => {
   const trigger = reactions.find(
     (r) => r.speaker === speaker && r.spoken === spoken,

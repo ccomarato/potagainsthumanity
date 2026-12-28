@@ -38,7 +38,9 @@ export abstract class Base<TStage extends Stage> {
   public abstract readonly id: Id;
   public abstract readonly czar: User.Id;
   public abstract readonly players: Set<User.Id>;
-  public readonly startedAt: number = Date.now();
+  // Stage start time; serialized so the client timer does not
+  // reset on every rehydration from Postgres.
+  public startedAt: number = Date.now();
 
   /**
    * The players that need to do something before this stage can advance.
@@ -167,6 +169,7 @@ export class Complete extends Base<"Complete"> {
       call: this.call,
       plays: this.plays,
       winner: this.winner,
+      startedAt: this.startedAt,
     };
   }
 }
@@ -283,6 +286,7 @@ export class Judging extends Base<"Judging"> implements Timed {
       call: this.call,
       plays: this.plays,
       timedOut: this.timedOut,
+      startedAt: this.startedAt,
     };
   }
 }
@@ -434,6 +438,7 @@ export class Revealing extends Base<"Revealing"> implements Timed {
       call: this.call,
       plays: this.plays,
       timedOut: this.timedOut,
+      startedAt: this.startedAt,
     };
   }
 }
@@ -547,6 +552,7 @@ export class Playing extends Base<"Playing"> implements Timed {
       call: this.call,
       plays: this.plays,
       timedOut: this.timedOut,
+      startedAt: this.startedAt,
     };
   }
 }
@@ -653,13 +659,15 @@ export class Starting extends Base<"Starting"> implements Timed {
       players: Array.from(this.players),
       calls: this.calls,
       timedOut: this.timedOut,
+      startedAt: this.startedAt,
     };
   }
 }
 
 export const fromJSON = (r: Round): Round => {
-  switch (r.stage) {
-    case "Starting":
+  const round = ((): Round => {
+    switch (r.stage) {
+      case "Starting":
       return new Starting(
         r.id,
         r.czar,
@@ -667,7 +675,7 @@ export const fromJSON = (r: Round): Round => {
         r.calls,
         r.timedOut,
       );
-    case "Playing":
+      case "Playing":
       return new Playing(
         r.id,
         r.czar,
@@ -676,11 +684,16 @@ export const fromJSON = (r: Round): Round => {
         r.plays,
         r.timedOut,
       );
-    case "Revealing":
+      case "Revealing":
       return new Revealing(r.id, r.czar, r.call, r.plays, r.timedOut);
-    case "Judging":
+      case "Judging":
       return new Judging(r.id, r.czar, r.call, r.plays, r.timedOut);
-    case "Complete":
-      return new Complete(r.id, r.czar, r.call, r.plays, r.winner);
+        case "Complete":
+        return new Complete(r.id, r.czar, r.call, r.plays, r.winner);
+    }
+  })();
+  if (typeof r.startedAt === "number") {
+    round.startedAt = r.startedAt;
   }
+  return round;
 };

@@ -103,8 +103,12 @@ export const saySituationAfter = (
  * over; while no human is connected (or the game is paused) it
  * keeps ticking silently so it can resume when someone returns.
  */
-const ambientChains = new WeakMap<object, number>();
-let nextAmbientChain = 1;
+// The chain token lives on the lobby (persisted JSON), not keyed
+// by the lobby object: under Postgres each operation rehydrates a
+// fresh object, so an object-keyed token never matched and the
+// chain died on its first tick. Random token so a stale tick from
+// before a restart cannot match a new game's chain.
+const newAmbientChain = (): number => Math.floor(Math.random() * 2 ** 31);
 
 const ambientAfter = (
   chain: number,
@@ -117,8 +121,10 @@ const ambientAfter = (
 
 /** Start the ambient chain for a newly started game. */
 export const ambientTimeouts = (lobby: Lobby.Lobby): Timeout.After[] => {
-  const chain = nextAmbientChain++;
-  ambientChains.set(lobby, chain);
+  const chain = newAmbientChain();
+  lobby.ambientChain = chain;
+  // Fresh game: virtual lines retire per game, so reset the set.
+  lobby.usedVirtualLines = [];
   // First line sooner, so a fresh game feels alive.
   return [ambientAfter(chain, 30000, 60000)];
 };
@@ -140,15 +146,15 @@ const handleAmbient = (
   chain: number,
   lobby: Lobby.Lobby,
 ): Change.Change => {
-  if (ambientChains.get(lobby) !== chain) {
+  if (lobby.ambientChain !== chain) {
     // Stale tick from a previous game in this lobby; chain over.
     return {};
   }
   const game = lobby.game;
   if (game === undefined || game.winner !== undefined) {
     // Game over (or gone): do not reschedule, do not leak.
-    ambientChains.delete(lobby);
-    return {};
+    delete lobby.ambientChain;
+    return { lobby };
   }
   const next = [ambientAfter(chain, 90000, 150000)];
   const humanConnected = Object.values(lobby.users).some(
@@ -287,8 +293,7 @@ export const addressedVirtuals = (
     .map(([id]) => id);
 };
 
-/** Last address reply per virtual, per lobby, for the cooldown. */
-const addressCooldowns = new WeakMap<object, Map<string, number>>();
+/** Last address reply per virtual, stored on the lobby JSON. */
 const ADDRESS_COOLDOWN_MS = 20000;
 const ADDRESS_MAX_HOP = 2;
 const ADDRESS_MAX_RESPONDERS = 3;
@@ -373,8 +378,7 @@ export const addressReplyTimeouts = (
     return [];
   }
   const now = Date.now();
-  const cooldowns = addressCooldowns.get(lobby) ?? new Map<string, number>();
-  addressCooldowns.set(lobby, cooldowns);
+  const cooldowns = new Map(Object.entries(lobby.addressCooldowns ?? {}));
   const timeouts: Timeout.After[] = [];
   for (const id of addressed.slice(0, ADDRESS_MAX_RESPONDERS)) {
     if (now - (cooldowns.get(id) ?? 0) < ADDRESS_COOLDOWN_MS) {
@@ -401,6 +405,7 @@ export const addressReplyTimeouts = (
       ),
     );
   }
+  lobby.addressCooldowns = Object.fromEntries(cooldowns);
   return timeouts;
 };
 

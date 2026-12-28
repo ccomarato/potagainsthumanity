@@ -237,15 +237,35 @@ export class PostgresStore extends Store.Store {
   }
 
   public async *allLobbySummaries(): AsyncIterableIterator<Lobby.Summary> {
-    yield* this.lobbySummaries();
+    // The summaries view is public-only (it backs the public game
+    // list); admin/active-games needs private lobbies too, matching
+    // the in-memory store.
+    yield* this.pg.withClientIterator((client) =>
+      PostgresStore.lobbySummariesInternal(client, true),
+    );
   }
 
   private static async *lobbySummariesInternal(
     client: Pg.PoolClient,
+    includePrivate = false,
   ): AsyncIterableIterator<Lobby.Summary> {
-    const result = await client.query(
-      "SELECT * FROM potagainsthumanity.summaries",
-    );
+    const result = includePrivate
+      ? await client.query(`
+          SELECT
+            id,
+            lobby->'config'->>'name' AS name,
+            lobby->'game' IS NOT NULL AS started,
+            lobby->'game'->'winner' IS NOT NULL AS ended,
+            (SELECT json_object_agg(u.role, u.count)
+             FROM
+              (SELECT value->>'role' AS role, count(*)
+               FROM jsonb_each(lobby->'users') GROUP BY value->>'role'
+              ) u
+            ) AS users,
+            lobby->'config'->'password' IS NOT NULL AS password
+          FROM potagainsthumanity.lobbies
+          WHERE COALESCE((lobby->>'tornDown')::boolean, false) = false;`)
+      : await client.query("SELECT * FROM potagainsthumanity.summaries");
     for (const { id, name, started, ended, users, password } of result.rows) {
       yield {
         gameCode: GameCode.encode(id),

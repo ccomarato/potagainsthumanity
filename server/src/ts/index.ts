@@ -413,12 +413,21 @@ async function main(): Promise<void> {
     }
   }, config.storage.garbageCollectionFrequency);
 
+  // Guard against overlapping polls: a batch of due timeouts can
+  // take longer than the interval (each is a Neon transaction),
+  // and an overlapping poll would re-read the same unclaimed rows
+  // and double-execute chat/reaction timeouts.
+  let timeoutPollRunning = false;
   setInterval(async () => {
+    if (timeoutPollRunning) return;
+    timeoutPollRunning = true;
     try {
       await Timeout.handle(state);
     } catch (e) {
       const error = e as Error;
       Logging.logException("Error running timeout:", error);
+    } finally {
+      timeoutPollRunning = false;
     }
   }, config.timeouts.timeoutCheckFrequency);
 

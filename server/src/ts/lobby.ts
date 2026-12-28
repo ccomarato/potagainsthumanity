@@ -41,6 +41,17 @@ export interface Lobby {
    * shown to clients. Entries are pruned lazily on join.
    */
   kickBlocks?: KickBlock[];
+  /**
+   * Virtual-player chat state, persisted in the lobby JSON.
+   * These used to be WeakMaps keyed by the lobby object, which
+   * silently reset on every operation once games moved to
+   * Postgres (fresh object per transaction): ambient trash talk
+   * died, line retirement never stuck, cooldowns never applied.
+   * Internal; not shown to clients.
+   */
+  ambientChain?: number;
+  usedVirtualLines?: string[];
+  addressCooldowns?: { [userId: string]: number };
   errors: Errors.Details[];
   chat?: ChatMessage[];
 }

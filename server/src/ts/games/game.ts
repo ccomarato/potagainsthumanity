@@ -377,6 +377,14 @@ export class Game {
     _server: ServerState,
   ): { timeouts?: Iterable<Timeout.After> } {
     const player = this.players[toRemove];
+    if (player !== undefined && this.round.stage === "Starting") {
+      // Chris Brown stage: the czar is picking a prompt and nobody
+      // has played yet. Removing a player is just dropping them
+      // from the round's player set; throwing here rolled back
+      // kick/leave/away/enforce entirely under Postgres.
+      this.round.players.delete(toRemove);
+      return {};
+    }
     if (player !== undefined && this.round.stage !== "Starting") {
       const play = this.round.plays.find((p) => p.playedBy === toRemove);
       if (play === undefined) {

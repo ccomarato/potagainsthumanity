@@ -1918,35 +1918,7 @@ function SyncView({
               </div>
               <StageTimer round={round} stages={game.rules.stages} serverNow={serverNow} dark={isCzar} />
             </div>
-            <p className="mt-2 font-bold">
-              {stageInstruction.includes("Boner Point") ? (
-                <>
-                  {stageInstruction.slice(
-                    0,
-                    stageInstruction.lastIndexOf("Boner Point"),
-                  )}
-                  <span className="whitespace-nowrap">
-                    Boner Point
-                    {stageInstruction[
-                      stageInstruction.lastIndexOf("Boner Point") + 11
-                    ] === "."
-                      ? "."
-                      : ""}
-                    <InfoTip term="Boner Point" align="right" dark={isCzar} />
-                  </span>
-                  {stageInstruction.slice(
-                    stageInstruction.lastIndexOf("Boner Point") +
-                      (stageInstruction[
-                        stageInstruction.lastIndexOf("Boner Point") + 11
-                      ] === "."
-                        ? 12
-                        : 11),
-                  )}
-                </>
-              ) : (
-                stageInstruction
-              )}
-            </p>
+            <p className="mt-2 font-bold">{stageInstruction}</p>
             {round.stage !== "Complete" && round.timedOut && game.rules.stages.timeLimitMode === "Soft" && me?.role === "Player" && me?.control === "Human" ? (
               <button
                 type="button"

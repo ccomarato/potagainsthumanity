@@ -43,7 +43,7 @@ export const handle: Timeout.Handler<AbandonedGame> = (
   );
   if (humanConnected) {
     delete lobby.humansGoneSince;
-    return {};
+    return { lobby };
   }
   const goneSince = lobby.humansGoneSince;
   if (goneSince === undefined) {
