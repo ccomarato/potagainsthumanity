@@ -5,7 +5,7 @@ import { loadSavedSession } from "../session";
 import { randomGameName } from "../randomGameName";
 import type { GameSummary } from "../types";
 import { ErrorBanner, FieldError } from "./GameMessage";
-import { GlossaryBar, Tutorial } from "./Onboarding";
+import { Tutorial } from "./Onboarding";
 
 export interface Session {
   gameCode: string;
@@ -609,7 +609,6 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               Republic of Podthundistan as a heavily bastardized fork of the GitHub project
               Massive Decks.
             </p>
-            <GlossaryBar />
             <h3 className="mt-2 text-base font-bold text-white">How to play:</h3>
             <p>Each player has a hand of White Cards.</p>
             <p>

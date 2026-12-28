@@ -4,6 +4,12 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.2 — 2026-12-28
+
+- **Bushwick fix:** a Bushwicked card can no longer stay in your hand — the replacement swaps in, or the client resyncs.
+- **Onboarding corrections:** Bushwick is any time, unlimited (only the wildcard is once per game); the tutorial prompt card is purple like the real thing; new tutorial card explaining every game setting.
+- **Glossary:** the loud tap-a-term bar is replaced with a small info icon next to each relevant option.
+
 ## v0.8.1 — 2026-12-28
 
 - **Abuse controls:** broad rate limits (20 game creations per hour, chat burst then 1 per second, 30 failed joins per hour) with soft “slow down” errors; player reporting (Harassment, Hate speech, Spam) reviewed silently on the admin page; kicking a player blocks them from rejoining that game for 15 minutes.

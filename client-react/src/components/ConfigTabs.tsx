@@ -24,7 +24,7 @@ import {
 } from "../config";
 import type { PublicConfig } from "../types";
 import { ErrorBanner } from "./GameMessage";
-import { GlossaryBar } from "./Onboarding";
+import { InfoTip } from "./Onboarding";
 
 type Tab = "decks" | "rules" | "stages" | "privacy";
 
@@ -73,11 +73,13 @@ function CheckRow({
   desc,
   checked,
   onChange,
+  info,
 }: {
   label: string;
   desc?: string;
   checked: boolean;
   onChange: (v: boolean) => void;
+  info?: string;
 }) {
   return (
     <label className="flex items-start gap-2 text-sm text-purple-200">
@@ -89,6 +91,7 @@ function CheckRow({
       />
       <span>
         {label}
+        {info ? <InfoTip term={info} /> : null}
         {desc ? <span className="block text-xs text-purple-400">{desc}</span> : null}
       </span>
     </label>
@@ -107,6 +110,7 @@ function NumberField({
   max,
   hint,
   onCommit,
+  info,
 }: {
   label: string;
   value: number | null;
@@ -114,6 +118,7 @@ function NumberField({
   max: number;
   hint?: string;
   onCommit: (v: number | null) => void;
+  info?: string;
 }) {
   const [text, setText] = useState(value === null ? "" : String(value));
   useEffect(() => {
@@ -135,7 +140,7 @@ function NumberField({
   };
   return (
     <label className="block">
-      <span className="mb-1 block text-sm text-purple-200">{label}</span>
+      <span className="mb-1 block text-sm text-purple-200">{label}{info ? <InfoTip term={info} /> : null}</span>
       <input
         type="number"
         className={fieldClass()}
@@ -413,7 +418,6 @@ export function ConfigTabs({
 
       {tab === "rules" ? (
         <div className="flex flex-col gap-3">
-          <GlossaryBar />
           <div className="grid grid-cols-2 gap-3">
             <NumberField
               label="Hand size"
@@ -424,6 +428,7 @@ export function ConfigTabs({
             />
             <NumberField
               label="Boner Points to win"
+              info="Boner Point"
               value={draft.scoreLimit}
               min={1}
               max={10000}
@@ -433,6 +438,7 @@ export function ConfigTabs({
           </div>
           <CheckRow
             label="Retard in Boy's Room"
+            info="Virtual players"
             desc="Adds virtual players (up to three) who play cards from their own hand and take their turn as Head Hobo like anyone else. If one of them wins the game, all players go home in a state of everlasting shame."
             checked={draft.rando > 0}
             onChange={(v) => update({ rando: v ? 1 : 0 })}
@@ -567,6 +573,7 @@ export function ConfigTabs({
           />
           <CheckRow
             label="Bushwick"
+            info="Bushwick"
             desc="At any time, a player may discard a White Card from their hand and draw a new card. When they do this, the discarded card is shown publicly."
             checked={draft.neverHaveIEver}
             onChange={(v) => update({ neverHaveIEver: v })}
@@ -593,6 +600,7 @@ export function ConfigTabs({
           */}
           <CheckRow
             label="Head Hobo's Pick"
+            info="Head Hobo"
             desc="The winner of each round becomes the Head Hobo for the next round."
             checked={draft.winnersPick}
             onChange={(v) =>

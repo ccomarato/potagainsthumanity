@@ -170,7 +170,11 @@ function applyEvent(sync: Sync, event: EventPayload, myUid: string | null): Sync
       // It takes the discarded card's hand slot (drawn or
       // wildcard), matching the server's hand order, so the hand
       // doesn't jump/scroll.
-      if (event.player === myUid && event.replacement && next.hand) {
+      if (String(event.player) === myUid) {
+        // My own discard must swap the card out of my hand. If the
+        // replacement is missing or the card is not in hand, do not
+        // silently keep the discarded card: force a fresh Sync.
+        if (!event.replacement || !next.hand) return null;
         const discarded = event.card as ResponseCard | undefined;
         const index = next.hand.findIndex((card) => card.id === discarded?.id);
         if (index < 0) return null;

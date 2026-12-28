@@ -7,7 +7,7 @@ import { useServerNow } from "../serverTime";
 import { CallCardView, slotCount } from "./CallCard";
 import { ConfigTabs } from "./ConfigTabs";
 import { ErrorBanner, useGameMessage } from "./GameMessage";
-import { GlossaryBar, GlossaryTerm, Hint, hintSeen, type HintId } from "./Onboarding";
+import { GlossaryTerm, Hint, InfoTip, hintSeen, type HintId } from "./Onboarding";
 import { StageTimer } from "./StageTimer";
 import type { Session } from "./StartScreen";
 import type {
@@ -1333,13 +1333,10 @@ function ReadOnlySettings({ state }: { state: PublicGame }) {
   return (
     <section className="rounded-2xl bg-purple-900/60 p-5 shadow-lg backdrop-blur">
       <h2 className="mb-3 text-lg font-black text-white">Game settings</h2>
-      <div className="mb-3">
-        <GlossaryBar />
-      </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <dt className="text-purple-300">Hand size</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.handSize}</dd>
-        <dt className="text-purple-300">Boner Points to win</dt>
+        <dt className="text-purple-300">Boner Points to win<InfoTip term="Boner Point" /></dt>
         <dd className="text-right font-bold text-white">{state.config.rules.scoreLimit ?? "none"}</dd>
         <dt className="text-purple-300">Time limits</dt>
         <dd className="text-right font-bold text-white">{state.config.rules.stages.timeLimitMode}</dd>
