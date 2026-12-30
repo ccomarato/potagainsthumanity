@@ -31,7 +31,8 @@ Changes made in this fork include:
 - Three built-in [Pod of Thunder](https://podofthunder.com) decks — Season 1, Season 2, and Season 3 —
   with 200 prompts each. White Cards are tagged with the podcast episode
   they came from. The original Cards Against Humanity base deck is not
-  included.
+  included. The card text is original to this fork, © Webswerve, licensed
+  CC BY-NC-SA 2.0.
 - Virtual players with personalities who play as full participants and
   talk in the game chat, including a well developed Pope Leo XIV.
 - House rules including #NoHobo (no Head Hobo; everyone plays and votes

@@ -1,9 +1,9 @@
 // PoT Against Humanity - Season 2
-// Used under a Creative Commons BY-NC-SA 2.0 license, https://creativecommons.org/licenses/by-nc-sa/2.0/
+// © Webswerve. Licensed under a Creative Commons BY-NC-SA 2.0 license, https://creativecommons.org/licenses/by-nc-sa/2.0/
 {
   name: "Season 2",
   language: "en",
-  author: "PoT Against Humanity",
+  author: "Webswerve",
   calls: [
     [
       ["What makes life worth living? ", {transform: "Capitalize"}, "."],
@@ -468,7 +468,7 @@
       ["What's my biggest fear? ", {transform: "Capitalize"}, "."],
     ],
     [
-      ["Hello class, and welcome to ", {transform: "Capitalize"}, " 101. I hope everyone brought their rubber gloves."],
+      ["Hello class, and welcome to ", {transform: "TitleCase"}, " 101. I hope everyone brought their rubber gloves."],
     ],
     [
       ["", {transform: "Capitalize"}, " is a sign of respect in most Western cultures."],

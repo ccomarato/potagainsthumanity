@@ -1,9 +1,9 @@
 // PoT Against Humanity - Season 3
-// Used under a Creative Commons BY-NC-SA 2.0 license, https://creativecommons.org/licenses/by-nc-sa/2.0/
+// © Webswerve. Licensed under a Creative Commons BY-NC-SA 2.0 license, https://creativecommons.org/licenses/by-nc-sa/2.0/
 {
   name: "Season 3",
   language: "en",
-  author: "PoT Against Humanity",
+  author: "Webswerve",
   calls: [
     [
       ["Back when my parents were dating, they were much more concerned with ", {}, "."],

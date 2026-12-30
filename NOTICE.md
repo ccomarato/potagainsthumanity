@@ -65,8 +65,9 @@ include:
 - Built-in decks in `server/decks/`:
   - `cah-base-en` — Cards Against Humanity base deck,
     CC BY-NC-SA 2.0, as labelled in its header.
-  - `pah-season1-en` — PoT Against Humanity Season 1 deck, also
-    labelled CC BY-NC-SA 2.0 in its header.
+  - `pah-season1-en`, `pah-season2-en`, `pah-season3-en` — PoT
+    Against Humanity decks, © Webswerve, licensed CC BY-NC-SA 2.0
+    in their headers. The card text is original to this fork.
 - External deck sources (ManyDecks, JSON Against Humanity) are
   configured in `server/config.json5` and carry their own licences
   and attributions. Check those sources before relying on them.

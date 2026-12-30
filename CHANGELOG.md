@@ -4,6 +4,12 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.11 — 2026-12-29
+
+- **About:** new collapsed “Legal & privacy” section — unofficial/noncommercial fan project notice, Cards Against Humanity CC BY-NC-SA 2.0 credit, MassiveDecks AGPLv3 source link, and a short privacy note; © Webswerve.
+- **Cards:** “Hello class, and welcome to ____ 101” now TitleCases its answer.
+- **Decks:** headers and author fields now credit © Webswerve (card text original to this fork, CC BY-NC-SA 2.0).
+
 ## v0.8.10 — 2026-12-28
 
 - **Settings fix:** changing a setting (e.g. number of virtual players) can no longer flip back to the old value when applies race; only one settings change is in flight at a time and edits made during it re-apply against the fresh config.

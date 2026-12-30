@@ -771,6 +771,66 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               </a>
               .
             </p>
+            <details className="group mt-2">
+              <summary className="cursor-pointer list-none text-xs text-purple-400">
+                <span aria-hidden className="inline-block w-3">
+                  <span className="group-open:hidden">▸</span>
+                  <span className="hidden group-open:inline">▾</span>
+                </span>
+                Legal &amp; privacy
+              </summary>
+              <div className="mt-2 flex flex-col gap-2 text-xs text-purple-400">
+              <p>
+                PoT Against Humanity is an unofficial, noncommercial fan project. It is not
+                affiliated with or endorsed by Cards Against Humanity LLC,{" "}
+                <a
+                  className="underline"
+                  href="https://www.podofthunder.com"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Pod of Thunder
+                </a>
+                , KISS,
+                or any of the real people the virtual players are named after. Virtual player
+                lines are parody and fiction — nobody actually said that stuff. All trademarks
+                belong to their owners. Contains adult humor; 18+ suggested.
+              </p>
+              <p>
+                The game concept is based on Cards Against Humanity, used under a{" "}
+                <a
+                  className="underline"
+                  href="https://creativecommons.org/licenses/by-nc-sa/2.0/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Creative Commons BY-NC-SA 2.0 license
+                </a>
+                . The built-in card decks are shared under the same license.
+              </p>
+              <p>
+                The code is a fork of MassiveDecks by Reread Games, licensed under the GNU
+                Affero General Public License v3. Source code:{" "}
+                <a
+                  className="underline"
+                  href="https://github.com/ccomarato/potagainsthumanity"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  github.com/ccomarato/potagainsthumanity
+                </a>
+                .
+              </p>
+              <p>
+                Privacy: there are no accounts. Basic usage analytics count visits and games
+                using a daily-salted hash of your IP address and browser — your raw IP address
+                is never stored — plus approximate country. Chat messages are not stored,
+                except a snapshot kept if a player is reported. Your display name, custom
+                cards, and chat are visible to the other players in your game.
+              </p>
+              <p>© Webswerve.</p>
+              </div>
+            </details>
           </div>
         </section>
       ) : null}
