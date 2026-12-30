@@ -4,6 +4,10 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.12 — 2026-12-29
+
+- **About:** Legal & privacy text corrected to the approved wording (White Card content is the intellectual property of Pod of Thunder).
+
 ## v0.8.11 — 2026-12-29
 
 - **About:** new collapsed “Legal & privacy” section — unofficial/noncommercial fan project notice, Cards Against Humanity CC BY-NC-SA 2.0 credit, MassiveDecks AGPLv3 source link, and a short privacy note; © Webswerve.

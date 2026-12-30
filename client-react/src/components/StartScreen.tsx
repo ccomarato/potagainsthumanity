@@ -781,8 +781,10 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               </summary>
               <div className="mt-2 flex flex-col gap-2 text-xs text-purple-400">
               <p>
-                PoT Against Humanity is an unofficial, noncommercial fan project. It is not
-                affiliated with or endorsed by Cards Against Humanity LLC,{" "}
+                PoT Against Humanity is an unofficial, noncommercial project. It is not
+                affiliated with or endorsed by Cards Against Humanity LLC or any of the real
+                people, living or dead, that the virtual players are named after. All of the
+                content of the white cards is the intellectual property of{" "}
                 <a
                   className="underline"
                   href="https://www.podofthunder.com"
@@ -791,10 +793,7 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
                 >
                   Pod of Thunder
                 </a>
-                , KISS,
-                or any of the real people the virtual players are named after. Virtual player
-                lines are parody and fiction — nobody actually said that stuff. All trademarks
-                belong to their owners. Contains adult humor; 18+ suggested.
+                . All trademarks belong to their owners. Contains adult humor; 18+ suggested.
               </p>
               <p>
                 The game concept is based on Cards Against Humanity, used under a{" "}
@@ -824,8 +823,8 @@ export function StartScreen({ onEnter }: { onEnter: (session: Session) => void }
               <p>
                 Privacy: there are no accounts. Basic usage analytics count visits and games
                 using a daily-salted hash of your IP address and browser — your raw IP address
-                is never stored — plus approximate country. Chat messages are not stored,
-                except a snapshot kept if a player is reported. Your display name, custom
+                is never stored — plus approximate country. Chat messages are not stored except
+                for a snapshot that may be taken if a player is reported. Your display name, custom
                 cards, and chat are visible to the other players in your game.
               </p>
               <p>© Webswerve.</p>
