@@ -1100,27 +1100,6 @@ export const reactionText = (
   return text;
 };
 
-export const reactionFor = (
-  speaker: string,
-  situation: Situation,
-  scope?: LineScope,
-  spoken?: string,
-): { responder: string | string[]; text: string } | undefined => {
-  const trigger = reactions.find(
-    (r) =>
-      r.speaker === speaker &&
-      r.situation === situation &&
-      (r.spoken === undefined || r.spoken === spoken),
-  );
-  if (trigger === undefined) {
-    return undefined;
-  }
-  const text = reactionText(trigger, scope);
-  return text === undefined
-    ? undefined
-    : { responder: trigger.responder, text };
-};
-
 /**
  * Exact-line trigger for a line just spoken, whatever situation
  * it surfaced in (a general line can come out as ambient chat,

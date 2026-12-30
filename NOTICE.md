@@ -50,15 +50,9 @@ include:
 
 ## Third-party components and decks
 
-- `client/elm-material` is a Git submodule pointing at the
-  upstream project's elm-material repository (see `.gitmodules`).
-  Its own licence and attribution remain with that project. The
-  submodule URL is a dependency pointer, not an endorsement, and
-  submodules routinely point at other people's repositories. In
-  the planned React client this dependency is removed entirely.
-  If you want no upstream URL in the repo at all, fork
-  elm-material to your own account and repoint the submodule, or
-  vendor the code in with its licence kept.
+- The original Elm client (including its `elm-material`
+  submodule) has been removed entirely; the client is now the
+  React app in `client-react/`, with no Git submodules.
 - The game concept is based on Cards Against Humanity, used under
   a Creative Commons BY-NC-SA 2.0 licence
   (https://creativecommons.org/licenses/by-nc-sa/2.0/).

@@ -13,17 +13,6 @@ networks:
   internal:
 
 services:
-  client:
-    build:
-      context: "./client/dev"
-    user: "${USER_ID:?err}:${GROUP_ID:?err}"
-    ports:
-      - "127.0.0.1:8080:8080/tcp"
-    volumes:
-      - ./client:/md/client
-    networks:
-      - internal
-
   server:
     build:
       context: "./server/dev"

@@ -76,28 +76,6 @@ export const additionally =
   };
 
 /**
- * Send an event to every user in the lobby, sending some additional element if
- * the user fulfills the given condition.
- * @param event The event to send.
- * @param condition The condition to apply.
- * @param addition The addition to add if the given condition passes.
- */
-export const conditionally =
-  <T extends Event>(
-    event: T,
-    condition: (id: User.Id, user: User.User) => boolean,
-    addition: Partial<T>,
-  ): Distributor =>
-  (lobby, send) => {
-    const basicRendered = JSON.stringify(event);
-    const full: T = { ...event, ...addition };
-    const fullRendered = JSON.stringify(full);
-    for (const [id, user] of Object.entries(lobby.users)) {
-      send(id, condition(id, user) ? fullRendered : basicRendered, false);
-    }
-  };
-
-/**
  * Send an event to every user in the lobby, sending some additional element to
  * each player.
  * @param event The event to send.

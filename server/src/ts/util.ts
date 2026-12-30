@@ -1,12 +1,3 @@
-/**
- * Check if the given value is an iterable one.
- */
-export const isIterable = <T extends object>(
-  object: T | Iterable<T>,
-): object is Iterable<T> =>
-  object !== null &&
-  typeof (object as Iterable<T>)[Symbol.iterator] === "function";
-
 const isSingleArgument = <A, B, C>(
   f: ((a: A, b: B) => C) | ((b: B) => C),
 ): f is (b: B) => C => f.length === 1;
@@ -25,25 +16,6 @@ export function mapObjectValues<O extends { [key: string]: V }, V, U>(
   }
   return newObj as { [P in keyof O]: U };
 }
-
-/**
- * Create an object from the given entries.
- */
-export function entriesToObject<T>(entries: Iterable<[string, T]>): {
-  [key: string]: T;
-} {
-  const obj: { [key: string]: T } = {};
-  for (const [key, value] of entries) {
-    obj[key] = value;
-  }
-  return obj;
-}
-
-/**
- * Create an object from the given map.
- */
-export const mapToObject = <T>(map: Map<string, T>): { [key: string]: T } =>
-  entriesToObject(map);
 
 /**
  * Count the number of elements in the given iterable that conform to the given
@@ -76,24 +48,6 @@ export function counts<T, U>(
  */
 export function assertNever(value: never): never {
   throw new Error(`Unexpected value: ${JSON.stringify(value)}.`);
-}
-
-/**
- * Find the first value that satisfies the given predicate in the given iterable,
- * allowing for type assertion.
- * @param iterable The iterable.
- * @param predicate THe predicate.
- */
-export function findIs<T, U extends T>(
-  iterable: Iterable<T>,
-  predicate: (item: T) => item is U,
-): U | undefined {
-  for (const item of iterable) {
-    if (predicate(item)) {
-      return item;
-    }
-  }
-  return undefined;
 }
 
 /**

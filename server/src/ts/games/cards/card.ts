@@ -73,9 +73,6 @@ export interface Styled {
 export const isSlot = (part: Part): part is Slot =>
   typeof part !== "string" && !Object.hasOwn(part, "text");
 
-export const isStyled = (part: Part): part is Styled =>
-  typeof part !== "string" && Object.hasOwn(part, "text");
-
 /** Either text or a slot.*/
 export type Part = string | Styled | Slot;
 
@@ -83,18 +80,6 @@ export type Part = string | Styled | Slot;
  * Create a new user id.
  */
 export const id: () => Id = uuid.v4;
-
-/**
- * If the given card is a call.
- */
-export const isCall = (card: Card): card is Call =>
-  (card as Call).parts !== undefined;
-
-/**
- * If the given card is a response.
- */
-export const isResponse = (card: Card): card is Response =>
-  (card as Response).text !== undefined;
 
 /** The plain text of a response, with styling stripped. */
 export const responseText = (response: Response): string =>

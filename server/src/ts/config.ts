@@ -39,7 +39,6 @@ export interface Config<D extends Duration> extends EnvironmentalConfig {
    */
   database?: DatabaseConfig;
   defaults: LobbyConfig.Defaults;
-  adverts?: Adverts;
 }
 
 export type Parsed = Config<ParsedDuration>;
@@ -156,11 +155,6 @@ export type PostgreSQLCache = BasePostgreSQLCache<ParsedDuration>;
 
 const parseDuration = (unparsed: UnparsedDuration): ParsedDuration =>
   Moment.duration(unparsed).asMilliseconds();
-
-interface Adverts {
-  manyDecks?: boolean;
-  atTheParty?: boolean;
-}
 
 export const parseStorage = (
   storage: BaseStorage<UnparsedDuration>,

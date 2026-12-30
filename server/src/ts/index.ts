@@ -139,14 +139,6 @@ async function main(): Promise<void> {
     res.status(HttpStatus.NO_CONTENT).end();
   });
 
-  app.get("/api/config", async (req, res) =>
-    res.json({
-      version: config.version,
-      sources: state.sources.clientInfo(),
-      adverts: config.adverts,
-    }),
-  );
-
   app.get("/api/games", async (req, res) => {
     const result = [];
     for await (const summary of state.store.lobbySummaries()) {
