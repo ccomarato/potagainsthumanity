@@ -4,6 +4,11 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.14 — 2026-12-31
+
+- **Cards:** “I’m a crypto billionaire. I invested in ____ Coin early” now TitleCases its answer.
+- **Virtuals:** Diminutive Andrew built out with titty sauce yams lines (general, win round, win game) and moved to the developing tier; Nicardo Joñez trimmed to “Take me there.” plus “Not quite. Not quite.” for every win/lose situation; The Big Thropper gains “You give good face.”, “You sweet thang.”, “You know what I like!”, a “Hello, Baaaaaaaaaby!” join greeting, and developing-tier status.
+
 ## v0.8.13 — 2026-12-30
 
 - **Cleanup:** removed dead code — Heroku deployment files, Elm-era compose files, stale containerapp snapshot, unused fail sounds, one-off backfill scripts, unused server helpers, the Elm-era `/api/config` endpoint and adverts config, and unused dependencies (`fast-json-patch`, `@neon/env`).

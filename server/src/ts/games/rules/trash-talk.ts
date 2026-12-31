@@ -329,31 +329,44 @@ const players: { [name: string]: PlayerLines } = {
     general: [
       "I could really go for some titty sauce yams right about now.",
       "Mmmmm… Tastes like titty sauce!",
+      "I’m gonna eat a plate of titty sauce yams.",
+      "Fix me a big ol’ dish of titty sauce yams.",
+      "Get me another helping of titty sauce yams.",
     ],
-    winRound: [],
+    winRound: [
+      "I’m gonna eat a plate of titty sauce yams.",
+      "Fix me a big ol’ dish of titty sauce yams.",
+      "Get me another helping of titty sauce yams.",
+    ],
     loseRound: [],
-    winGame: [],
+    winGame: [
+      "I’m gonna eat a plate of titty sauce yams.",
+      "I’m ready for seconds, Mama, fetch those titty sauce yams.",
+    ],
     loseGame: [],
   },
   "Nicardo Joñez": {
-    general: ["Nicardo Joñez, number one with a bullet."],
-    winRound: [
-      "Order up: one Boner Point, extra Joñez.",
-      "Not quite. Not quite.",
-    ],
-    loseRound: [],
+    general: ["Take me there."],
+    winRound: ["Not quite. Not quite."],
+    loseRound: ["Not quite. Not quite."],
     winGame: ["Not quite. Not quite."],
-    loseGame: [],
+    loseGame: ["Not quite. Not quite."],
   },
   "The Big Thropper": {
     general: [
       "The Big Thropper has arrived. Act accordingly.",
       "Thropper gonna throp.",
     ],
-    winRound: ["I can have it!"],
-    loseRound: ["I simply can’t relate to you… On any level."],
-    winGame: [],
-    loseGame: ["I simply can’t relate to you… On any level."],
+    winRound: ["I can have it!", "You sweet thang.", "You know what I like!"],
+    loseRound: [
+      "I simply can’t relate to you… On any level.",
+      "You give good face.",
+    ],
+    winGame: ["You know what I like!"],
+    loseGame: [
+      "I simply can’t relate to you… On any level.",
+      "You give good face.",
+    ],
   },
   "Verdine White": {
     general: [
@@ -1154,6 +1167,8 @@ const talkRates: { [name: string]: number } = {
   "Josh Todd": 0.75,
   "Jack Noseworthy": 0.75,
   "Bruce Kulick": 0.75,
+  "Diminutive Andrew": 0.75,
+  "The Big Thropper": 0.75,
   // Bottom tier (under 10 lines, undeveloped): 0.5x.
   "Tom Jones": 0.5,
   Gerardo: 0.5,
@@ -1165,8 +1180,6 @@ const talkRates: { [name: string]: number } = {
   Tooj: 0.5,
   "Nicardo Joñez": 0.5,
   "Retard In Boy’s Room": 0.5,
-  "The Big Thropper": 0.5,
-  "Diminutive Andrew": 0.5,
 };
 
 /** A virtual player's chat-rate multiplier (1.0 unless tiered). */

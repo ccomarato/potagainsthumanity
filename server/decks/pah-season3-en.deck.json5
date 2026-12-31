@@ -267,7 +267,7 @@
       ["Teenagers are calling it \"", {}, "\" and it's not what you think!"],
     ],
     [
-      ["I'm a crypto billionaire. I invested in ", {transform: "Capitalize"}, " Coin early."],
+      ["I'm a crypto billionaire. I invested in ", {transform: "TitleCase"}, " Coin early."],
     ],
     [
       ["You can usually find ", {}, " in the back room at the orphanage."],

@@ -30,6 +30,7 @@ export const joinGreetings: { [name: string]: string[] } = {
     "The rollercoaster is about to begin.",
   ],
   Ozzy: ["Let the madness begin!"],
+  "The Big Thropper": ["Hello, Baaaaaaaaaby!"],
 };
 
 export const aiNames = new Set([
