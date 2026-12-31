@@ -4,6 +4,11 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.15 — 2026-12-31
+
+- **Cards:** “Peter got ____ for Christmas, because he accidentally sent his wishlist to "Satan"” (was Zach).
+- **Virtuals:** Pope Leo XIV’s scripture set revised — still 50 quotes, with new selections (including Samson’s foxes, the foreskins bride-price, eating flesh and drinking blood, Gehenna, and Herod eaten by worms); quotations within verses now use single quotes.
+
 ## v0.8.14 — 2026-12-31
 
 - **Cards:** “I’m a crypto billionaire. I invested in ____ Coin early” now TitleCases its answer.
