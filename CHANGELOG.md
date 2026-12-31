@@ -4,9 +4,14 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.16 — 2026-12-31
+
+- **Black Cards:** name swaps — Eduardo is now Raymundo, George W. Bush is Craig Goldy, Kim Kardashian is Merrill Osmond, the Dalai Lama is the Pope, Tom Cruise is Jack Noseworthy, Batman is Jeff Lynne, Spencer is Gerardo, and Ted Cruz is Vinnie Vincent.
+- **White Cards:** 14 new Season 3 responses from the episode notebook, including a mass defecation at the 50 yard line of Soldier Field, PAKENUGA, Rodney King night at the ballpark, Shirley Hemphill-themed 7-Up, clocks, cheese, and the Matterhorn, and known devil worshipper Belinda Carlisle. Season 3 is now 230 White Cards.
+
 ## v0.8.15 — 2026-12-31
 
-- **Cards:** “Peter got ____ for Christmas, because he accidentally sent his wishlist to "Satan"” (was Zach).
+- **Black Cards:** “Peter got ____ for Christmas, because he accidentally sent his wishlist to "Satan"”.
 - **Virtuals:** Pope Leo XIV’s scripture set revised — still 50 quotes, with new selections (including Samson’s foxes, the foreskins bride-price, eating flesh and drinking blood, Gehenna, and Herod eaten by worms); quotations within verses now use single quotes.
 
 ## v0.8.14 — 2026-12-31

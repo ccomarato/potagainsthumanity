@@ -564,7 +564,7 @@
       ["My sex ed teacher said we could ask her anything, but when I asked about ", {}, " she got all weirded out."],
     ],
     [
-      ["What is George W. Bush thinking about right now? ", {transform: "Capitalize"}, "."],
+      ["What is Craig Goldy thinking about right now? ", {transform: "Capitalize"}, "."],
     ],
     [
       ["Studies show that most of the unhappiness in the world is caused by a lack of ", {}, "."],

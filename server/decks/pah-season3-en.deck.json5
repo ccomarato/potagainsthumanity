@@ -54,7 +54,7 @@
       ["A perfect day begins with ", {}, "."],
     ],
     [
-      ["What is Kim Kardashian's claim to fame? ", {transform: "Capitalize"}, "."],
+      ["What is Merrill Osmond's claim to fame? ", {transform: "Capitalize"}, "."],
     ],
     [
       ["Maybe it was the 8 shots of tequila or maybe it was ", {}, ", all I know is I was fucked up last night."],
@@ -75,7 +75,7 @@
       ["'90s kids are still obsessed with ", {}, "."],
     ],
     [
-      ["When you meet the Dalai Lama, please refrain from ", {}, "."],
+      ["When you meet the Pope, please refrain from ", {}, "."],
     ],
     [
       ["Our marriage was going well until we introduced ", {}, "."],
@@ -111,7 +111,7 @@
       ["My mom says ", {}, " is totally normal and nothing to be ashamed of."],
     ],
     [
-      ["Tom Cruise stars in a new movie this summer about ", {}, "."],
+      ["Jack Noseworthy stars in a new movie this summer about ", {}, "."],
     ],
     [
       ["The general consensus on ", {}, " is: Never again."],
@@ -420,7 +420,7 @@
       ["Donald J. Trump's hope for the nation is for every man, woman, and child to have ", {}, "."],
     ],
     [
-      ["What is Batman’s guilty pleasure? ", {transform: "Capitalize"}, "."],
+      ["What is Jeff Lynne’s guilty pleasure? ", {transform: "Capitalize"}, "."],
     ],
     [
       ["You can't have love without ", {}, "."],
@@ -495,7 +495,7 @@
       ["They never tell you in med school that the hardest part of being a doctor is ", {}, "."],
     ],
     [
-      ["My real name is Spencer, but everyone calls me ", {}, "."],
+      ["My real name is Gerardo, but everyone calls me ", {}, "."],
     ],
     [
       ["Ladies and gentlemen, sit back, relax and enjoy ", {}, "!"],
@@ -585,7 +585,7 @@
       ["", {transform: "Capitalize"}, " is natural and actually very beautiful."],
     ],
     [
-      ["Ted Cruz is sexually attracted to ", {}, "."],
+      ["Vinnie Vincent is sexually attracted to ", {}, "."],
     ],
     [
       ["", {transform: "Capitalize"}, " will get you fired from just about anywhere."],
@@ -823,6 +823,20 @@
     "Jerry Lewis performing as a clown at a concentration camp",
     "a cease fire in Africa brought on by the death of a member of UB40",
     "wearing John Lennon like a feedbag around the house",
+    "a mass defecation at the 50 yard line of Soldier Field",
+    "Extreme’s gorilla, PAKENUGA, who gave up his naming rights in exchange for a papaya",
+    "pairing Rodney King night at the ballpark with a free bat giveaway",
+    "minstrels in holiday movies, and retards in boys' choirs",
+    "Shirley Hemphill-themed 7-Up",
+    "the world’s nakedest man",
+    "clocks, cheese, and the Matterhorn",
+    "a meal that was cooked in a kitchen of hate",
+    "referring to your penis as your “musk ox”",
+    "sacrificing your interpreter to address your gambling debts",
+    "sending Mötley Crüe over to the Soviet Union to patch up Cold War tensions",
+    "the Nick Jones Negro League Hat Museum",
+    "a shitkicker town that combines the courthouse and the DMV",
+    "known devil worshipper Belinda Carlisle",
   ],
-  responseEpisodes: [501, 501, 502, 502, 503, 503, 503, 504, 504, 504, 504, 505, 505, 505, 506, 506, 507, 508, 508, 508, 509, 510, 511, 512, 513, 514, 515, 515, 516, 517, 517, 518, 519, 520, 521, 521, 522, 523, 524, 525, 526, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 535, 536, 537, 538, 539, 540, 541, 541, 542, 543, 544, 544, 545, 546, 547, 547, 548, 549, 550, 551, 552, 553, 554, 554, 555, 556, 557, 558, 559, 560, 561, 562, 562, 563, 564, 565, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 609, 609, 610, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 627, 628, 629, 630, 631, 631, 632, 633, 634, 635, 636, 637, 638, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 650, 651, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 667, 668, 668, 668, 669, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 678, 679, 680, 680],
+  responseEpisodes: [501, 501, 502, 502, 503, 503, 503, 504, 504, 504, 504, 505, 505, 505, 506, 506, 507, 508, 508, 508, 509, 510, 511, 512, 513, 514, 515, 515, 516, 517, 517, 518, 519, 520, 521, 521, 522, 523, 524, 525, 526, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 535, 536, 537, 538, 539, 540, 541, 541, 542, 543, 544, 544, 545, 546, 547, 547, 548, 549, 550, 551, 552, 553, 554, 554, 555, 556, 557, 558, 559, 560, 561, 562, 562, 563, 564, 565, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 609, 609, 610, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 627, 628, 629, 630, 631, 631, 632, 633, 634, 635, 636, 637, 638, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 650, 651, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 667, 668, 668, 668, 669, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 678, 679, 680, 680, 530, 534, 599, 680, 583, 629, 571, 614, 649, 650, 658, 662, 667, 673],
 }
