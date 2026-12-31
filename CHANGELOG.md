@@ -4,6 +4,11 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.17 — 2026-12-31
+
+- **Bushwick dialog:** “Draw a White Card” is now the default option, and the wildcard writing box only appears after tapping “Write my wildcard” — no keyboard popping up unnecessarily.
+- **Chris Brown Rule:** the write-your-own Black Card option is now the bottom of the three choices, and its writing box only appears after tapping it.
+
 ## v0.8.16 — 2026-12-31
 
 - **Black Cards:** name swaps — Eduardo is now Raymundo, George W. Bush is Craig Goldy, Kim Kardashian is Merrill Osmond, the Dalai Lama is the Pope, Tom Cruise is Jack Noseworthy, Batman is Jeff Lynne, Spencer is Gerardo, and Ted Cruz is Vinnie Vincent.

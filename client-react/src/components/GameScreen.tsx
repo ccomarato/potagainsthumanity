@@ -1450,8 +1450,10 @@ function SyncView({
   const [discardMode, setDiscardMode] = useState(false);
   const [bushwickCard, setBushwickCard] = useState<ResponseCard | null>(null);
   const [wildcardText, setWildcardText] = useState("");
+  const [writingWildcard, setWritingWildcard] = useState(false);
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [customCallText, setCustomCallText] = useState("");
+  const [writingCustomCall, setWritingCustomCall] = useState(false);
   const [startPending, setStartPending] = useState(false);
   const [showShortHandedPrompt, setShowShortHandedPrompt] = useState(false);
   const promptRef = useRef<HTMLDivElement | null>(null);
@@ -1496,6 +1498,7 @@ function SyncView({
     setDiscardMode(false);
     setLikedIds([]);
     setCustomCallText("");
+    setWritingCustomCall(false);
     setStartPending(false);
   }, [round?.id]);
 
@@ -1682,12 +1685,14 @@ function SyncView({
     setDiscardMode(false);
     setBushwickCard(null);
     setWildcardText("");
+    setWritingWildcard(false);
   };
 
   const handleCardTap = async (card: ResponseCard) => {
     if (discardMode) {
       if (bushwickCustom && !myPlayer?.wildcardUsed) {
         setWildcardText("");
+        setWritingWildcard(false);
         setBushwickCard(card);
         return;
       }
@@ -1955,29 +1960,43 @@ function SyncView({
           {round.stage === "Starting" ? (
             isCzar && sync.calls ? (
               <div className="flex flex-col gap-3">
-                {[...sync.calls]
-                  .sort((a, b) => Number(isCustomCard(a)) - Number(isCustomCard(b)))
-                  .map((choice) =>
+                {[
+                  ...sync.calls.filter((choice) => !isCustomCard(choice)),
+                  ...sync.calls.filter((choice) => isCustomCard(choice)),
+                ].map((choice) =>
                   isCustomCard(choice) ? (
                     <div key={choice.id} className="rounded-2xl bg-purple-900/70 p-4 shadow-xl">
-                      <label className="block">
-                        <span className="mb-2 block font-black text-white">...or write your own Black Card</span>
-                        <textarea
-                          value={customCallText}
-                          onChange={(event) => setCustomCallText(event.target.value)}
-                          placeholder="Use ___ where the White Card goes. Example: The secret ingredient is ___."
-                          rows={3}
-                          className="w-full rounded-xl border border-purple-600 bg-purple-950/70 px-3 py-2 font-bold text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        disabled={!customCallText.trim()}
-                        onClick={() => pickCall(choice)}
-                        className="mt-3 w-full rounded-xl bg-red-600 px-4 py-3 font-black text-white hover:bg-red-500 disabled:opacity-50"
-                      >
-                        Use my Black Card
-                      </button>
+                      {writingCustomCall ? (
+                        <>
+                          <label className="block">
+                            <span className="mb-2 block font-black text-white">...or write your own Black Card</span>
+                            <textarea
+                              autoFocus
+                              value={customCallText}
+                              onChange={(event) => setCustomCallText(event.target.value)}
+                              placeholder="Use ___ where the White Card goes. Example: The secret ingredient is ___."
+                              rows={3}
+                              className="w-full rounded-xl border border-purple-600 bg-purple-950/70 px-3 py-2 font-bold text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            disabled={!customCallText.trim()}
+                            onClick={() => pickCall(choice)}
+                            className="mt-3 w-full rounded-xl bg-red-600 px-4 py-3 font-black text-white hover:bg-red-500 disabled:opacity-50"
+                          >
+                            Use my Black Card
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setWritingCustomCall(true)}
+                          className="w-full rounded-xl border border-purple-600 px-4 py-3 font-black text-white hover:bg-purple-800"
+                        >
+                          ...or write your own Black Card
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <button
@@ -2349,35 +2368,40 @@ function SyncView({
             <p className="mt-1 text-sm text-purple-300">
               One wildcard per game.
             </p>
-            <input
-              autoFocus
-              value={wildcardText}
-              onChange={(e) => setWildcardText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && wildcardText.trim()) {
-                  finishBushwick(bushwickCard, wildcardText.trim());
-                }
-              }}
-              placeholder="Write your custom response"
-              className="mt-3 w-full rounded-xl border border-purple-700 bg-purple-950/60 px-3 py-2 text-sm font-bold text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
-            />
+            {writingWildcard ? (
+              <input
+                autoFocus
+                value={wildcardText}
+                onChange={(e) => setWildcardText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && wildcardText.trim()) {
+                    finishBushwick(bushwickCard, wildcardText.trim());
+                  }
+                }}
+                placeholder="Write your custom response"
+                className="mt-3 w-full rounded-xl border border-purple-700 bg-purple-950/60 px-3 py-2 text-sm font-bold text-white placeholder:text-purple-400 focus:border-yellow-300 focus:outline-none"
+              />
+            ) : null}
             <div className="mt-4 flex flex-col gap-2">
               <button
                 type="button"
-                disabled={!wildcardText.trim()}
-                onClick={() =>
-                  finishBushwick(bushwickCard, wildcardText.trim())
-                }
-                className="w-full rounded-xl bg-yellow-300 px-4 py-2.5 font-black text-purple-950 hover:bg-yellow-200 disabled:cursor-not-allowed disabled:opacity-40"
+                autoFocus={!writingWildcard}
+                onClick={() => finishBushwick(bushwickCard)}
+                className="w-full rounded-xl bg-yellow-300 px-4 py-2.5 font-black text-purple-950 hover:bg-yellow-200"
               >
-                Write my wildcard
+                Draw a White Card
               </button>
               <button
                 type="button"
-                onClick={() => finishBushwick(bushwickCard)}
-                className="w-full rounded-xl border border-purple-600 px-4 py-2.5 font-bold text-purple-100 hover:bg-purple-800"
+                disabled={writingWildcard && !wildcardText.trim()}
+                onClick={() =>
+                  writingWildcard
+                    ? finishBushwick(bushwickCard, wildcardText.trim())
+                    : setWritingWildcard(true)
+                }
+                className="w-full rounded-xl border border-purple-600 px-4 py-2.5 font-bold text-purple-100 hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Draw a White Card
+                Write my wildcard
               </button>
               <button
                 type="button"
