@@ -4,6 +4,11 @@ All notable changes to PoT Against Humanity, newest first. New entries are added
 under **Unreleased** as fixes and features land on `main`, and moved
 under a version heading when that version is tagged.
 
+## v0.8.18 — 2027-01-02
+
+- **Virtuals:** The Big Thropper’s lines revised — general is now “This is the Big Thropper speaking.” and “Do I what? Will I what?”; win round/game “Oh, Baby! You know what I like!”; win round “Oh, you sweet thang.”; lose round/game gains “Take it all from this creep.”
+- **White Cards:** Season 2 gains “The Big Thropper who reportedly attended his own record burning” (Episode 321, his debut) and loses “a meatwad” — still 500 White Cards.
+
 ## v0.8.17 — 2026-12-31
 
 - **Bushwick dialog:** “Draw a White Card” is now the default option, and the wildcard writing box only appears after tapping “Write my wildcard” — no keyboard popping up unnecessarily.

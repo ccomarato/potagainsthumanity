@@ -353,19 +353,18 @@ const players: { [name: string]: PlayerLines } = {
     loseGame: ["Not quite. Not quite."],
   },
   "The Big Thropper": {
-    general: [
-      "The Big Thropper has arrived. Act accordingly.",
-      "Thropper gonna throp.",
-    ],
-    winRound: ["I can have it!", "You sweet thang.", "You know what I like!"],
+    general: ["This is the Big Thropper speaking.", "Do I what? Will I what?"],
+    winRound: ["I can have it!", "Oh, you sweet thang.", "Oh, Baby! You know what I like!"],
     loseRound: [
       "I simply can’t relate to you… On any level.",
       "You give good face.",
+      "Take it all from this creep.",
     ],
-    winGame: ["You know what I like!"],
+    winGame: ["Oh, Baby! You know what I like!"],
     loseGame: [
       "I simply can’t relate to you… On any level.",
       "You give good face.",
+      "Take it all from this creep.",
     ],
   },
   "Verdine White": {
